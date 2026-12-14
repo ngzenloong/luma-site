@@ -55,6 +55,8 @@ export function trackLowerSections(
       });
     });
   }
+  // Native fragment navigation and the first wheel input can precede hydration.
+  if (scrollY > 0) remember();
   window.addEventListener('scroll', remember, { passive: true });
   window.addEventListener('resize', resize);
   return () => {
