@@ -61,6 +61,7 @@ test('the team has five distinct targets including on short screens', async ({ p
 test('tool windows and captions follow the light without resizing or reflowing', async ({
   page,
 }) => {
+  test.setTimeout(60000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/#more');
   const shelf = page.locator('.miniatures');

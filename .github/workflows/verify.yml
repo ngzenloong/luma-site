@@ -15,7 +15,11 @@ concurrency:
 
 jobs:
   verify:
-    name: Site and Storybook
+    name: Site and Storybook (${{ matrix.shard }}/4)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -47,12 +51,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: google-chrome --version
-      - run: npm run test:browser
+      # Give each browser the runner's CPU for canvas, WebGL and scroll timing.
+      - run: npm run test:browser -- --workers=1 --fully-parallel --shard=${{ matrix.shard }}/4 --add-reporter=github
       - name: Review screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.shard }}
           path: test-results/**/*.png
           if-no-files-found: ignore
           retention-days: 7

@@ -45,6 +45,8 @@ export function useJourney(
   const still = !automatic && !command;
   const staticView = still && autoPlay;
   const step = staticView ? last : current.step;
+  // A pause during the final beat must resume there. Only a static ending starts over.
+  const replay = still && step === last;
   const activity = still ? '' : current.activity;
   const preview = still || reduced ? undefined : current.preview;
   const epoch = current.cycle;
@@ -122,7 +124,7 @@ export function useJourney(
     if (shared) shared.setHeld(playing);
     else setLocal({ id: clockId, paused: playing });
     if (playing) return;
-    if (staticView || (step === last && !activity)) seek(0);
+    if (replay) seek(0);
   }
   return {
     root,
@@ -134,6 +136,7 @@ export function useJourney(
     activity,
     preview,
     finished: step === last && !activity,
+    replay,
     reduced,
     seek,
     toggle,

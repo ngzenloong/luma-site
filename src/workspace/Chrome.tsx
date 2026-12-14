@@ -43,7 +43,7 @@ export function Stage({
       aria-label={title}
       className="instance"
       data-scene={player.name}
-      data-playback={player.playing ? 'playing' : player.finished ? 'complete' : 'paused'}
+      data-playback={player.playing ? 'playing' : player.replay ? 'complete' : 'paused'}
       data-step={player.step}
       data-cycle={player.epoch}
     >

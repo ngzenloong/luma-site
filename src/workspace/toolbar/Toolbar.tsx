@@ -12,13 +12,13 @@ export type ToolbarSurface =
 
 type ToolbarProps = ToolbarSurface & {
   title: string;
-  player: Pick<Playback, 'playing' | 'finished' | 'toggle' | 'playhead'>;
+  player: Pick<Playback, 'playing' | 'replay' | 'toggle' | 'playhead'>;
   children?: ReactNode;
 };
 
 export function Toolbar(props: ToolbarProps) {
   const { title, player, children } = props;
-  const replay = player.finished && !player.playing;
+  const { replay } = player;
   const verb = replay ? 'Replay' : player.playing ? 'Pause' : 'Play';
   return (
     <div className="window-bar" data-surface={props.surface}>

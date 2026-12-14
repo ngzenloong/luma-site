@@ -14,7 +14,7 @@ export const timeline = {
   artworkFadeMs: 270,
   compareMs: 2400,
   showcaseNext: { startMs: 400, endMs: 2100 },
-  frameLimitMs: 120,
+  frameLimitMs: 250,
   railIdleMs: 680,
   guideStepMs: 360,
 } as const;

@@ -56,7 +56,8 @@ function animate(time: number) {
   frame = 0;
   let moving = false;
   let nextIdle = Infinity;
-  const dt = time - prior > 90 ? 16 : Math.min(34, time - prior || 16);
+  // Account for slow frames while tracking, without integrating time spent idle.
+  const dt = prior ? Math.min(tracking.approachMs, Math.max(0, time - prior)) : 16;
   prior = time;
   for (const view of views) {
     if (!view.active) continue;
@@ -93,7 +94,10 @@ function animate(time: number) {
   }
   moved = false;
   if (moving) start();
-  else if (nextIdle < Infinity) idle = window.setTimeout(start, Math.max(0, nextIdle - time) + 35);
+  else {
+    prior = 0;
+    if (nextIdle < Infinity) idle = window.setTimeout(start, Math.max(0, nextIdle - time) + 35);
+  }
 }
 
 function start() {
@@ -326,7 +330,7 @@ export function followLight(
       window.removeEventListener('blur', reset);
       document.removeEventListener('pointerleave', reset);
       cancelAnimationFrame(frame);
-      frame = 0;
+      frame = prior = 0;
       window.clearTimeout(idle);
       pointer = undefined;
     }

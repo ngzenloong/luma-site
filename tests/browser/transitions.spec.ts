@@ -58,10 +58,17 @@ test('choosing a chapter cancels a return to the opening already in motion', asy
   await open(page, 'tools');
   const plan = page.locator('.chapter-guide button[aria-controls=guide-plan]');
   await expect(plan).toBeVisible();
-  const start = await page.evaluate(() => scrollY);
+  // Interrupt on the first real scroll event, before another browser round trip.
+  await plan.evaluate((button) => {
+    const from = scrollY;
+    function interrupt() {
+      if (scrollY >= from) return;
+      window.removeEventListener('scroll', interrupt);
+      (button as HTMLButtonElement).click();
+    }
+    window.addEventListener('scroll', interrupt);
+  });
   await link(page, 'demo').click();
-  await page.waitForFunction((y) => scrollY < y, start);
-  await plan.evaluate((button) => (button as HTMLButtonElement).click());
   await expect(plan).toHaveAttribute('aria-expanded', 'true');
   const selected = Math.round((await tourDistance(page)) * chapterStop(1, trackLength));
   await page.waitForTimeout(timeline.scroll.navigation * 1000);

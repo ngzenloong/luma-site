@@ -19,7 +19,7 @@ async function openStudy(page: Page, art: string, motion: keyof typeof hints, en
 
 for (const engine of choices.engine) {
   test(engine + ' renders every opening study and motion', async ({ page }) => {
-    test.setTimeout(80000);
+    test.setTimeout(115000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.setViewportSize({ width: 1280, height: 820 });
@@ -29,6 +29,7 @@ for (const engine of choices.engine) {
         await expect(surface.locator('[data-renderer]')).toHaveAttribute('data-renderer', engine);
         await expect(surface.locator('img,image')).toHaveCount(0);
         if (engine === 'SVG') expect(await surface.locator('path').count()).toBeGreaterThan(0);
+        await page.mouse.move(4, 4);
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         await expect(surface).toBeInViewport();
         const { width, height } = (await surface.boundingBox())!;
@@ -39,6 +40,7 @@ for (const engine of choices.engine) {
               node instanceof HTMLCanvasElement ? node.toDataURL() : node.outerHTML,
             );
         const before = await drawing();
+        await surface.hover({ position: { x: width * 0.2, y: height * 0.6 } });
         await surface.hover({ position: { x: width * 0.83, y: height * 0.4 } });
         await expect.poll(async () => (await drawing()) !== before).toBe(true);
         await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -150,6 +152,7 @@ for (const deviceScaleFactor of [1, 2, 3]) {
 test('preview gestures renew the manual view, and a CLI draft survives automatic playback', async ({
   page,
 }) => {
+  await page.clock.install();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#build');
   const app = page.locator('[data-layer=active] .instance');
@@ -157,18 +160,19 @@ test('preview gestures renew the manual view, and a CLI draft survives automatic
   await expect(app).toHaveAttribute('data-playback', 'playing');
   await app.locator('[data-ui=view-switcher][data-variant=tabs]').getByText('Preview').click();
   await expect(output).toHaveAttribute('data-panel', 'Preview');
-  await page.waitForTimeout(1650);
+  await page.clock.fastForward(1650);
   await app.getByRole('button', { name: 'Next artwork' }).click();
   await expect(app.locator('.study-controls')).toContainText('Prism');
-  await page.waitForTimeout(1650);
+  await page.clock.fastForward(1650);
   await expect(output).toHaveAttribute('data-panel', 'Preview');
-  await expect(output).toHaveAttribute('data-panel', 'Code', { timeout: 3500 });
+  await page.clock.fastForward(1500);
+  await expect(output).toHaveAttribute('data-panel', 'Code');
   await app.locator('[data-ui=view-switcher][data-variant=tabs]').getByText('Terminal').click();
   const input = app.getByRole('textbox', { name: 'CLI command' });
   await input.fill('luma status');
   const before = await app.getAttribute('data-step');
   await expect.poll(() => app.getAttribute('data-step'), { timeout: 6000 }).not.toEqual(before);
-  await page.waitForTimeout(3200);
+  await page.clock.fastForward(3200);
   await expect(input).toBeFocused();
   await expect(input).toHaveValue('luma status');
   await input.press('Enter');

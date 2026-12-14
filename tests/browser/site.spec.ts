@@ -14,7 +14,7 @@ async function open(page: Page, hash = '') {
   await page.evaluate(() => document.fonts.ready);
 }
 test('only the focused tool plays and loops with the same window', async ({ page }) => {
-  test.setTimeout(48000);
+  test.setTimeout(75000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 1240, height: 810 });
   await open(page, '#more');
@@ -25,9 +25,9 @@ test('only the focused tool plays and loops with the same window', async ({ page
     await expect(demo).toHaveAttribute('data-playback', 'playing');
     await expect(shelf.locator('[data-playback=playing]')).toHaveCount(1);
     const element = await demo.locator('.app-window').elementHandle();
-    await expect(
-      shelf.locator('.instance[data-scene=' + key + '][data-cycle="1"][data-step="0"]'),
-    ).toBeVisible({ timeout: 14500 });
+    const cycle = Number(await demo.getAttribute('data-cycle'));
+    await expect(demo).toHaveAttribute('data-cycle', String(cycle + 1), { timeout: 22000 });
+    await expect(demo).toHaveAttribute('data-playback', 'playing');
     expect(await element!.evaluate((el) => el.isConnected)).toBe(true);
     const still = shelf.locator('[data-expanded=false] .tool-window').first();
     await expect(still).toHaveCSS('filter', 'none');

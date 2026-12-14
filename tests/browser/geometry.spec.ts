@@ -136,7 +136,7 @@ test('agent light follows a pointer across the icon without moving its slot', as
       return weighted / total / width;
     });
   const move = (fraction: number) =>
-    page.mouse.move(box.x + box.width * fraction, box.y + box.height / 2);
+    icon.hover({ position: { x: box.width * fraction, y: box.height / 2 } });
   await move(0.05);
   await expect.poll(center).toBeLessThan(0.47);
   await move(0.95);
@@ -152,6 +152,10 @@ test('opening a partially visible tool keeps the page stationary', async ({ page
   const trigger = shelf.locator('[data-ui=spotlight-open]');
   const box = (await trigger.boundingBox())!;
   await page.evaluate((y) => scrollBy(0, y), box.y - 185);
+  await page.waitForFunction(() => {
+    const content = document.getElementById('smooth-content')!;
+    return Math.abs(content.getBoundingClientRect().top + scrollY) < 0.05;
+  });
   await expect.poll(async () => Math.abs((await trigger.boundingBox())!.y - 185)).toBeLessThan(2);
   const y = await page.evaluate(() => scrollY);
   const frame = shelf.locator('.tool-frame').first();
@@ -194,14 +198,21 @@ test('crop, copy and CLI scrub in both directions without a dead zone or a delay
     };
     const first = sample();
     const frames = [];
-    for (const y of [72, 220, 72, 0]) {
+    // Land inside both stagger intervals even on low frame rate displays.
+    for (const y of [36, 66, 220, 66, 36, 0]) {
       scrollTo(0, y);
       const deadline = performance.now() + 1600;
       do {
         await new Promise(requestAnimationFrame);
         const s = sample();
         frames.push(s);
-        if (y === 0 && s.top === top) break;
+        if (
+          y === 0
+            ? s.top === top
+            : Math.abs(document.getElementById('smooth-content')!.getBoundingClientRect().top + y) <
+              0.05
+        )
+          break;
       } while (performance.now() < deadline);
     }
     return { first, frames };
