@@ -296,10 +296,13 @@ test('scrollback holds the conversation until the reader returns to the latest m
   await expect
     .poll(() => chat.evaluate((log) => log.scrollTop), { timeout: 20000 })
     .toBeGreaterThan(65);
+  const distanceFromLatest = () =>
+    chat.evaluate((log) => log.scrollHeight - log.clientHeight - log.scrollTop);
   await chat.hover();
-  const beforeWheel = await chat.evaluate((log) => log.scrollTop);
+  await expect.poll(distanceFromLatest).toBeLessThan(2);
   await page.mouse.wheel(0, -60);
-  await expect.poll(() => chat.evaluate((log) => log.scrollTop)).toBeLessThan(beforeWheel - 50);
+  // A reply can arrive between the wheel event and the next layout.
+  await expect.poll(distanceFromLatest).toBeGreaterThan(50);
   await expect(demo).toHaveAttribute('data-playback', 'playing');
   const top = await chat.evaluate((log) => log.scrollTop);
   const pageTop = await page.evaluate(() => scrollY);
@@ -316,9 +319,7 @@ test('scrollback holds the conversation until the reader returns to the latest m
   await page.mouse.move(thumb!.x + 2, railBox!.y + railBox!.height, { steps: 5 });
   await page.mouse.up();
   await expect(demo).toHaveAttribute('data-playback', 'playing');
-  await expect
-    .poll(() => chat.evaluate((log) => log.scrollHeight - log.clientHeight - log.scrollTop))
-    .toBeLessThan(2);
+  await expect.poll(distanceFromLatest).toBeLessThan(2);
   expect(await page.evaluate(() => scrollY)).toBe(pageTop);
   await page.getByRole('button', { name: 'Pause Team chat' }).click();
   await chat.evaluate((log) => log.scrollTo(0, 0));

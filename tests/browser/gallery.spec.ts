@@ -31,8 +31,15 @@ for (const engine of choices.engine) {
         if (engine === 'SVG') expect(await surface.locator('path').count()).toBeGreaterThan(0);
         await page.mouse.move(4, 4);
         await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const build = page.locator('[data-route=build] .instance');
+        await expect(build).toHaveAttribute('data-playback', 'playing');
+        await expect(surface.locator('[data-renderer]')).toHaveAttribute('data-renderer', engine);
         await expect(surface).toBeInViewport();
-        const { width, height } = (await surface.boundingBox())!;
+        await surface.hover({ trial: true });
+        const { width, height } = await surface.evaluate((art) => ({
+          width: art.clientWidth,
+          height: art.clientHeight,
+        }));
         const drawing = () =>
           surface
             .locator('canvas,svg')

@@ -327,7 +327,8 @@ test('switching chapters fades the outgoing letters at their current brightness'
 test('manual browsing keeps the same four titles as scrolling takes over in either direction', async ({
   page,
 }) => {
-  test.setTimeout(40000);
+  // The full round trip visits eleven views. Each settled-state assertion keeps its own deadline.
+  test.setTimeout(75_000);
   await open(page, 'cloud');
   const guide = page.locator('.chapter-guide');
   const buttons = guide.getByRole('button');
