@@ -55,7 +55,7 @@
 }
 .chapter-guide button {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--space-lg);
+  grid-template-columns: minmax(0, 1fr) var(--glyph-lg);
   align-items: center;
   text-align: left;
   gap: var(--space-sm);
@@ -75,27 +75,19 @@
   color: var(--white);
 }
 .guide-toggle {
-  display: grid;
-  place-items: center;
-  inline-size: var(--glyph-toggle);
-  block-size: var(--glyph-toggle);
+  inline-size: var(--glyph-lg);
+  block-size: var(--glyph-lg);
+  stroke: currentColor;
+  stroke-width: var(--stroke-size);
 }
-.guide-toggle::before,
-.guide-toggle::after {
-  content: '';
-  grid-area: 1 / 1;
-  background: currentColor;
+.guide-toggle path {
+  vector-effect: non-scaling-stroke;
 }
-.guide-toggle::before {
-  inline-size: var(--glyph-sm);
-  block-size: var(--stroke-size);
-}
-.guide-toggle::after {
-  inline-size: var(--stroke-size);
-  block-size: var(--glyph-sm);
+.guide-toggle path:last-child {
+  transform-origin: center;
   transition: scale var(--surface-time) var(--control-ease);
 }
-.chapter-guide button[aria-expanded='true'] .guide-toggle::after {
+.chapter-guide button[aria-expanded='true'] .guide-toggle path:last-child {
   scale: 1 0;
 }
 .guide-detail {

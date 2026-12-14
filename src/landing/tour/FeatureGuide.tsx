@@ -129,7 +129,10 @@ export function ChapterGuide({
                   <TypeEntry active={i > (retainedIndex ?? 0)} emphasize>
                     {copy.heading}
                   </TypeEntry>
-                  <span className="guide-toggle" aria-hidden="true" />
+                  <svg className="guide-toggle" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 12H21" />
+                    <path d="M12 3V21" />
+                  </svg>
                 </PressButton>
               )}
             </h2>

@@ -383,13 +383,20 @@ test('the final description folds into a single-open accordion', async ({ page }
   await expect(buttons).toHaveCount(4);
   await expect(buttons.last()).toHaveAttribute('aria-expanded', 'true');
   const toggle = buttons.last().locator('.guide-toggle');
-  const verticalStroke = () => toggle.evaluate((el) => getComputedStyle(el, '::after').scale);
-  await expect.poll(verticalStroke).toBe('1 0');
+  const verticalStroke = toggle.locator('path').last();
+  await expect(verticalStroke).toHaveCSS('scale', '1 0');
   const before = await toggle.boundingBox();
   await buttons.last().click();
   await expect(expanded).toHaveCount(0);
   await expect(guide.locator('.guide-toggle')).toHaveCount(4);
-  await expect.poll(verticalStroke).toBe('none');
+  await expect(verticalStroke).toHaveCSS('scale', 'none');
+  const [horizontal, vertical] = await toggle.locator('path').evaluateAll((paths) =>
+    paths.map((path) => {
+      const { x, y, width, height } = path.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2, length: width + height };
+    }),
+  );
+  expect(vertical).toEqual(horizontal);
   expect(await toggle.boundingBox()).toEqual(before);
   await expect
     .poll(async () => (await guide.locator('#guide-review').boundingBox())!.height)

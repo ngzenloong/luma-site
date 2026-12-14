@@ -171,7 +171,6 @@
   --glass-blur: 5px;
   --guide-row-max: 25px;
   --nav-offset: 0.5px;
-  --reading-offset: 211px;
   --reel-shift: 5px;
   --shadow-blur: 42px;
   --soft-blur: 4px;
@@ -192,7 +191,6 @@
 :root {
   --glyph-caption: 13px;
   --glyph-inline: 15px;
-  --glyph-toggle: 17px;
 }
 
 :root {
