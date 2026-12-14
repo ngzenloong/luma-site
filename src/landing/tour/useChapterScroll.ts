@@ -335,7 +335,10 @@ export function useChapterScroll() {
     };
     reduced.addEventListener('change', onMotion);
     window.addEventListener('resize', onResize, { passive: true });
+    let restoreFrame = 0;
     const cancel = () => {
+      // A reader can scroll away from the tools before the initial anchor settles.
+      cancelAnimationFrame(restoreFrame);
       approach.current?.kill();
       approach.current = null;
       destination.current = null;
@@ -358,9 +361,9 @@ export function useChapterScroll() {
       else if (target >= 0 || hash === 'top') followHash(target);
       else if (!hash) followHash(-1);
     };
-    let id = requestAnimationFrame(() => {
+    restoreFrame = requestAnimationFrame(() => {
       if (prior > 0 || lowerOnEntry || location.hash === '#more') ScrollTrigger.refresh();
-      id = requestAnimationFrame(() => {
+      restoreFrame = requestAnimationFrame(() => {
         if (location.hash === '#more' && !lowerOnEntry) {
           showTools();
         } else if (prior > 0 || lowerOnEntry) {
@@ -376,9 +379,7 @@ export function useChapterScroll() {
     window.addEventListener('keydown', cancelByKey);
     window.addEventListener('hashchange', restore);
     return () => {
-      approach.current?.kill();
-      approach.current = null;
-      cancelAnimationFrame(id);
+      cancel();
       cancelAnimationFrame(syncFrame);
       cancelAnimationFrame(resizeFrame);
       window.removeEventListener('resize', onResize);
@@ -386,7 +387,6 @@ export function useChapterScroll() {
       scroll.kill();
       track.classList.remove('pin-spacer');
       panel.style.removeProperty('translate');
-      destination.current = null;
       scene.current = null;
       manualChapter.current = null;
       window.removeEventListener('wheel', cancel);

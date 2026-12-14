@@ -86,6 +86,11 @@ test('tool windows and captions follow the light without resizing or reflowing',
     shelf
       .locator('[data-ui=tool-title-trigger], .tool-note')
       .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).color));
+  const lights = () =>
+    page
+      .locator(':is(.workspace-grid, .tool-aperture, .closing-light) > .spatial-light')
+      .evaluateAll((nodes) => nodes.map((node) => Number(getComputedStyle(node).opacity)));
+  const atFullLight = [1, 1, 1, 1, 1];
   expect(await colors()).toEqual(tones());
   await expect(shelf).toHaveAttribute('data-tool', 'search');
   const widths = () =>
@@ -144,6 +149,7 @@ test('tool windows and captions follow the light without resizing or reflowing',
   for (const selector of ['.mini-section h2 button', '.tool-note']) {
     await shelf.locator(selector).nth(1).hover();
     expect(await colors()).toEqual(tones());
+    expect(await lights()).toEqual(atFullLight);
     expect(await widths()).toEqual(widthsAtRest);
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -178,6 +184,10 @@ test('tool windows and captions follow the light without resizing or reflowing',
     });
     const settled = await layout();
     checkAlignment(settled);
+    const [gallery, ...surroundings] = await lights();
+    expect(gallery).toBeGreaterThan(0);
+    expect(gallery).toBeLessThan(1);
+    expect(surroundings).toEqual([...scenes.map((_, i) => (i === index ? 1 : gallery)), gallery]);
     const expanded = settled.controls.map(({ aperture }) => aperture.width);
     const last = settled.controls.at(-1)!.aperture;
     const folded = expanded.filter((_, i) => i !== index);
@@ -191,6 +201,7 @@ test('tool windows and captions follow the light without resizing or reflowing',
   }
   await shelf.locator('.tool-note').nth(1).hover();
   await expect.poll(colors).toEqual(tones());
+  await expect.poll(lights).toEqual(atFullLight);
   await expect.poll(widths).toEqual(widthsAtRest);
   expect(await layout()).toEqual(atRest);
   await expect(shelf).toHaveAttribute('data-tool', 'search');
