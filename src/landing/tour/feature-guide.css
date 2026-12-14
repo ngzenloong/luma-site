@@ -1,0 +1,126 @@
+.chapter-guide {
+  container-type: inline-size;
+  --row-pad: clamp(var(--space-label), 1.8svh, var(--guide-row-max));
+  position: absolute;
+  inset: var(--frame-top) auto auto var(--gutter);
+  width: calc(var(--guide-rail) - var(--gx));
+  z-index: 4;
+  pointer-events: none;
+}
+.guide-copy {
+  min-width: 0;
+}
+.guide-copy h2 {
+  font: var(--title-weight) clamp(var(--type-lead), min(1.85vw, 3svh), var(--type-display-md)) /
+    var(--leading-chapter) var(--display);
+  letter-spacing: var(--tracking-headline);
+}
+.guide-copy p {
+  max-inline-size: var(--measure-chapter);
+  color: var(--silver);
+  font: var(--weight-regular)
+    clamp(var(--type-body-md), min(1.22vw, 2.08svh), var(--type-lead-max)) /
+    var(--leading-interface) var(--sans);
+  letter-spacing: var(--tracking-body);
+}
+.chapter-guide .guide-copy {
+  display: grid;
+  grid-template-rows: auto 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--guide-fold) var(--ease) var(--mark-exit),
+    opacity var(--copy-entry) var(--ease),
+    visibility var(--copy-entry) var(--control-ease);
+}
+.chapter-guide .guide-copy[data-visible='true'] {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+}
+.chapter-guide .guide-copy[data-expanded='true'] {
+  grid-template-rows: auto 1fr;
+}
+
+.chapter-guide:not([data-complete]) .guide-copy[data-past='true'][data-expanded='false'] {
+  opacity: var(--opacity-chapter-past);
+}
+
+.chapter-guide h2 {
+  font-size: clamp(
+    var(--type-body),
+    min(calc((100cqi - var(--type-title-md)) / 11.2), 2.96svh),
+    var(--type-display-md)
+  );
+}
+.chapter-guide button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--space-lg);
+  align-items: center;
+  text-align: left;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--target-touch);
+  padding-block: var(--row-pad);
+  color: var(--guide-label);
+  letter-spacing: inherit;
+  transition: color var(--control-time) var(--control-ease);
+}
+.chapter-guide .guide-copy:first-child button {
+  padding-block-start: 0;
+}
+.chapter-guide button[data-hovered],
+.chapter-guide button[data-focus-visible],
+.chapter-guide button[aria-expanded='true'] {
+  color: var(--white);
+}
+.guide-toggle {
+  display: grid;
+  place-items: center;
+  inline-size: var(--glyph-toggle);
+  block-size: var(--glyph-toggle);
+}
+.guide-toggle::before,
+.guide-toggle::after {
+  content: '';
+  grid-area: 1 / 1;
+  background: currentColor;
+}
+.guide-toggle::before {
+  inline-size: var(--glyph-sm);
+  block-size: var(--stroke-size);
+}
+.guide-toggle::after {
+  inline-size: var(--stroke-size);
+  block-size: var(--glyph-sm);
+  transition: scale var(--surface-time) var(--control-ease);
+}
+.chapter-guide button[aria-expanded='true'] .guide-toggle::after {
+  scale: 1 0;
+}
+.guide-detail {
+  min-height: 0;
+  overflow: clip;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--mark-exit) var(--ease);
+}
+.guide-detail p {
+  padding-block: 0 var(--row-pad);
+}
+.chapter-guide .guide-copy[data-expanded='true'] .guide-detail {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity var(--panel-exit) var(--ease) var(--detail-time);
+}
+@property --guide-light {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-description > span {
+    --brightness: clamp(0%, (var(--guide-light) - var(--position) * 0.955) * 2200%, 100%);
+    color: color-mix(in srgb, var(--guide-muted), var(--ink) var(--brightness));
+  }
+}

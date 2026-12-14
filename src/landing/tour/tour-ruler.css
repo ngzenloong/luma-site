@@ -1,0 +1,98 @@
+.tour-ruler {
+  --tour-progress: 0;
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 6;
+  height: var(--ruler-height);
+  pointer-events: none;
+  container-type: inline-size;
+  background: linear-gradient(transparent, var(--shadow-faint));
+  color: color-mix(
+    in oklab,
+    var(--tour-light, var(--progress-start)) var(--ruler-tint),
+    var(--white)
+  );
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    color var(--spectrum-time) var(--ease),
+    opacity var(--fade-quick) var(--ease),
+    visibility var(--instant) var(--timing-linear) var(--fade-quick);
+}
+.tour-ruler[data-visible] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: var(--instant);
+}
+.tour-ruler [data-ruler-current] {
+  position: absolute;
+  inset: auto auto var(--space-control) 0;
+  font: var(--weight-medium) var(--type-caption)/var(--leading-title) var(--sans);
+  text-shadow:
+    0 var(--space-min) var(--space-xs) var(--paper),
+    0 0 var(--space-compact) var(--paper);
+  white-space: nowrap;
+  transform: translateX(
+    clamp(
+      var(--space-panel),
+      calc(100cqi * var(--tour-progress) - 50%),
+      calc(100cqi - 100% - var(--space-panel))
+    )
+  );
+}
+.ruler-fill {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--stroke-size);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, currentColor var(--ruler-tail), transparent) 36%,
+    currentColor
+  );
+  transform: translateX(calc((var(--tour-progress) - 1) * 100%));
+}
+.ruler-fill::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 auto;
+  translate: 50% 0;
+  width: var(--marker-width-wide);
+  height: var(--marker-glow);
+  background: radial-gradient(circle var(--marker-glow) at 50% 100%, currentColor, transparent);
+  opacity: var(--opacity-faint);
+}
+
+.ruler-marker {
+  position: absolute;
+  bottom: 0;
+  translate: -50% 0;
+  width: var(--marker-width);
+  height: var(--marker-height);
+  background:
+    radial-gradient(circle var(--space-xs) at 50% 100%, currentColor, transparent),
+    radial-gradient(
+      circle var(--marker-height) at 50% 100%,
+      color-mix(in srgb, currentColor var(--ruler-marker-glow), transparent),
+      transparent
+    );
+  opacity: var(--opacity-marker);
+  transition: opacity var(--panel-exit) var(--ease);
+}
+.ruler-marker[data-next] {
+  opacity: var(--opacity-marker-next);
+}
+.ruler-marker[data-reached] {
+  opacity: var(--opacity-marker-past);
+}
+.ruler-complete {
+  position: absolute;
+  right: calc(100% + var(--space-xs));
+  top: 0;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  transition: stroke-dashoffset var(--panel-entry) var(--ease);
+}
+.tour-ruler[aria-valuenow='100'] .ruler-complete {
+  stroke-dashoffset: 0;
+}

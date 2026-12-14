@@ -1,0 +1,104 @@
+.skip {
+  position: absolute;
+  left: calc(-1 * var(--skip-offset));
+  top: var(--space-md);
+  padding: calc(2.5 * var(--space-1));
+  background: var(--surface);
+  z-index: 2;
+}
+.skip:focus {
+  left: var(--space-md);
+}
+
+.site-footer nav {
+  min-height: var(--target-touch);
+  gap: calc(1.5 * var(--gx));
+  font-size: var(--type-body-sm);
+  font-weight: var(--weight-medium);
+  display: flex;
+  align-items: center;
+}
+.site-footer {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: var(--row);
+  padding: calc(4 * var(--gy)) 0;
+  position: relative;
+  grid-row: 2;
+}
+.site-footer > .brand {
+  grid-column: 1 / 3;
+  justify-self: start;
+}
+.site-footer > nav {
+  grid-column: 4 / -1;
+  justify-self: end;
+}
+.closing h2 {
+  font: var(--title-weight)
+    clamp(var(--type-display-sm), 4.6vw, var(--type-closing-title))/var(--leading-title)
+    var(--display);
+  letter-spacing: var(--tracking-display);
+}
+.page-end {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-rows: minmax(calc(4.35 * var(--row)), auto) minmax(var(--row), auto);
+}
+.closing {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-row: 1;
+  align-content: center;
+  row-gap: calc(2 * var(--gy));
+  justify-items: start;
+  padding-block: max(var(--footer-gap-min), calc(var(--row) * 0.5));
+  position: relative;
+  isolation: isolate;
+}
+.closing > * {
+  grid-column: 1 / span 6;
+}
+@media (max-width: 720px) {
+  .site-footer {
+    row-gap: var(--space-4);
+  }
+  .site-footer > :is(.brand, nav) {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .site-footer nav {
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    font-size: var(--type-label);
+  }
+  .closing > * {
+    grid-column: 1 / -1;
+  }
+}
+
+.closing-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  background: var(--footer-bg);
+}
+.closing-light .sky {
+  inset: 0;
+  filter: saturate(var(--closing-saturation));
+}
+.closing-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--paper), transparent 28%),
+    linear-gradient(90deg, var(--shadow-strong), transparent 75%),
+    linear-gradient(0deg, var(--shadow-deep), transparent 44%);
+}

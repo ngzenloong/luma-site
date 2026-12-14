@@ -1,0 +1,183 @@
+.preview-terminal {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0 auto;
+  width: var(--cli-width);
+  height: clamp(var(--cli-min), 62%, var(--cli-max));
+  max-height: 91%;
+  display: grid;
+  --terminal-control-width: var(--control-condensed);
+  --terminal-inset: var(--toolbar-edge-compact);
+  --terminal-icon: min(var(--glyph-md), var(--control-glyph));
+  --terminal-type: clamp(var(--type-meta), 0.87vw, var(--type-body-sm));
+  --terminal-input-type: var(--terminal-type);
+  --terminal-bar: calc(var(--toolbar-height) - var(--bar-trim));
+  grid-template-rows: var(--terminal-bar) minmax(0, 1fr) var(--target-touch);
+  overflow: clip;
+  isolation: isolate;
+  border-radius: var(--window-radius);
+  background: var(--terminal-ground);
+  color: var(--ui-text);
+  font: var(--weight-regular) var(--terminal-type)/var(--leading-terminal) var(--mono);
+  letter-spacing: var(--tracking-label);
+  box-shadow: var(--window-shadow);
+}
+.terminal-bar,
+[data-ui='terminal-prompt'] {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding-inline: var(--terminal-inset)
+    calc(var(--terminal-inset) - (var(--terminal-control-width) - var(--terminal-icon)) / 2);
+}
+.terminal-bar {
+  background: var(--ui-raised);
+  border-block-end: var(--stroke-size) solid var(--ui-border);
+  font: var(--weight-medium) var(--type-caption)/1 var(--sans);
+}
+.terminal-bar strong {
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.terminal-bar span {
+  margin-inline-start: auto;
+  color: var(--ui-dim);
+  font: var(--type-meta) var(--mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.terminal-output {
+  padding: var(--control-inset) var(--terminal-inset);
+  overflow-wrap: anywhere;
+}
+[data-ui='terminal-prompt'] > span {
+  color: var(--sea);
+}
+.terminal-line {
+  color: var(--silver);
+  white-space: pre-wrap;
+}
+.terminal-line[data-kind='pass']::first-letter {
+  color: var(--green);
+}
+[data-ui='terminal-prompt'] {
+  border-block-start: var(--stroke-size) solid var(--ui-border);
+  background: var(--prompt-ground);
+  font-size: var(--terminal-input-type);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .terminal-line {
+    animation: pane-enter var(--panel-entry) var(--ease) backwards;
+  }
+}
+
+.workspace-basis {
+  display: contents;
+}
+@property --chat-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --chat-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.demo-window .instance[data-scene='desktop'] > .instance-body {
+  --cli-width: clamp(var(--cli-width-min), 38cqi, var(--cli-width-max));
+  --overlap: clamp(var(--terminal-lap-min), 6.4vw, var(--terminal-lap-max));
+  --split: calc(1 - var(--fold));
+}
+.demo-window .instance[data-scene='desktop'] .guest-workspace {
+  position: relative;
+  width: calc(100% - (var(--cli-width) - var(--overlap)) * var(--split));
+  height: calc(
+    100% - clamp(var(--console-offset-min), 6svh, var(--console-offset-max)) * var(--split)
+  );
+}
+.showcase[data-layout='tour'] .instance[data-scene='desktop'] {
+  container-type: size;
+}
+.showcase[data-layout='tour'] .instance[data-scene='desktop'] > .instance-body {
+  --cli-width: clamp(var(--cli-width-min), calc(0.38 * var(--opening-width)), var(--cli-width-max));
+  --console-overhang: clamp(var(--console-offset-min), 6svh, var(--console-offset-max));
+  --chat-width: calc(100cqi - (var(--cli-width) - var(--overlap)) * var(--split));
+  --chat-height: calc(100cqb - var(--console-overhang) * var(--split));
+}
+.showcase[data-layout='tour'] .instance[data-scene='desktop'] .workspace-basis {
+  display: block;
+  position: relative;
+  container-type: size;
+  width: calc(var(--opening-width) - var(--cli-width) + var(--overlap));
+  height: calc(var(--entry-height) - var(--console-overhang));
+}
+.showcase[data-layout='tour'] .instance[data-scene='desktop'] .workspace-basis:focus-within {
+  z-index: 3;
+}
+.showcase[data-layout='tour'] .instance[data-scene='desktop'] .workspace-basis .guest-workspace {
+  container-type: normal;
+  width: var(--chat-width);
+  height: var(--chat-height);
+}
+.showcase[data-layout='tour'] [data-route='demo'] .preview-terminal {
+  opacity: var(--intro-opacity);
+}
+@media not all and (min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  .demo-window .instance[data-scene='desktop'] > .instance-body {
+    --overlap: 0px;
+  }
+  .showcase .deck-slide[data-route='demo'] .stage-content {
+    --chat-height: var(--compact-stage);
+    --terminal-height: clamp(var(--cli-stack-min), 32svh, var(--cli-stack-max));
+    block-size: calc(var(--chat-height) + var(--space-5) + var(--terminal-height));
+  }
+  .demo-window .instance[data-scene='desktop'] .guest-workspace {
+    width: 100%;
+    height: var(--chat-height);
+  }
+  .preview-terminal:not([data-docked]) {
+    width: 100%;
+    height: var(--terminal-height);
+    --terminal-type: var(--type-caption);
+  }
+}
+
+@media (max-height: 770px) and (min-width: 1024px) {
+  .preview-terminal {
+    line-height: var(--leading-reading);
+  }
+  .terminal-output {
+    padding-block: var(--space-icon);
+  }
+}
+.demo-window .instance[data-scene='desktop'] .guest-workspace:focus-within {
+  z-index: 3;
+  box-shadow: var(--window-shadow);
+}
+.preview-terminal[data-docked] {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  inset: auto;
+  max-height: none;
+  box-shadow: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+  border-radius: var(--radius-square);
+  --terminal-bar: var(--space-3xl);
+}
+.terminal-output .terminal-line {
+  white-space: pre-wrap;
+}
+
+@media (pointer: coarse) {
+  .preview-terminal {
+    --terminal-control-width: var(--target-touch);
+    --terminal-input-type: var(--type-body);
+    grid-template-rows: var(--target-touch) minmax(0, 1fr) var(--target-touch);
+  }
+}

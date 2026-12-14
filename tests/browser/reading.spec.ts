@@ -1,0 +1,292 @@
+import { test, expect } from '@playwright/test';
+import { chapters } from '../../src/demo/chapters';
+
+test.describe('Continuous reading on touchscreens', () => {
+  test.use({ hasTouch: true });
+
+  test('mobile light stays solid up to the frame and spills beyond both edges', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => {
+      const create = HTMLCanvasElement.prototype.getContext;
+      Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+        value(this: HTMLCanvasElement, name: string, options?: WebGLContextAttributes) {
+          if (name === 'webgl2' && this.matches('.field')) {
+            options = { ...options, preserveDrawingBuffer: true };
+          }
+          return Reflect.apply(create, this, [name, options]);
+        },
+      });
+    });
+    await page.goto('/#plan');
+    const sky = page.locator('[data-route=plan] .stage > .spatial-light');
+    await expect(sky.locator('canvas')).toHaveAttribute('data-ready', 'true');
+    const edges = await sky.evaluate((layer) => {
+      const canvas = layer.querySelector('canvas')!;
+      const gl = canvas.getContext('webgl2')!;
+      const rect = canvas.getBoundingClientRect();
+      const frame = layer.parentElement!.getBoundingClientRect();
+      function alpha(y: number) {
+        const row = new Uint8Array(canvas.width * 4);
+        const offset = Math.floor(((rect.bottom - y) / rect.height) * canvas.height);
+        gl.readPixels(0, offset, canvas.width, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+        return row.filter((_, i) => i % 4 === 3);
+      }
+      return [frame.top, frame.bottom].map((edge, i) => {
+        const inset = i ? -4 : 4;
+        return {
+          inside: Math.min(...alpha(edge + inset)),
+          outside: Math.max(...alpha(edge - inset)),
+        };
+      });
+    });
+    for (const edge of edges) {
+      expect(edge.inside).toBe(255);
+      expect(edge.outside).toBeLessThan(255);
+    }
+    expect(edges.some((edge) => edge.outside > 0)).toBe(true);
+  });
+
+  test('the reading line follows height changes without moving the page', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 820 });
+    await page.goto('/');
+    const plan = page.locator('[data-route=plan]');
+    await plan.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 290));
+    const root = page.locator('.showcase');
+    await expect(root).toHaveAttribute('data-chapter', '1');
+    const y = await page.evaluate(() => scrollY);
+    await page.setViewportSize({ width: 390, height: 520 });
+    await expect(root).toHaveAttribute('data-chapter', '0');
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await page.setViewportSize({ width: 390, height: 820 });
+    await expect(root).toHaveAttribute('data-chapter', '1');
+  });
+
+  test('expanded touch areas stay clear of the message field', async ({ page }) => {
+    for (const [width, height] of [
+      [320, 700],
+      [390, 844],
+      [820, 1080],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      const composer = page.locator('[data-route=demo] [data-ui=message]');
+      await expect(composer).toBeVisible();
+      const bounds = await composer.evaluate((form) => {
+        const input = form.querySelector('textarea')!.getBoundingClientRect();
+        const send = form.querySelector('[aria-label="Send message"]')!;
+        const box = send.getBoundingClientRect();
+        const hit = getComputedStyle(send, '::before');
+        const selects = Array.from(form.querySelectorAll('select'), (select) =>
+          select.getBoundingClientRect(),
+        );
+        return {
+          height: parseFloat(hit.height),
+          gap:
+            Math.min(box.top + parseFloat(hit.top), ...selects.map((rect) => rect.top)) -
+            input.bottom,
+          lowerGap: form.getBoundingClientRect().bottom - box.bottom + parseFloat(hit.bottom),
+        };
+      });
+      expect(bounds.height).toBe(44);
+      expect(bounds.gap).toBeGreaterThanOrEqual(0);
+      expect(bounds.lowerGap).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  test('the output summary opens its thread and leaves plan choices separate', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#build');
+    const app = page.locator('[data-route=build] .guest-workspace');
+    await app.locator('[data-ui=compact-line]').tap();
+    await expect(app.locator('.chat-log')).toBeVisible();
+    await expect(app.locator('.answers')).toHaveCount(0);
+    await app.getByRole('button', { name: 'Output', exact: true }).tap();
+    await expect(app.locator('[data-ui=view-switcher][data-variant=tabs]')).toBeVisible();
+  });
+
+  for (const [width, height] of [
+    [390, 844],
+    [820, 1180],
+    [1366, 1024],
+  ]) {
+    test('all five chapters stay in the document at ' + width + 'px', async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      const root = page.locator('.showcase[data-layout=page]');
+      await expect(root).toBeVisible();
+      await expect(page.locator('.pin-spacer, .tour-ruler, .deck-slide[inert]')).toHaveCount(0);
+      await expect(root.locator('.deck-slide .demo-window')).toHaveCount(5);
+      await page.evaluate(() => document.fonts.ready);
+      if (process.env.CI && width < 1080)
+        await page.screenshot({ path: test.info().outputPath('reading-' + width + '.png') });
+      const boxes = await root.locator('.deck-slide').evaluateAll((sections) =>
+        sections.map((section) => {
+          const { top, bottom } = section.getBoundingClientRect();
+          return { top, bottom };
+        }),
+      );
+      const chat = root.locator('.crew');
+      const top = (await chat.boundingBox())!.y;
+      await page.evaluate(() => scrollBy(0, 150));
+      expect((await chat.boundingBox())!.y).toBeCloseTo(top - 150, 0);
+      for (const [i, { link }] of chapters.entries()) {
+        if (i) expect(boxes[i].top - boxes[i - 1].bottom).toBeGreaterThan(50);
+        const section = root.locator('[data-route=' + link + ']');
+        await section.evaluate((el) => el.scrollIntoView());
+        await expect(root).toHaveAttribute('data-chapter', String(i));
+        await expect(root).not.toHaveAttribute('data-transition');
+        await expect(section.locator('.spatial-light canvas')).toHaveAttribute(
+          'data-ready',
+          'true',
+        );
+        if (i) await expect(section.locator('.guide-copy')).toBeInViewport();
+        await expect(section.locator('.app-window').first()).toBeInViewport();
+      }
+      await expect(root.locator('.guest-workspace:visible')).toHaveCount(5);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    });
+  }
+
+  test('a deep link, rotating the device and a build keep the gallery choices together', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto('/#plan');
+    const plan = page.locator('[data-route=plan]');
+    await expect(plan.locator('h2')).toBeInViewport();
+    await plan.getByRole('log').locator('[data-decision]').first().tap();
+    await plan.locator('[data-field=art]').getByRole('button', { name: 'Prism' }).tap();
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect(plan.locator('.guest-workspace')).toHaveAttribute('data-choice', 'Prism');
+    await plan.getByRole('button', { name: 'Build the gallery' }).tap();
+    await expect(page).toHaveURL(/#build$/);
+    const output = page.locator('[data-route=build] .study-controls');
+    await expect(output).toContainText('Prism');
+    await expect(output).toBeInViewport();
+    await page.goBack();
+    await expect(plan.locator('.guest-workspace')).toHaveAttribute('data-choice', 'Prism');
+  });
+});
+
+test('four monochrome platform marks keep their position as instructions change', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const platforms = page.getByRole('group', { name: 'Choose a platform' });
+  await expect(platforms.locator('button > svg[aria-hidden=true]')).toHaveCount(4);
+  await expect(platforms.getByRole('button').first()).toHaveAccessibleName('Terminal');
+  await expect(platforms.locator('[aria-pressed=true]')).toHaveCount(0);
+  await expect(page.locator('.deck-title h1')).toHaveText('Your AI coding team. One conversation.');
+  await expect(page.locator('header').getByRole('button', { name: 'Try luma' })).toBeVisible();
+  for (const width of [1440, 820, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(page.locator('.showcase')).toHaveAttribute(
+      'data-layout',
+      width >= 1080 ? 'tour' : 'page',
+    );
+    const top = (await platforms.boundingBox())!.y;
+    for (const name of ['Terminal', 'macOS', 'Web', 'GitHub']) {
+      const button = platforms.getByRole('button', { name, exact: true });
+      await button.click();
+      if (name === 'Web' || name === 'GitHub') {
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole('button', { name: 'Close demo' }).click();
+        await expect(dialog).toHaveCount(0);
+      }
+      const selected = name === 'Terminal' ? 'Terminal' : 'macOS';
+      await expect(platforms.getByRole('button', { name: selected })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(page.locator('.deck-title button')).toBeVisible();
+      expect((await platforms.boundingBox())!.y).toBeCloseTo(top, 0);
+      await expect(page.locator('.deck-title h1')).toHaveText(
+        selected === 'Terminal' ? 'npm install -g @luma/cli' : 'Download for macOS',
+      );
+    }
+    await page.keyboard.press('Escape');
+    await expect(platforms.locator('[aria-pressed=true]')).toHaveCount(0);
+  }
+});
+
+test('resizing across the tour boundary keeps the tool shelf at its reading position', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#more');
+  const more = page.locator('#more');
+  await expect(more).toBeInViewport();
+  const top = (await more.boundingBox())!.y;
+  for (const [width, height] of [
+    [820, 1180],
+    [1180, 820],
+    [390, 844],
+    [844, 390],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('.showcase')).toHaveAttribute(
+      'data-layout',
+      width < 1080 || height < 600 ? 'page' : 'tour',
+    );
+    await expect.poll(async () => Math.abs((await more.boundingBox())!.y - top)).toBeLessThan(3);
+  }
+});
+
+test('compact menu opens the Luma workspace, restores focus and follows chapter selection', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  const popup = page.getByRole('dialog', { name: 'Product chapters' });
+  await expect(page.locator('header [data-header-action]')).toBeHidden();
+  await menu.click();
+  await popup.getByRole('button', { name: 'Try luma' }).click();
+  const workspace = page.getByRole('dialog', { name: 'Team chat demo' });
+  await expect(workspace.getByRole('textbox', { name: 'Message the team' })).toBeVisible();
+  await expect(workspace.locator('input[type=email]')).toHaveCount(0);
+  await expect(popup).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await popup.getByRole('button', { name: 'Refine' }).click();
+  await expect(page).toHaveURL(/#refine$/);
+  await expect(page.locator('[data-route=refine] .guide-copy')).toBeInViewport();
+  await menu.click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(popup).toHaveCount(0);
+  await expect(page.locator('header nav')).toBeVisible();
+});
+
+test('the selected mode updates its symbol with equal optical gaps and matching CLI edges', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const demo = page.locator('[data-route=demo]');
+  const box = await demo.locator('.guest-workspace').boundingBox();
+  const cli = await demo.locator('.preview-terminal').boundingBox();
+  expect(cli!.x).toBeCloseTo(box!.x, 1);
+  expect(cli!.width).toBeCloseTo(box!.width, 1);
+  const symbols = new Set();
+  for (const mode of ['Agent', 'Plan', 'Ask', 'Debug']) {
+    await demo.getByRole('combobox', { name: 'Mode', exact: true }).selectOption(mode);
+    const option = demo.locator('.composer-option').first();
+    await expect(option.locator('span')).toHaveText(mode);
+    symbols.add(await option.locator('path').first().getAttribute('d'));
+    const gaps = await option.evaluate((node) => {
+      const [icon, label, caret] = Array.from(node.children, (el) => el.getBoundingClientRect());
+      return [label.left - icon.right, caret.left - label.right];
+    });
+    expect(gaps).toEqual([6, 6]);
+  }
+  expect(symbols.size).toBe(4);
+});

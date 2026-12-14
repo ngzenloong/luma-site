@@ -1,0 +1,16 @@
+.landing-specimen {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+}
+.landing-specimen-viewport {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+.landing-specimen iframe {
+  display: block;
+  max-inline-size: none;
+  border: 0;
+  transform-origin: top left;
+}

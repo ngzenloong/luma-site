@@ -1,0 +1,15 @@
+interface:
+  display_name: Spatial Composition
+  short_description: Compose negative space and guide attention across a sequence of screens.
+  default_prompt: Use $spatial-composition to design this experience through negative
+    space, spatial rhythm and continuity, then make the composition visible and verify
+    it across screen sizes.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

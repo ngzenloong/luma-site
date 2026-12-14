@@ -1,0 +1,63 @@
+.bot-slot {
+  inline-size: var(--bot-size);
+  block-size: var(--bot-size);
+  display: inline-block;
+  position: relative;
+  mix-blend-mode: screen;
+  flex: none;
+  vertical-align: middle;
+  pointer-events: none;
+  user-select: none;
+  mask-image: radial-gradient(
+    ellipse closest-side,
+    var(--paper) var(--light-form-mask),
+    transparent 100%
+  );
+}
+.bot-slot[data-size='rail'] {
+  --bot-size: clamp(var(--avatar-large), 5.1cqi, var(--agent-rail-art-max));
+}
+.bot-slot[data-size='participant'] {
+  --bot-size: var(--avatar-size);
+  transition: filter var(--fade-time) var(--control-ease);
+}
+.bot-slot[data-size='participant'][data-active] {
+  filter: brightness(var(--light-active-brightness));
+}
+.bot-slot[data-size='message'] {
+  --bot-size: var(--message-avatar);
+  margin-inline-start: calc(-1 * var(--message-avatar-overhang));
+}
+.bot-slot[data-size='choice'] {
+  --bot-size: var(--choice-light);
+}
+.bot-slot[data-size='summary'] {
+  --bot-size: var(--summary-avatar);
+}
+.bot-slot[data-size='task'] {
+  --bot-size: var(--task-avatar);
+}
+@container (max-width: 500px) {
+  .bot-slot[data-size='rail'] {
+    --bot-size: var(--avatar-large);
+  }
+}
+.bot-slot :is(canvas, img) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(var(--light-form-contrast));
+  outline: none;
+}
+
+.bot-slot img {
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity var(--handoff-time) var(--ease);
+}
+.bot-slot[data-rendered='true'] img {
+  opacity: 0;
+}

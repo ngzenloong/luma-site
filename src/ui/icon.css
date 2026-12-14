@@ -1,0 +1,46 @@
+:where([data-glyph]) {
+  inline-size: var(--control-icon-size, var(--glyph-size));
+  block-size: var(--control-icon-size, var(--glyph-size));
+  flex: none;
+}
+[data-glyph='sm'] {
+  --glyph-size: var(--glyph-sm);
+}
+[data-glyph='caption'] {
+  --glyph-size: var(--glyph-caption);
+}
+[data-glyph='md'] {
+  --glyph-size: var(--glyph-md);
+}
+[data-glyph='inline'] {
+  --glyph-size: var(--glyph-inline);
+}
+[data-glyph='lg'] {
+  --glyph-size: var(--glyph-lg);
+}
+.icon-swap {
+  display: inline-grid;
+  position: relative;
+  flex: none;
+  pointer-events: none;
+}
+.icon-swap svg {
+  grid-area: 1/1;
+  transition:
+    opacity var(--swap-time) var(--snap),
+    scale var(--swap-time) var(--snap),
+    filter var(--swap-time) var(--snap);
+  scale: 1;
+  opacity: 1;
+  filter: blur(0);
+}
+.icon-swap svg + svg {
+  position: absolute;
+  inset: 0;
+}
+.icon-swap[data-on='true'] svg:first-child,
+.icon-swap[data-on='false'] svg + svg {
+  opacity: 0;
+  scale: var(--scale-icon-exit);
+  filter: blur(var(--soft-blur));
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "out",
+  "routes": [
+    {
+      "src": "^/$",
+      "dest": "/index.html"
+    },
+    {
+      "src": "^/storybook$",
+      "headers": {
+        "Location": "/storybook/"
+      },
+      "status": 308
+    },
+    {
+      "src": "^/storybook/$",
+      "dest": "/storybook/index.html"
+    },
+    {
+      "handle": "filesystem"
+    }
+  ]
+}

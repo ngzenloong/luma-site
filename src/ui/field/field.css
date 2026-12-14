@@ -1,0 +1,81 @@
+[data-ui='field'] {
+  min-inline-size: 0;
+}
+[data-ui='field']:where(:not([data-variant='labeled'])) :is(input, textarea) {
+  inline-size: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+}
+[data-ui='field'][data-variant='command'] {
+  flex: 1;
+}
+[data-ui='field'][data-variant='command'] input {
+  display: block;
+  min-block-size: var(--target-min);
+  padding: 0;
+  color: inherit;
+}
+[data-ui='field'][data-variant='command'] input::placeholder {
+  color: var(--ui-dim);
+}
+[data-ui='field'][data-variant='message'] textarea {
+  display: block;
+  resize: none;
+  padding: 0;
+  font: var(--weight-regular) var(--composer-type)/var(--leading-reading) var(--sans);
+  height: clamp(var(--composer-min), 5cqh, var(--composer-max));
+}
+[data-ui='field'][data-variant='message'] textarea::placeholder {
+  color: var(--input-placeholder);
+  font-size: var(--composer-type);
+}
+[data-ui='field'][data-surface='dialog'] textarea {
+  font-size: var(--type-body);
+}
+@container (max-width:500px) {
+  [data-ui='field'][data-variant='message'] textarea {
+    height: var(--field-size);
+    font-size: var(--type-body);
+  }
+}
+@media (pointer: coarse) {
+  [data-ui='field'][data-variant='message'] textarea,
+  [data-ui='field'][data-variant='search'] input {
+    font-size: var(--type-body);
+  }
+}
+[data-field-frame]:has(> [data-ui='field'] :focus) {
+  box-shadow: inset 0 0 0 var(--stroke-size) var(--input-active);
+}
+[data-field-frame='outer']:has(> [data-ui='field'] :focus) {
+  box-shadow: 0 0 0 var(--stroke-size) var(--input-active);
+}
+[data-field-frame]:has(> [data-ui='field'] [data-focus-visible]) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-inset);
+}
+[data-ui='field'][data-variant='labeled'] {
+  display: grid;
+  inline-size: 100%;
+  gap: var(--space-2);
+  font-size: var(--type-body-md);
+}
+[data-ui='field'][data-variant='labeled'] :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  background: var(--panel);
+  color: var(--ink);
+  padding: var(--space-3) var(--space-4);
+  font: var(--weight-regular) var(--type-body)/var(--leading-reading) var(--sans);
+  border-radius: var(--radius);
+  border: var(--stroke-size) solid var(--line);
+  resize: vertical;
+}
+[data-ui='field'][data-variant='labeled'][data-invalid] {
+  color: var(--red);
+}
+[data-ui='field'][data-variant='labeled'][data-invalid] :is(input, textarea) {
+  border-color: var(--red);
+}

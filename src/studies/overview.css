@@ -1,0 +1,95 @@
+.system-overview {
+  max-inline-size: var(--specimen-max);
+  padding-inline: clamp(var(--space-5), 5vw, var(--study-margin-max));
+}
+.system-overview > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-block: var(--space-2) clamp(var(--space-6), 5vh, var(--space-12));
+}
+.system-overview h1,
+.system-overview h2 {
+  font: var(--title-weight)
+    clamp(var(--type-title-sm), 2.5vw, var(--type-display-sm))/var(--leading-title) var(--display);
+  letter-spacing: var(--tracking-display);
+}
+.system-overview h1 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  color: var(--silver);
+}
+.system-overview .brand-type {
+  font-size: clamp(var(--type-display-xl), 7.5vw, var(--type-study-title));
+  color: var(--ink);
+}
+.system-lights {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3);
+  inline-size: min(46%, var(--measure-headline));
+}
+.system-lights canvas {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1;
+  mask-image: radial-gradient(closest-side, var(--paper) var(--study-mask), transparent);
+}
+.system-overview nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(var(--space-6), 5vh, var(--space-12)) var(--space-8);
+}
+.system-overview section {
+  border-block-start: var(--stroke-ui);
+  padding-block-start: var(--space-5);
+}
+.system-overview p {
+  margin-block: var(--space-2) var(--space-5);
+  font-size: var(--type-body-sm);
+  color: var(--silver);
+}
+.system-overview ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: clamp(var(--space-2), 1.25vh, var(--space-3));
+}
+@media (min-width: 961px) and (max-height: 800px) {
+  .system-overview {
+    padding-block: var(--space-5);
+  }
+  .system-overview section {
+    padding-block-start: var(--space-4);
+  }
+  .system-overview p {
+    margin-block-end: var(--space-3);
+  }
+}
+@media (max-width: 960px) {
+  .system-overview nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .system-overview > header {
+    flex-direction: column;
+    align-items: start;
+    margin-block: 0 var(--space-8);
+  }
+  .system-lights {
+    inline-size: 100%;
+  }
+  .system-overview nav {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+  .system-overview ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}

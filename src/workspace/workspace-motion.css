@@ -1,0 +1,22 @@
+@keyframes fade-surface {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .output-body {
+    animation: fade-surface var(--panel-entry) var(--ease) both;
+  }
+  .entry,
+  .visitor,
+  .context-note,
+  .code-table > span,
+  .test-list li {
+    animation: pane-enter var(--item-entry) var(--ease) backwards;
+  }
+  .entry[data-current='true'] > p:not(.agent-activity),
+  .entry > .answers,
+  .entry > [data-ui='file'] {
+    animation: fade-surface var(--fade-time) var(--ease) backwards;
+  }
+}

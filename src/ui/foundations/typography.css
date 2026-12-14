@@ -1,0 +1,80 @@
+:root {
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --tracking-reel: calc(-2 * var(--type-body) / 100);
+  --type-study-meta: 0.88em;
+  --opening-title-size: clamp(
+    var(--type-title-base),
+    min(3.08vw, 5.22svh),
+    var(--type-display-max)
+  );
+  --opening-leading: var(--leading-headline);
+  --opening-lead-size: clamp(var(--type-body), 1.28vw, var(--type-lead-max));
+  --lead-leading: var(--leading-lead);
+  --wordmark-size: var(--type-wordmark);
+  --action-type: clamp(var(--type-body-sm), 1vw, var(--type-body));
+  --platform-size: var(--action-type);
+}
+@media (max-height: 660px) and (min-width: 1080px) {
+  :root {
+    --opening-lead-size: var(--type-body-md);
+  }
+}
+@media not all and (min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --opening-title-size: clamp(var(--type-title-md), 4.52vw, var(--type-command-max));
+    --opening-leading: var(--leading-mobile);
+    --opening-lead-size: clamp(var(--type-body), 2.05vw, var(--type-lead-lg));
+    --lead-leading: var(--leading-reading);
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --opening-title-size: clamp(var(--type-title-sm), 6.85vw, var(--type-title-mobile-max));
+    --wordmark-size: var(--type-wordmark-mobile);
+    --platform-size: clamp(var(--type-caption), 3.45vw, var(--type-body-md));
+  }
+}
+
+:root {
+  --tracking-composer: calc(var(--type-label) * -8 / 1000);
+  --tracking-workspace: calc(-8em / 1000);
+  --tracking-caption: calc(-10em / 1000);
+  --tracking-interface: calc(-14em / 1000);
+  --tracking-label: calc(-15em / 1000);
+  --tracking-body: calc(-20em / 1000);
+  --tracking-lead: calc(-22em / 1000);
+  --tracking-button: calc(-25em / 1000);
+  --tracking-heading: calc(-32em / 1000);
+  --tracking-wordmark: calc(-35em / 1000);
+  --tracking-headline: calc(-38em / 1000);
+  --tracking-display: calc(-40em / 1000);
+  --tracking-gallery: calc(-45em / 1000);
+  --tracking-tight: calc(-55em / 1000);
+}
+
+:root {
+  --leading-headline: calc(105 / 100);
+  --leading-gallery: calc(106 / 100);
+  --leading-specimen: calc(107 / 100);
+  --leading-mobile: calc(108 / 100);
+  --leading-editor: calc(110 / 100);
+  --leading-chapter: calc(111 / 100);
+  --leading-study: calc(114 / 100);
+  --leading-title: calc(115 / 100);
+  --leading-section: calc(117 / 100);
+  --leading-control: calc(120 / 100);
+  --leading-tool: calc(122 / 100);
+  --leading-project: calc(125 / 100);
+  --leading-compact: calc(135 / 100);
+  --leading-label: calc(140 / 100);
+  --leading-interface: calc(142 / 100);
+  --leading-reading: calc(145 / 100);
+  --leading-workspace: calc(146 / 100);
+  --leading-lead: calc(148 / 100);
+  --leading-body: calc(150 / 100);
+  --leading-description: calc(155 / 100);
+  --leading-terminal: calc(165 / 100);
+  --leading-log: calc(170 / 100);
+  --leading-code: calc(185 / 100);
+}

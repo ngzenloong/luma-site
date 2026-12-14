@@ -1,0 +1,96 @@
+.work-output {
+  background: var(--output-bg);
+}
+@container (width > 659px) {
+  .guest-workspace:not([data-expanded-preview]) .work-output {
+    border-inline-start: var(--stroke);
+  }
+}
+.output-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.gallery-preview,
+.terminal-dock {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.preview-location {
+  background: var(--toolbar-surface);
+  padding-inline: var(--panel-inset);
+  color: var(--ui-dim);
+  gap: var(--space-tab);
+  block-size: auto;
+  min-block-size: var(--compact-row-height);
+}
+.preview-address {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-meta) var(--mono);
+}
+.preview-actions {
+  display: flex;
+  align-items: center;
+}
+.gallery-sheet {
+  min-height: 0;
+  container-type: size;
+  flex: 1;
+  display: flex;
+  align-self: center;
+  width: 100%;
+  transition: width var(--detail-time) var(--ease);
+}
+.gallery-preview[data-compact='true'] .gallery-sheet {
+  width: min(100%, var(--review-width));
+}
+.compare-strip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  border-block-start: var(--stroke-ui);
+  padding-inline-end: var(--panel-inset);
+  background: var(--toolbar-surface);
+  color: var(--ui-dim);
+  font-size: var(--type-caption);
+  gap: var(--space-xs);
+}
+.code-review {
+  flex: none;
+  border-top: var(--stroke);
+  padding: var(--control-inset) var(--panel-inset);
+  background: var(--toolbar-surface);
+  font-size: var(--type-label);
+  color: var(--silver);
+}
+.code-review strong {
+  color: var(--ink);
+}
+.terminal-dock .preview-terminal[data-docked] {
+  flex: none;
+  min-height: 0;
+  height: clamp(var(--terminal-dock-min), 37%, var(--terminal-dock-max));
+  border-top: var(--stroke);
+}
+.terminal-task {
+  display: flex;
+  align-items: center;
+  gap: var(--space-compact);
+  padding: var(--space-compact) var(--panel-inset);
+  color: var(--ink);
+  font-size: var(--type-label);
+  flex-wrap: wrap;
+  border-bottom: var(--stroke);
+}
+.terminal-task span {
+  color: var(--faint);
+  font-size: var(--type-caption);
+}

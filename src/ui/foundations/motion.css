@@ -1,0 +1,132 @@
+:root {
+  --period-time: 1300ms;
+  --control-ease: var(--ease-power3-out);
+  --control-time: 150ms;
+  --surface-time: 220ms;
+  --snap: var(--ease-power3-out);
+  --ease-power3-out: linear(
+    0,
+    0.18549 5%,
+    0.3439 10%,
+    0.47799 15%,
+    0.5904 20%,
+    0.68359 25%,
+    0.7599 30%,
+    0.82149 35%,
+    0.8704 40%,
+    0.90849 45%,
+    0.9375 50%,
+    0.9744 60%,
+    0.9919 70%,
+    0.9984 80%,
+    1
+  );
+  --ease: var(--ease-power3-out);
+  --accent-time: 260ms;
+  --art-entry: 550ms;
+  --chat-delay: 440ms;
+  --chat-entry: 520ms;
+  --composer-delay: 660ms;
+  --copy-entry: 420ms;
+  --copy-fade: 135ms;
+  --crew-delay: 180ms;
+  --crew-entry: 580ms;
+  --detail-time: 380ms;
+  --discussion-entry: 550ms;
+  --ease-light: cubic-bezier(0.33, 0.04, 0.25, 1);
+  --exit-quick: 120ms;
+  --fade-quick: 200ms;
+  --fade-time: 300ms;
+  --guide-sample-time: 1150ms;
+  --guide-fold: 480ms;
+  --handoff-time: 160ms;
+  --header-entry: 600ms;
+  --hover-time: 180ms;
+  --instant: 0ms;
+  --item-entry: 400ms;
+  --lead-delay: 460ms;
+  --light-entry: 1040ms;
+  --light-fade: 1440ms;
+  --mark-entry: 270ms;
+  --mark-exit: 170ms;
+  --pane-entry: 500ms;
+  --panel-entry: 320ms;
+  --panel-exit: 350ms;
+  --platform-delay: 610ms;
+  --poster-entry: 1100ms;
+  --press-time: 110ms;
+  --preview-fade: 640ms;
+  --reveal-delay: 280ms;
+  --spectrum-time: 760ms;
+  --spin-time: 1000ms;
+  --step-quick: 50ms;
+  --step-short: 100ms;
+  --swap-time: 240ms;
+  --terminal-delay: 720ms;
+  --terminal-entry: 640ms;
+  --terminal-output-delay: 940ms;
+  --terminal-prompt-delay: 1040ms;
+  --terminal-step: 490ms;
+  --terminal-title-delay: 840ms;
+  --text-fallback-delay: 290ms;
+  --thinking-time: 1300ms;
+  --timing-ease-in: ease-in;
+  --timing-ease-in-out: ease-in-out;
+  --timing-ease-out: ease-out;
+  --timing-linear: linear;
+  --tool-expand: 820ms;
+  --tool-expand-ratio: 0.12;
+  --window-entry: 740ms;
+  --workspace-reveal: 600ms;
+  --fade-span: 0.26;
+  --title-exit-start: 0.12;
+  --lead-exit-start: 0.07;
+  --platform-fade-span: 0.12;
+  --platform-exit-start: 0.06;
+  --platform-exit-stagger: 0.015;
+}
+
+@keyframes intro-copy {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pane-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-xs);
+  }
+}
+
+:root {
+  --opacity-period-dim: 21%;
+  --opacity-faint: 22%;
+  --opacity-marker: 32%;
+  --opacity-spill: 35%;
+  --opacity-light-entry: 37%;
+  --opacity-marker-past: 38%;
+  --opacity-disabled: 42%;
+  --opacity-subdued: 45%;
+  --opacity-muted: 50%;
+  --opacity-guide: 52%;
+  --opacity-chapter-past: 54%;
+  --opacity-marker-next: 56%;
+  --opacity-cta-pressed: 58%;
+  --opacity-platform-pressed: 62%;
+  --opacity-participant: 69%;
+  --opacity-nav: 76%;
+  --opacity-cta: 86%;
+  --opacity-thinking: 95%;
+}
+
+:root {
+  --scale-press: 96%;
+  --scale-icon-exit: 25%;
+  --scale-thought-rest: 74%;
+  --scale-thought-peak: 110%;
+}
+
+:root {
+  --curve-demo-time: 1650ms;
+}

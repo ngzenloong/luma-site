@@ -1,0 +1,189 @@
+.visual-study {
+  display: grid;
+  gap: clamp(var(--space-8), 6vw, var(--space-16));
+}
+.study-section {
+  min-width: 0;
+}
+.study-section > h2 {
+  font: var(--title-weight) var(--type-title-md)/var(--leading-section) var(--display);
+  letter-spacing: var(--tracking-wordmark);
+  margin-block-end: var(--space-3);
+}
+.study-section > p {
+  color: var(--silver);
+  max-width: var(--measure-lead);
+  margin-block-end: var(--space-4);
+}
+.palette-surface,
+.type-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(var(--space-4), 5vw, var(--space-12));
+
+  padding-block: clamp(var(--space-4), 4vw, var(--space-8));
+}
+.palette-surface > p,
+.type-intent {
+  color: var(--silver);
+  max-inline-size: var(--measure-annotation);
+}
+.palette-review {
+  border-radius: var(--window-radius);
+  background: var(--ui-base);
+  box-shadow: var(--ring);
+  overflow: clip;
+}
+.palette-review-bar,
+.palette-result {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+.palette-review-bar {
+  font: var(--weight-regular) var(--type-body-sm)/var(--leading-label) var(--mono);
+  color: var(--ui-dim);
+  background: var(--toolbar-surface);
+}
+.palette-lines {
+  display: grid;
+  padding-block: var(--space-3);
+}
+.palette-lines code {
+  font: var(--weight-regular) var(--type-body-sm)/var(--leading-body) var(--mono);
+  color: var(--diff-delete);
+  background: var(--diff-delete-bg);
+  padding: var(--space-1) var(--space-4);
+  overflow-wrap: anywhere;
+}
+.palette-lines code + code {
+  color: var(--diff-add);
+  background: var(--diff-add-bg);
+}
+.palette-swatches,
+.palette-chapters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--measure-swatch)), 1fr));
+  gap: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.palette-chip {
+  height: clamp(var(--specimen-control-min), 9vw, var(--specimen-control-max));
+  box-shadow: var(--ring);
+  margin-block-end: var(--space-3);
+}
+.palette-swatches li > div:nth-child(2) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font: var(--weight-regular) var(--type-body-sm)/var(--leading-label) var(--mono);
+}
+.palette-swatches p,
+.palette-swatches li > div:nth-child(2) span,
+.palette-chapters small {
+  color: var(--muted);
+  font-size: var(--type-body-sm);
+}
+.palette-chapters li {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--type-body-sm);
+}
+.palette-chapters li > span:first-child {
+  height: var(--stroke-strong);
+  margin-block-end: var(--space-2);
+}
+.type-hero,
+.type-families dd {
+  display: grid;
+  gap: var(--space-3);
+}
+.type-lead {
+  font: var(--weight-regular) var(--type-body)/var(--leading-lead) var(--sans);
+  color: var(--silver);
+  max-inline-size: var(--measure-example);
+}
+.type-wordmark {
+  font: var(--weight-regular) var(--wordmark-size)/1 var(--display);
+  letter-spacing: var(--tracking-wordmark);
+}
+.type-families {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--measure-column)), 1fr));
+  gap: var(--space-5);
+  margin: 0;
+}
+.type-families > div {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+.type-families dt,
+.type-roles small {
+  font: var(--weight-regular) var(--type-body-sm)/var(--leading-body) var(--mono);
+  color: var(--muted);
+}
+.type-families dd,
+.type-roles dd {
+  min-width: 0;
+  margin: 0;
+}
+.type-families dd > span + span {
+  font: var(--weight-regular) var(--type-body-sm)/var(--leading-label) var(--sans);
+  color: var(--silver);
+}
+.type-family-display {
+  font: var(--title-weight) var(--type-specimen-title)/1 var(--display);
+}
+.type-family-sans {
+  font: var(--weight-regular) var(--type-specimen-title)/1 var(--sans);
+}
+.type-family-mono {
+  font: var(--weight-regular) var(--type-specimen-title)/1 var(--mono);
+}
+.type-roles {
+  margin: 0;
+}
+.type-roles > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  align-items: baseline;
+  gap: var(--space-3) var(--space-6);
+
+  padding-block: var(--space-4);
+}
+.type-roles small {
+  display: block;
+}
+.type-chapter {
+  font: var(--title-weight) var(--type-title-lg)/var(--leading-title) var(--display);
+  letter-spacing: var(--tracking-headline);
+}
+.type-control {
+  font: var(--weight-medium) var(--control-font-md)/var(--leading-control) var(--sans);
+}
+.type-cli code {
+  font: var(--weight-regular) var(--type-body-sm)/var(--leading-label) var(--mono);
+  color: var(--ui-code);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  .palette-surface,
+  .type-opening {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 460px) {
+  .type-roles > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .type-families,
+  .palette-swatches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "title": "luma. — Your AI coding team. One conversation.",
+    "description": "Describe a feature to luma, your AI coding team. Shape the plan, try the working preview and review the pull request in one conversation."
+  },
+  "hero": {
+    "first": "Your AI coding team.",
+    "second": "One conversation.",
+    "description": "Describe a feature once. Your agents build it, test it and bring you a pull request to review.",
+    "question": "Message the team…"
+  },
+  "features": {
+    "desktop": {
+      "heading": "Brief the team once.",
+      "description": "Each agent picks up where the last one left off, with your decisions in the same thread."
+    },
+    "plan": {
+      "heading": "Decide before they code.",
+      "description": "Your agents bring you options. Pick a direction and watch the plan change."
+    },
+    "cloud": {
+      "heading": "Try it as they build.",
+      "description": "Go from a working preview to the code behind it, right in the conversation."
+    },
+    "tools": {
+      "heading": "Point to what feels off.",
+      "description": "Select the part you’d change. Leave a note, then compare before and after."
+    },
+    "team": {
+      "heading": "Put the fix to the test.",
+      "description": "Trace a failed check to the code. Run it again before you approve the change."
+    }
+  },
+  "tools": {
+    "search": {
+      "title": "Jump to the source.",
+      "description": "Find a file by name and read the code without losing your place."
+    },
+    "history": {
+      "title": "Rethink one decision.",
+      "description": "Restore a checkpoint and keep the changes you still want."
+    },
+    "mobile": {
+      "title": "Check in on the go.",
+      "description": "See who’s working on what from your phone, right down to the file."
+    }
+  },
+  "access": {
+    "heading": "What will you build?",
+    "action": "Try luma"
+  },
+  "dialogue": {
+    "C01": "Build Living Light, a gallery of five interactive light sculptures.",
+    "C02": "I’ll set up the project. Design, how should visitors enter?",
+    "C03": "Let’s show one piece at a time. Which one goes first?",
+    "C04": "I’ll give visitors a hint about how to move the light.",
+    "C05": "The gallery is ready for a plan. How should the light respond?",
+    "P01": "I’ve started a shared plan for all five pieces.",
+    "P02": "Which piece should open the gallery?",
+    "P03": "How should {art} respond to touch?",
+    "P04": "I suggest WebGL. Which renderer should we use?",
+    "P05": "The choices are in PLAN.md. I’ll start with the opening piece.",
+    "B01": "{art} opens the gallery, just as we planned.",
+    "B02": "I’ve added arrows so visitors can browse all five pieces.",
+    "B03": "The light now responds to your finger or cursor.",
+    "B04": "I’ve set up {engine}. Starting the preview now.",
+    "B05": "Try it now. {hint}",
+    "B06": "I checked all five pieces. You can browse them with the arrow keys, too.",
+    "F01": "Drag, then let go. How does that feel?",
+    "F02": "It snaps back too fast. Can it ease into place?",
+    "F03": "Let’s keep the quick response and soften the return.",
+    "F04": "I changed the timing of the return. The first response is just as quick.",
+    "F05": "Replay the gesture. Notice how the light settles now.",
+    "R01": "The light has stopped moving. Why are we still drawing frames?",
+    "R02": "Found it. The loop asks for another frame even when nothing moves.",
+    "R03": "Keep that last bit of motion. Stop only when the light settles.",
+    "R04": "Count the frames locally. We can leave pointer positions out of it.",
+    "R05": "I’ve changed the loop. QA, does it stop at rest and restart on input?",
+    "R06": "Yes. Zero extra frames in a second at rest. The next input woke it up.",
+    "R07": "Living Light is ready for review. Try the gallery before you approve it."
+  }
+}

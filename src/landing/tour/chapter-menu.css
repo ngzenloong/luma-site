@@ -1,0 +1,82 @@
+[data-ui='menu-trigger'] {
+  --control-icon-size: var(--menu-mark);
+  display: none;
+  grid-area: 1 / 6 / 2 / -1;
+  justify-self: end;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: var(--target-touch);
+  min-height: var(--target-touch);
+  pointer-events: auto;
+  color: var(--ink);
+  margin-inline-end: calc(-1 * var(--space-xxs));
+}
+@media (max-width: 850px) {
+  header.site-header > nav,
+  header.site-header > [data-header-action] {
+    display: none;
+  }
+  [data-ui='menu-trigger'] {
+    display: inline-flex;
+  }
+}
+[data-ui='chapter-popover'] {
+  width: min(var(--menu-width), calc(100vw - 2 * var(--gutter)));
+  padding: var(--space-2);
+  background: var(--ui-raised);
+  border-radius: var(--window-radius);
+  box-shadow: var(--window-shadow);
+  overflow: auto;
+  color: var(--ink);
+}
+[data-ui='chapter-popover'] [role='dialog'] {
+  outline: none;
+}
+.chapter-service {
+  display: grid;
+  margin-block-start: var(--space-2);
+}
+[data-ui='chapter-popover'] nav button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--target-touch);
+  padding-inline: var(--space-3);
+  font: var(--weight-medium) var(--control-font-lg)/var(--leading-control) var(--sans);
+  color: var(--silver);
+  transition:
+    background-color var(--control-time) var(--control-ease),
+    color var(--control-time) var(--control-ease);
+}
+[data-ui='chapter-popover'] nav button:is([data-hovered], [data-focus-visible], [aria-current]) {
+  color: var(--ink);
+  background: var(--ui-active);
+}
+[data-ui='chapter-popover'] nav button[aria-current]::after {
+  content: '';
+  width: var(--dot-lg);
+  height: var(--dot-lg);
+  border-radius: 50%;
+  background: currentColor;
+  margin-left: auto;
+}
+[data-ui='chapter-popover'][data-entering] {
+  animation: intro-copy var(--hover-time) var(--ease);
+}
+[data-ui='chapter-popover'][data-exiting] {
+  animation: intro-copy var(--exit-quick) var(--timing-ease-in) reverse;
+}
+
+@media (max-width: 850px) {
+  .site-header {
+    background: var(--header-bg);
+  }
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    block-size: var(--space-4);
+    background: linear-gradient(var(--header-bg), transparent);
+    pointer-events: none;
+  }
+}

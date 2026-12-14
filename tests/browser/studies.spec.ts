@@ -1,0 +1,139 @@
+import { test, expect } from '@playwright/test';
+const story = (id: string) => '/storybook/iframe.html?viewMode=story&id=' + id;
+test('Brand connects the identity, photographs and rationale', async ({ page }) => {
+  await page.goto(story('foundations-brand--identity'));
+  await expect(page.locator('main h1')).toHaveText('What shape could intelligence take?');
+  await expect(page.locator('.folio-sky canvas')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.brand-forms figure')).toHaveCount(5);
+  const gesture = page.locator('.brand-gesture .light-surface');
+  await gesture.scrollIntoViewIfNeeded();
+  await expect(gesture).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.brand-signature .brand-type')).toHaveAttribute('data-blink', 'true');
+  await page.goto(story('foundations-brand--studies'));
+  const reference = page
+    .locator('.folio-prose')
+    .getByRole('link', { name: 'Church of the Light', exact: true });
+  await expect(reference.locator('svg')).toHaveCount(0);
+  await expect(reference).toHaveCSS('text-decoration-line', 'underline');
+  await expect(reference).toHaveText('Church of the Light');
+  const img = page.locator('.folio-photo img');
+  await expect(img).toHaveAttribute('src', /ando.jpg/);
+  await page.getByRole('button', { name: 'James Turrell' }).click();
+  await expect(img).toHaveAttribute('src', /sky2.jpg/);
+  await page.getByRole('button', { name: 'Cool surround' }).click();
+  await expect(img).toHaveAttribute('src', /sky4.jpg/);
+  await expect(page.locator('.folio-photo a').first()).toHaveAttribute('href', /04.jpg/);
+  await page.getByRole('button', { name: 'Thomas Wilfred' }).click();
+  await expect(page.locator('.folio-photo')).toContainText('Lumia Suite');
+  await page.getByRole('button', { name: 'Vera Molnár' }).click();
+  await expect(img).toHaveAttribute('src', /molnar.jpg/);
+  await expect(page.locator('.folio-section h2')).toHaveText('Vera Molnár');
+  await expect(page.locator('.folio-prose em')).toHaveText('Interruptions');
+  await page.goto(story('foundations-brand--experience-design'));
+  await expect(page.locator('main h1')).toHaveText('One thing at a time');
+});
+test('Skills explain the design and include their source and download', async ({
+  page,
+  request,
+}) => {
+  for (const name of ['spatial-composition', 'luma-light-forms']) {
+    await page.goto(story('skills--' + name));
+    await page.getByRole('button', { name: 'Read SKILL.md' }).click();
+    await expect(page.locator('.folio-package pre')).toContainText('name: ' + name);
+    await expect(page.locator('.folio-package pre')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.folio-package pre')).not.toContainText(/\p{Script=Han}/u);
+    const response = await request.get('/storybook/skills/' + name + '.zip');
+    expect((await response.body()).subarray(0, 2).toString()).toBe('PK');
+    if (name === 'spatial-composition') {
+      const influences = page.getByRole('region', { name: 'Design influences' });
+      await expect(influences).toContainText('Church of the Light');
+      await influences.getByRole('button', { name: 'James Turrell' }).click();
+      await expect(influences).toContainText('Dividing the Light');
+      await influences.getByRole('button', { name: 'Cool surround' }).click();
+      await expect(influences.locator('img')).toHaveAttribute('src', /sky4.jpg/);
+      await expect(
+        page.getByRole('heading', { name: 'Spatial composition', exact: true }),
+      ).toBeVisible();
+      await expect(page.getByRole('button', { name: /^(Compare|Before|After)$/ })).toHaveCount(0);
+      await expect(
+        page.getByRole('link', { name: 'Explore the Brand studies' }).locator('svg'),
+      ).toBeVisible();
+    } else {
+      await expect(page.locator('.light-specimens figure')).toHaveCount(3);
+      await expect(page.locator('iframe, input[type=file]')).toHaveCount(0);
+    }
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: 'Download ' + name + '.zip' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(name + '.zip');
+  }
+});
+test('Link examples navigate and download without changing the control type', async ({ page }) => {
+  const link = page.locator('#storybook-root').getByRole('link');
+  await page.goto(story('components-link--external'));
+  await expect(link).toHaveCSS('text-decoration-line', 'underline');
+  await expect(link.locator('svg')).toHaveCount(0);
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', /noopener/);
+  await page.goto(story('components-link--download'));
+  await expect(link).toHaveCSS('text-decoration-line', 'none');
+  await expect(link.locator('svg')).toHaveCount(0);
+  const resting = await link.evaluate((node) => getComputedStyle(node).color);
+  await link.hover();
+  await expect(link).not.toHaveCSS('color', resting);
+  await expect(link).toHaveCSS('text-decoration-line', 'none');
+  await page.mouse.move(0, 0);
+  await expect(link).toHaveCSS('color', resting);
+  const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+  expect(download.suggestedFilename()).toBe('spatial-composition.zip');
+  await page.goto(story('components-link--internal'));
+  await expect(link).toHaveCSS('text-decoration-line', 'none');
+  await expect(link.locator('svg')).toHaveAttribute('data-icon', 'arrow');
+  await link.press('Enter');
+  await expect(page).toHaveURL(/path=\/story\/foundations-brand--identity/);
+});
+test('New stories fit narrow and wide screens', async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const id of [
+      'overview--overview',
+      'foundations-brand--identity',
+      'foundations-brand--agent-signatures',
+      'foundations-brand--studies',
+      'foundations-brand--experience-design',
+      'skills--spatial-composition',
+      'skills--luma-light-forms',
+    ]) {
+      await page.goto(story(id));
+      await expect(page.locator('main h1')).toBeVisible();
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.images].map((i) => i.decode()));
+      });
+      expect(
+        await page.locator('main').evaluate((e) => e.scrollWidth - e.clientWidth),
+        id,
+      ).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test('Brand owns the light studies and Foundations links only to design rules', async ({
+  page,
+  request,
+}) => {
+  await page.goto(story('foundations-brand--agent-signatures'));
+  const roster = page.getByRole('group', { name: 'Light form' });
+  await expect(roster.locator('[data-ui=choice] canvas')).toHaveCount(5);
+  await roster.getByRole('button', { name: 'Prism' }).click();
+  await expect(page.locator('.folio-pair h2')).toHaveText('Engineering');
+  await page.goto(story('foundations--overview'));
+  const links = page.getByRole('navigation', { name: 'Foundations' }).getByRole('link');
+  await expect(links).toHaveCount(6);
+  const { entries } = await (await request.get('/storybook/index.json')).json();
+  for (const link of await links.all()) {
+    const id = (await link.getAttribute('href'))!.split('/story/')[1];
+    expect(entries[id].title).toMatch(/^Foundations(\/|$)/);
+  }
+});

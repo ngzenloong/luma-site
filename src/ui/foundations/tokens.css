@@ -1,0 +1,145 @@
+@import './palette.css';
+@import './metrics.css';
+@import './motion.css';
+@import './typography.css';
+:root {
+  --focus-ring: var(--stroke-strong) solid var(--blue);
+  --focus-inset: calc(-1 * var(--stroke-strong));
+  color-scheme: dark;
+
+  --space-1: clamp(3.5px, min(var(--gx) / 4, var(--gy) / 2), 4px);
+  --hair: calc(var(--space-1) / 4);
+  --space-2: calc(2 * var(--space-1));
+  --space-3: calc(3 * var(--space-1));
+  --space-4: calc(4 * var(--space-1));
+  --space-5: calc(5 * var(--space-1));
+  --space-6: calc(6 * var(--space-1));
+  --space-8: calc(8 * var(--space-1));
+  --space-10: calc(10 * var(--space-1));
+  --space-12: calc(12 * var(--space-1));
+  --space-16: calc(16 * var(--space-1));
+  --mono: 'TT Norms Pro Mono', Menlo, monospace;
+  --display: 'TT Rationalist', Georgia, serif;
+  --sans: 'TT Norms Pro', 'Helvetica Neue', Helvetica, sans-serif;
+  --layout-rounding: 1px;
+  --columns: 9;
+  --rows: 6;
+  --content-tracks: repeat(var(--columns), minmax(0, 1fr));
+  --page-tracks: calc(var(--gutter) - var(--gx)) var(--content-tracks)
+    calc(var(--gutter) - var(--gx));
+  --gutter: round(nearest, clamp(16px, 2.1vw, 56px), var(--layout-rounding));
+  --gx: clamp(12px, 1.35vw, 34px);
+  --gy: clamp(5px, calc(100svh / 96), 12px);
+  --page-width: calc(100vi - 2 * var(--gutter));
+  --col: calc((var(--page-width) + var(--gx)) / var(--columns));
+  --row: calc(100svh / var(--rows));
+  --light-rim: round(nearest, clamp(18px, 5vw, 114px), var(--layout-rounding));
+  --title-weight: 300;
+  --emphasis-weight: var(--weight-medium);
+  --target-touch: 44px;
+  --target-pointer: 40px;
+  --target-compact: 32px;
+  --toolbar-edge: var(--space-xl);
+  --toolbar-edge-small: var(--space-lg);
+  --toolbar-edge-compact: var(--space-panel);
+  --toolbar-track-height: 2px;
+  --stroke-ui: var(--stroke-size) solid var(--ui-border);
+  --reading-copy-inset: clamp(var(--reading-inset-min), 10svh, var(--reading-inset-max));
+  --reading-gap: clamp(96px, 13vw, 168px);
+  --site-header-height: clamp(var(--header-min), 7.5svh, var(--header-max));
+  --site-anchor-clearance: calc(var(--site-header-height) + var(--space-3xl));
+  --control-icon-gap: var(--space-snug);
+  --crew-tile-inset: var(--space-compact);
+  --crew-presence-inset: var(--space-compact);
+  --crew-label-gap: var(--space-tight);
+  --window-gutter: clamp(12px, 3.5vw, 16px);
+  --compact-stage: clamp(554px, 72svh, 670px);
+  --aurora-reach: 240px;
+  --aurora-inset: clamp(48px, min(15vw, 14svh), 96px);
+  --entry-step: 90ms;
+}
+@media (min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --hero-copy-gap: clamp(var(--space-sm), 1.2svh, var(--space-md));
+  }
+  @media (max-height: 660px) {
+    :root {
+      --hero-copy-gap: var(--space-snug);
+    }
+  }
+}
+@media not all and (min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --site-header-height: clamp(var(--header-compact), 8vw, var(--header-tablet));
+    --hero-copy-gap: clamp(var(--space-compact), 1.3vw, var(--space-section));
+  }
+  @media (max-width: 720px) {
+    :root {
+      --hero-copy-gap: clamp(var(--space-control), 2.6vw, var(--space-panel));
+    }
+  }
+}
+:root {
+  --platform-gap: calc(2 * var(--hero-copy-gap));
+}
+@media (max-width: 980px) {
+  :root {
+    --gutter: round(
+      nearest,
+      clamp(20px, min(5.65vw, calc(116px - 9.75vw)), 40px),
+      var(--layout-rounding)
+    );
+    --light-rim: round(nearest, clamp(18px, 5.6vw, 34px), var(--layout-rounding));
+  }
+}
+
+:root,
+[data-control-scale='desktop'] {
+  --scale-step: 0;
+}
+@media (max-width: 1079px), (pointer: coarse) {
+  :root {
+    --scale-step: 1;
+  }
+}
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  :root {
+    --scale-step: 2;
+  }
+}
+[data-control-scale='tablet'] {
+  --scale-step: 1;
+}
+[data-control-scale='phone'] {
+  --scale-step: 2;
+}
+:root,
+[data-control-scale] {
+  --control-scale-lg: calc(var(--type-body) - var(--scale-step) * 1px);
+  --control-height-sm: calc(36px - var(--scale-step) * 3px);
+  --control-height-md: calc(42px - var(--scale-step) * 4px);
+  --control-height-lg: calc(48px - var(--scale-step) * 4px);
+  --control-pad-sm: calc(12px - var(--scale-step) * 1.5px);
+  --control-pad-md: calc(16px - var(--scale-step) * 2px);
+  --control-pad-lg: calc(20px - var(--scale-step) * 2px);
+  --control-font-sm: calc(13px - var(--scale-step) * 0.5px);
+  --control-font-md: calc(14px - var(--scale-step) * 0.5px);
+  --control-font-lg: var(--control-scale-lg);
+  --control-glyph: var(--control-scale-lg);
+  --control-glyph-lg: calc(18px - var(--scale-step) * 1px);
+  --field-size: calc(46px - var(--scale-step) * 4px);
+  --toolbar-height: calc(42px - var(--scale-step) * 2px);
+  --toolbar-track: var(--control-scale-lg);
+  --panel-inset: clamp(var(--space-md), 2cqi, var(--space-block));
+  --panel-bar-height: clamp(var(--control-height-sm), 7cqh, var(--toolbar-height));
+  --compact-row-height: calc(34px - var(--scale-step) * 2px);
+  --tab-size: var(--compact-row-height);
+  --send-size: calc(30px - var(--scale-step) * 2px);
+  --send-hit-extension: calc((var(--target-touch) - var(--send-size)) / 2);
+  --composer-type: var(--control-font-md);
+  --composer-meta: var(--type-label);
+  --control-inset: calc(var(--space-md) - var(--scale-step) * 1px);
+  --choice-light: calc(24px - var(--scale-step) * 2px);
+  --menu-mark: calc(24px - var(--scale-step) * 1px);
+  --row-size: var(--toolbar-height);
+}

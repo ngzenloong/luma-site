@@ -1,0 +1,118 @@
+import { test, expect } from '@playwright/test';
+import { rhythm } from '../../src/demo/rhythm';
+import copy from '../../src/content/landing.json' with { type: 'json' };
+
+test('late hydration leaves the readable opening in place', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  let loadScripts!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    loadScripts = resolve;
+  });
+  await page.route('**/assets/*.js', async (route) => {
+    await ready;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  const title = page.locator('.deck-copy h1 .reveal-source');
+  try {
+    await expect(page).toHaveTitle(copy.meta.title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      copy.meta.description,
+    );
+    await expect(title).toHaveCSS('animation-name', 'wait-for-entry');
+    await expect(title).toHaveCSS('opacity', '1');
+    await expect(page.locator('.pin-spacer')).toHaveCount(0);
+  } finally {
+    loadScripts();
+  }
+  await page.locator('.pin-spacer').waitFor();
+  await expect(title).toHaveCSS('opacity', '1');
+  expect(await title.evaluate((node) => node.getAnimations().length)).toBe(0);
+  await expect(page.locator('.deck-copy [data-moving]')).toHaveCount(0);
+});
+
+test('the header period blinks and English text settles without layout shift', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const intro = page.locator('.showcase h1');
+  await expect(intro).toHaveAccessibleName([copy.hero.first, copy.hero.second].join(' '));
+  await page.locator('.pin-spacer').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const cursor = page.locator('.site-header .brand-period');
+  await expect(cursor).toHaveText('.');
+  await expect(cursor).toHaveCSS('animation-name', 'luma-period');
+  await expect(intro.locator('.type-caret')).toBeAttached();
+  const glyphs = await intro.locator('.type-caret').textContent();
+  expect(glyphs).toMatch(/^[A-Za-z ,.’]*$/);
+  const first = await intro.boundingBox();
+  await page.getByRole('textbox', { name: 'Message the team' }).focus();
+  await expect(page.locator('.deck-copy [data-moving]')).toHaveCount(0);
+  await expect(intro.locator('.reveal-source')).toHaveCSS('clip-path', 'none');
+  expect(await intro.boundingBox()).toEqual(first);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => cursor.evaluate((n) => getComputedStyle(n).animationName)).toBe('none');
+});
+
+test('the motion specification follows the real chapter palette and timing', async ({ page }) => {
+  await page.goto('/storybook/iframe.html?id=foundations-brand--rhythm&viewMode=story');
+  await page.getByRole('button', { name: 'Build', exact: true }).click();
+  await expect(page.locator('.identity-study h2')).toContainText(copy.features.cloud.heading);
+  await expect(page.locator('.identity-aperture .field')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.identity-values')).toContainText('Glacier');
+  await expect(page.locator('.identity-values')).toContainText(rhythm.cloud.travel + ' ms');
+  await expect(page.locator('.identity')).toContainText('The preview reveals what changed.');
+});
+
+test('the brand story fades the opening lead and lights chapter subtitles without scrambling them', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/storybook/iframe.html?id=foundations-brand--rhythm&viewMode=story');
+  const sample = page.locator('.identity-copy');
+  const lead = sample.locator('.lead');
+  await expect(lead).toHaveText(copy.hero.description);
+  await expect(lead).toHaveCSS('animation-name', 'intro-copy');
+  await expect(lead).toHaveCSS('animation-duration', '0.42s');
+  await expect(lead.locator('.type-caret')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
+  const description = sample.locator('.guide-description');
+  await expect(description).toHaveText(copy.features.plan.description);
+  await expect(description).toHaveCSS('animation-duration', '1.15s');
+  await expect(description.locator('.type-caret')).toHaveCount(0);
+  const colors = await description.evaluate((node) => {
+    const [animation] = node.getAnimations();
+    const timing = animation.effect!.getTiming();
+    animation.pause();
+    animation.currentTime = (timing.delay ?? 0) + Number(timing.duration) / 2;
+    return [node.firstElementChild!, node.lastElementChild!].map(
+      (letter) => getComputedStyle(letter).color,
+    );
+  });
+  expect(colors[0]).not.toEqual(colors[1]);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(description).toHaveCSS('animation-name', 'none');
+  await expect(description).toBeVisible();
+});
+
+test('supporting copy keeps regular weight across desktop and mobile layouts', async ({ page }) => {
+  await page.goto('/');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator('.showcase')).toHaveAttribute(
+      'data-layout',
+      width === 1440 ? 'tour' : 'page',
+    );
+    await expect(page.locator('.deck-title .copy-emphasis')).toHaveCSS('font-weight', '500');
+    const lines = page.locator('.deck-copy .lead p, .guide-copy p, .tool-note p');
+    await expect(lines).toHaveCount(8);
+    const weights = await lines.evaluateAll((nodes) =>
+      nodes.flatMap((node) =>
+        [node, ...node.querySelectorAll('*')].map((el) => getComputedStyle(el).fontWeight),
+      ),
+    );
+    expect([...new Set(weights)]).toEqual(['400']);
+  }
+});

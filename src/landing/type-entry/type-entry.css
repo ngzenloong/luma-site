@@ -1,0 +1,71 @@
+.type-entry,
+.reveal-source,
+.phrase {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.type-entry {
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: var(--glyph-bleed);
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .deck-copy .reveal-source:not([data-ready]) {
+    animation: wait-for-entry var(--copy-entry) var(--ease) var(--text-fallback-delay) both;
+  }
+}
+@keyframes wait-for-entry {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.type-caret {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  text-wrap: nowrap;
+  visibility: hidden;
+}
+.type-caret[data-moving] {
+  visibility: visible;
+}
+.type-caret i {
+  position: absolute;
+  font: inherit;
+  text-align: center;
+  overflow: visible;
+}
+.type-caret i::before {
+  content: attr(data-letter);
+}
+.type-caret::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--cursor-y) + var(--caret-baseline));
+  left: min(calc(var(--cursor-x) + var(--caret-offset)), 100% - var(--caret-width));
+  width: var(--caret-width);
+  height: max(var(--stroke-size), var(--caret-height));
+  background: currentColor;
+  opacity: var(--cursor-alpha);
+}
+@media (prefers-reduced-motion: reduce) {
+  .type-caret {
+    display: none;
+  }
+}
+.type-entry:has(> [data-morphing]) {
+  overflow: visible;
+}
+.reveal-source[data-morphing] {
+  opacity: 0;
+}
+.reveal-source[data-morphing] + .type-caret i {
+  inset: 0 auto auto 0;
+  overflow: visible;
+  white-space: pre;
+}

@@ -1,0 +1,193 @@
+.agent-activity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--ui-dim);
+}
+.instance:not([data-playback='playing']) .thinking i {
+  animation-play-state: paused;
+}
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-tight);
+  flex: none;
+}
+.thinking i {
+  display: block;
+  background: currentColor;
+  width: var(--dot-sm);
+  height: var(--dot-sm);
+  border-radius: 50%;
+  animation: thought var(--thinking-time) var(--timing-ease-in-out) infinite;
+}
+.thinking i:nth-child(2) {
+  animation-delay: var(--control-time);
+}
+.thinking i:nth-child(3) {
+  animation-delay: var(--fade-time);
+}
+@keyframes thought {
+  0%,
+  72%,
+  100% {
+    opacity: var(--opacity-faint);
+    scale: var(--scale-thought-rest);
+  }
+  36% {
+    opacity: var(--opacity-thinking);
+    scale: var(--scale-thought-peak);
+  }
+}
+.context-note,
+.thread-origin {
+  font-size: var(--type-caption);
+  color: var(--faint);
+  line-height: var(--leading-body);
+}
+.context-note {
+  padding: var(--space-sm) var(--panel-inset);
+  background: var(--context-bg);
+  max-height: 21cqh;
+  overflow: auto;
+}
+.agent-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: var(--space-3);
+}
+.agent-detail b {
+  color: var(--ink);
+}
+.agent-detail p {
+  margin-block-start: var(--space-tight);
+}
+.agent-detail small {
+  display: block;
+  margin: var(--space-tight) 0 0;
+  font: var(--type-meta) var(--mono);
+}
+.thread-origin {
+  padding-bottom: var(--space-panel);
+}
+.chat-log {
+  padding: var(--panel-inset);
+  overflow-anchor: none;
+  scrollbar-width: none;
+}
+.chat-log > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-panel);
+}
+.chat-log .entry {
+  overflow-wrap: anywhere;
+}
+.speaker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--type-label);
+  color: var(--ink);
+}
+.entry > p,
+.visitor > output,
+.chat-log .agent-activity {
+  margin: 0;
+  margin-inline-start: var(--entry-indent, var(--message-indent));
+  max-width: var(--measure-message);
+}
+.entry > p,
+.visitor > output {
+  color: var(--message-copy);
+}
+.entry details,
+.entry .context-tag {
+  margin-block-start: var(--space-snug);
+  margin-inline-start: var(--entry-indent, var(--message-indent));
+  color: var(--faint);
+  font-size: var(--type-caption);
+}
+.chat-log summary {
+  min-block-size: var(--target-min);
+}
+.entry summary {
+  list-style: inside disclosure-closed;
+}
+.entry details[open] summary {
+  list-style-type: disclosure-open;
+}
+.entry > :is(.answers, [data-ui='file'], [data-decision], .delivery),
+.visitor > button {
+  margin-block-start: var(--space-control);
+  margin-inline-start: var(--entry-indent, var(--message-indent));
+}
+.entry [data-ui='file'] {
+  width: calc(100% - var(--entry-indent, var(--message-indent)));
+  justify-content: flex-start;
+}
+.brief-bubble,
+.entry[data-speaker='brief'],
+.entry[data-speaker='example'] {
+  --entry-indent: 0px;
+  align-self: flex-end;
+  max-width: 94%;
+  background: var(--bubble-bg);
+  border-radius: var(--panel-radius);
+  box-shadow: inset 0 0 0 var(--stroke-size) var(--bubble-edge);
+  padding: var(--space-label) var(--space-panel);
+}
+.brief-bubble {
+  margin: 0 0 var(--space-compact) auto;
+  width: fit-content;
+  overflow-wrap: anywhere;
+}
+.brief-bubble small {
+  display: block;
+  margin-top: var(--space-xs);
+}
+.visitor {
+  margin-top: var(--space-md);
+}
+.entry:is([data-speaker='brief'], [data-speaker='example']) > p {
+  margin-block-start: var(--space-min);
+  color: var(--ink);
+}
+.entry:is([data-speaker='brief'], [data-speaker='example']) .speaker {
+  font-size: var(--type-meta);
+  color: var(--faint);
+}
+.guest-workspace [data-ui='unread'] {
+  align-self: center;
+  background: var(--unread-bg);
+  padding: var(--space-narrow) var(--space-label);
+  font-size: var(--type-caption);
+  box-shadow: var(--ring);
+  border-radius: var(--radius);
+  color: var(--ui-code);
+}
+.answers {
+  display: flex;
+  align-items: center;
+  gap: var(--space-icon);
+  flex-wrap: wrap;
+}
+.answers[data-field='art'] {
+  gap: var(--space-snug);
+}
+.answers small {
+  flex-basis: 100%;
+  font-size: var(--type-meta);
+}
+.delivery {
+  display: flex;
+  align-items: center;
+  gap: var(--space-panel);
+  flex-wrap: wrap;
+}
+[data-context] {
+  color: var(--ui-code);
+  font-size: var(--type-caption);
+  justify-self: start;
+}

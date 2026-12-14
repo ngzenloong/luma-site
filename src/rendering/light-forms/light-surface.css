@@ -1,0 +1,16 @@
+.light-surface {
+  position: relative;
+  width: min(97cqi, 99cqb);
+  height: min(97cqi, 99cqb);
+  touch-action: pan-y;
+  isolation: isolate;
+  mask-image: radial-gradient(closest-side, var(--paper) var(--study-mask), transparent);
+}
+.light-surface :is(canvas, svg),
+.light-surface > div {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}

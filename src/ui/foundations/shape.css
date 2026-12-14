@@ -1,0 +1,21 @@
+:root {
+  --radius-square: 0px;
+  --frame-radius: var(--radius-square);
+  --window-radius: 10px;
+  --panel-radius: 8px;
+  --input-radius: 6px;
+  --radius: 4px;
+}
+
+:where(button, select) {
+  border-radius: var(--radius);
+}
+
+:where(input, textarea) {
+  border-radius: var(--input-radius);
+}
+
+input[type='radio'] {
+  appearance: none;
+  border-radius: var(--radius);
+}

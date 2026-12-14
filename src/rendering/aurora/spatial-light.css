@@ -1,0 +1,112 @@
+.workspace-grid > .spatial-light {
+  --crop-top: var(--light-top);
+  --crop-left: var(--light-left);
+  --crop-right: var(--light-right);
+}
+.spatial-light.sky {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+.spatial-light > .field {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+}
+.spatial-light > .field[data-ready='true'] {
+  opacity: 1;
+}
+.spatial-light[data-renderer='poster'] {
+  --fallback-art: url('/art/aurora-wide.webp');
+}
+.spatial-light[data-renderer='poster'] > .field {
+  visibility: hidden;
+}
+.spatial-light[data-renderer='poster']::before,
+.spatial-light[data-renderer='poster']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--fallback-art) center / cover no-repeat;
+}
+.spatial-light[data-renderer='poster']::before {
+  inset: var(--crop-top, 0px) var(--crop-right, 0px) var(--crop-bottom, 0px) var(--crop-left, 0px);
+  opacity: var(--opacity-spill);
+  filter: hue-rotate(var(--hue, 0deg)) saturate(var(--poster-spill-saturation))
+    blur(var(--aura-blur));
+}
+.spatial-light[data-renderer='poster']::after {
+  clip-path: inset(
+    var(--crop-top, 0px) var(--crop-right, 0px) var(--crop-bottom, 0px) var(--crop-left, 0px)
+  );
+  filter: hue-rotate(var(--hue, 0deg)) saturate(var(--poster-saturation))
+    brightness(var(--poster-brightness));
+}
+@media (orientation: portrait) {
+  .spatial-light[data-renderer='poster'] {
+    --fallback-art: url('/art/aurora-mobile.webp');
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spatial-light > .field {
+    transition: opacity var(--light-fade) var(--ease);
+  }
+  .spatial-light[data-renderer='poster'] {
+    animation: aurora-appear var(--poster-entry) var(--ease) backwards;
+  }
+}
+@keyframes aurora-appear {
+  from {
+    opacity: 0;
+  }
+}
+.stage > .spatial-light.sky,
+.tool-aperture > .spatial-light.sky {
+  --crop-top: var(--aurora-reach);
+  --crop-bottom: var(--aurora-reach);
+  inset-block: calc(-1 * var(--aurora-reach));
+}
+@media (min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  .tool-aperture > .spatial-light.sky {
+    --inline-spill: var(--aurora-reach);
+    --crop-left: var(--inline-spill);
+    --crop-right: var(--inline-spill);
+    inset-inline: calc(-1 * var(--inline-spill));
+  }
+}
+.workspace-grid > .spatial-light.sky {
+  --overscan: var(--aurora-reach);
+  --crop-bottom: var(--overscan);
+  inset-block-end: calc(-1 * var(--overscan));
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .showcase:is([data-opening='text'], [data-opening='light']) [data-route='demo'] .demo-window {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .showcase[data-opening='text'] :is(.workspace-grid > .sky, [data-route='demo'] .sky) {
+    opacity: 0;
+    animation: none;
+  }
+  .showcase[data-opening='light'] :is(.workspace-grid > .sky, [data-route='demo'] .sky) {
+    animation: light-arrive var(--light-entry) var(--ease-light) both;
+  }
+  .showcase[data-first-entry] :is(.workspace-grid > .sky, [data-route='demo'] .sky) > .field {
+    transition: none;
+  }
+}
+@keyframes light-arrive {
+  from {
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--opacity-light-entry);
+  }
+  to {
+    opacity: 1;
+  }
+}

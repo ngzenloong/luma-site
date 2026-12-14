@@ -1,0 +1,120 @@
+.test-run {
+  --check-icon-size: var(--control-glyph);
+  --check-line: calc(var(--type-caption) * var(--leading-body));
+  --check-summary-height: max(var(--check-line), var(--target-min));
+  --check-row-inset: var(--space-icon);
+  padding: var(--panel-inset);
+  display: grid;
+  gap: var(--space-tab);
+}
+.pr-files,
+.test-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.test-actions,
+.test-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-control);
+  justify-content: space-between;
+  width: 100%;
+  font-size: var(--type-caption);
+}
+.pr-files button,
+.test-list li {
+  display: grid;
+  grid-template-columns: var(--check-icon-size) minmax(0, 1fr) auto;
+  gap: var(--control-icon-gap);
+  inline-size: 100%;
+  padding: var(--check-row-inset) 0;
+  border-bottom: var(--stroke);
+  font-size: var(--type-caption);
+  line-height: var(--check-line);
+  text-align: left;
+}
+.pr-files button {
+  align-items: center;
+  border-radius: var(--radius-square);
+}
+.pr-files button:is([data-hovered], [data-focus-visible]) {
+  color: var(--ink);
+}
+.pr-files [data-file-name] {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.test-list li {
+  align-items: start;
+}
+.test-list li > svg {
+  margin-block-start: calc((var(--check-summary-height) - var(--glyph-caption)) / 2);
+}
+.pr-files [data-diff-count],
+.test-list [data-result] {
+  color: var(--faint);
+  font: var(--type-meta) / var(--check-line) var(--mono);
+  text-align: end;
+}
+.test-list [data-result] {
+  line-height: var(--check-summary-height);
+}
+.test-list [data-result='pass'],
+.pr-files [data-diff-count] {
+  color: var(--green);
+}
+.test-list [data-result='fail'] {
+  color: var(--red);
+}
+.test-list summary {
+  display: flex;
+  align-items: center;
+  gap: var(--control-icon-gap);
+  list-style: none;
+  min-block-size: var(--check-summary-height);
+}
+.test-list summary svg {
+  color: var(--muted);
+  transition: rotate var(--control-time) var(--control-ease);
+}
+.test-list details[open] summary svg {
+  rotate: 180deg;
+}
+.test-list details[open] {
+  color: var(--ui-code);
+}
+.test-list details p {
+  margin-block-start: var(--space-tight);
+}
+.test-meta,
+.test-actions {
+  flex-wrap: wrap;
+}
+.test-run > [data-open-preview] {
+  justify-self: start;
+}
+.trace {
+  display: grid;
+  gap: var(--space-sm);
+}
+.draw-graph > div {
+  display: flex;
+  gap: var(--space-xxs);
+  height: var(--chart-height);
+  align-items: end;
+  background: linear-gradient(90deg, transparent 0 64%, var(--graph-grid) 64% 100%);
+}
+.draw-graph i {
+  display: block;
+  flex: 1;
+  background: repeating-linear-gradient(
+    0deg,
+    currentColor 0 var(--space-xs),
+    transparent var(--space-xs) var(--space-snug)
+  );
+  color: var(--red);
+}
+.draw-graph + .draw-graph i {
+  color: var(--green);
+}

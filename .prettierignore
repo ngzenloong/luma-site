@@ -1,0 +1,4 @@
+
+# Preserve the original contents of the downloadable skill packages.
+.storybook/resources/luma-light-forms/
+.storybook/resources/spatial-composition/

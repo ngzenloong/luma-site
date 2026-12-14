@@ -1,0 +1,211 @@
+.kit {
+  color: var(--ink);
+  font: var(--weight-regular) var(--type-body)/var(--leading-body) var(--sans);
+  letter-spacing: var(--tracking-label);
+  background: var(--paper);
+  padding: var(--space-10) var(--gutter);
+  margin: 0 auto;
+}
+.kit-heading {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+}
+.kit-heading > h1 {
+  font: var(--title-weight)
+    clamp(var(--type-title-mobile-max), 4.2vw, var(--type-specimen-title))/var(--leading-specimen)
+    var(--display);
+  letter-spacing: var(--tracking-display);
+  margin: 0;
+  text-wrap: balance;
+}
+.kit-heading > p {
+  margin: 0;
+  max-width: var(--measure-lead);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.kit-meta,
+.kit-token {
+  font: var(--weight-regular) var(--type-caption)/var(--leading-body) var(--mono);
+  color: var(--muted);
+  letter-spacing: normal;
+}
+.kit-radii {
+  display: grid;
+  align-items: start;
+  gap: var(--space-6);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.kit-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.kit-radii > div > div:first-child {
+  width: 100%;
+  height: clamp(var(--specimen-control-min), 10vw, var(--specimen-control-max));
+  border: var(--stroke-size) solid var(--specimen-border);
+  border-radius: var(--radius);
+}
+.kit-token {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.kit-token code {
+  font: inherit;
+  color: var(--ink);
+}
+.kit-row {
+  display: grid;
+  grid-template-columns: minmax(var(--specimen-label-min), 1fr) 3fr;
+  align-items: center;
+  gap: var(--space-6);
+  border-top: var(--stroke-size) solid var(--line);
+  padding: var(--space-6) 0;
+}
+.kit-space > div {
+  display: grid;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  grid-template-columns: var(--specimen-key) 1fr;
+}
+.kit-space .kit-token {
+  margin: 0;
+}
+.kit-space .kit-token span {
+  text-align: right;
+}
+.kit-space > div > span {
+  display: block;
+  height: var(--space-lg);
+  background: var(--ink);
+}
+.kit-radii {
+  margin-top: var(--space-8);
+}
+.kit-radii > div > div:first-child {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.kit-example {
+  display: grid;
+  gap: var(--space-4);
+  padding: clamp(var(--space-xl), 4vw, var(--specimen-edge));
+  border-radius: var(--radius);
+  border: var(--stroke-size) solid var(--line);
+  background: var(--surface);
+  justify-items: start;
+}
+.kit-example .kit-row {
+  width: 100%;
+}
+.kit-example .kit-row:first-child {
+  padding-top: 0;
+  border: 0;
+}
+.kit-example .kit-row:last-child {
+  padding-bottom: 0;
+}
+.kit-workspace {
+  width: 100%;
+  height: clamp(var(--specimen-workbench-min), 72svh, var(--specimen-panel));
+}
+.kit-row > * {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .kit-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
+@media (max-width: 460px) {
+  .kit {
+    padding: var(--space-6) var(--space-4);
+  }
+  .kit-radii {
+    gap: var(--space-3);
+  }
+  .kit-radii {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kit-line {
+    gap: var(--space-2);
+  }
+  .kit-example {
+    padding: var(--space-4);
+  }
+}
+.kit-motion {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+  container-type: inline-size;
+}
+.kit-motion-copy {
+  display: grid;
+  gap: var(--space-4);
+}
+.kit-mini {
+  max-width: var(--example-width);
+  margin-inline: auto;
+}
+.kit-workspace :is(.instance, .instance-body) {
+  height: 100%;
+}
+.kit-bots {
+  container-type: inline-size;
+}
+.scale-workspace[data-control-scale='desktop'] {
+  max-inline-size: var(--workspace-sample-width);
+}
+.scale-workspace[data-control-scale='tablet'] {
+  max-inline-size: var(--dialog-sample-width);
+}
+.scale-workspace[data-control-scale='phone'] {
+  max-inline-size: var(--tool-sample-width);
+}
+
+.kit[data-section='Foundations'],
+.kit.identity {
+  max-width: var(--specimen-max);
+  padding: clamp(var(--space-6), 5vw, var(--space-16));
+}
+.kit[data-section='Foundations'] .kit-heading {
+  margin-block-end: var(--space-6);
+}
+.kit[data-section='Foundations'] .kit-token {
+  font: var(--weight-regular) var(--type-body-sm)/var(--leading-body) var(--sans);
+}
+.kit-motion {
+  padding-block: min(12svh, var(--space-16));
+}
+.kit-motion-copy {
+  max-inline-size: var(--measure-headline);
+}
+
+.kit-index-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: baseline;
+  justify-items: start;
+  gap: var(--space-4);
+  border-top: var(--hair) solid var(--line);
+  padding-block: var(--space-5);
+  color: var(--silver);
+}
+@media (max-width: 720px) {
+  .kit-index-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}

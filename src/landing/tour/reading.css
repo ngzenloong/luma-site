@@ -1,0 +1,148 @@
+@media not all and (min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  .showcase {
+    --page-gap: var(--reading-gap);
+    --inset: var(--page-edge);
+    --software-width: var(--workspace-max-width);
+    block-size: auto;
+    overflow: visible;
+    grid-template-rows: var(--nav-height) auto auto;
+    --page-edge: var(--gutter);
+    --reading-indent: clamp(0px, calc(32vw - var(--reading-offset)), var(--col));
+    --opening-edge: calc(var(--page-edge) + var(--reading-indent));
+  }
+  .showcase .copy-stack {
+    grid-row: 2;
+    margin: 0;
+    padding-block-start: var(--reading-copy-inset);
+    z-index: 3;
+  }
+  .showcase .deck-copy {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: var(--reading-indent);
+  }
+  .showcase .workspace-grid,
+  .stage-stack .deck-slide,
+  .deck-slide .guide-copy {
+    position: relative;
+    inset: auto;
+    translate: none;
+  }
+  .showcase .deck-copy .deck-title {
+    font: var(--title-weight) var(--opening-title-size)/var(--opening-leading) var(--display);
+    min-height: 2lh;
+    align-items: end;
+  }
+  .showcase .deck-copy .deck-title[data-follow-caret] {
+    align-items: center;
+  }
+  .showcase .deck-copy h1 {
+    font-size: inherit;
+    line-height: var(--opening-leading);
+    text-wrap: balance;
+    align-content: end;
+  }
+  @media (min-width: 721px) {
+    .showcase .deck-copy[data-platform='Terminal'] h1 {
+      font-size: clamp(var(--type-subtitle), 3.55vw, var(--type-display-xl));
+    }
+  }
+  .showcase .deck-copy .lead {
+    min-block-size: 2lh;
+    max-inline-size: var(--measure-lead);
+  }
+  .deck-slide .guide-copy p {
+    font: var(--weight-regular)
+      clamp(var(--type-body), 2.05vw, var(--type-lead-lg))/var(--leading-reading) var(--sans);
+    max-inline-size: var(--measure-lead);
+  }
+  .showcase .workspace-grid {
+    grid-area: 3 / 1 / 4 / -1;
+    display: block;
+    pointer-events: auto;
+  }
+  .showcase .stage-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--page-gap);
+    translate: none;
+    overflow: visible;
+  }
+  .stage-stack .deck-slide {
+    z-index: auto;
+  }
+  .deck-slide .guide-copy {
+    display: grid;
+    grid-template-columns: var(--content-tracks);
+    column-gap: var(--gx);
+    align-items: baseline;
+    margin: 0 var(--page-edge) clamp(var(--space-3xl), 4vw, var(--caption-gap-max));
+    width: auto;
+    z-index: 1;
+    overflow: visible;
+  }
+  .deck-slide .guide-copy p {
+    grid-column: 5 / -1;
+  }
+  .deck-slide .guide-copy h2 {
+    grid-column: 1 / 5;
+    max-inline-size: none;
+    font-size: clamp(var(--type-title-sm), 3.54vw, var(--type-display-md));
+    text-wrap: balance;
+  }
+  .deck-slide .stage {
+    position: relative;
+    block-size: auto;
+    padding: var(--aurora-inset) var(--page-edge);
+  }
+  .deck-slide[data-route='demo'] .stage {
+    padding-inline: var(--opening-edge);
+  }
+  .deck-slide .stage-content {
+    block-size: var(--compact-stage);
+    translate: none;
+  }
+  [data-route='plan'] {
+    --hue: var(--poster-plan);
+  }
+  [data-route='build'] {
+    --hue: var(--poster-build);
+  }
+  [data-route='refine'] {
+    --hue: var(--poster-refine);
+  }
+  [data-route='review'] {
+    --hue: var(--poster-review);
+  }
+  @media (orientation: landscape) {
+    .deck-slide .guide-copy {
+      margin-block-end: clamp(var(--space-2xl), 4svh, var(--caption-gap-max));
+    }
+    .deck-slide:not([data-route='demo']) .stage {
+      padding-block: min(var(--aurora-inset), max(var(--space-block), 6svh));
+    }
+  }
+}
+@media (max-width: 720px) {
+  .showcase .deck-copy .deck-title {
+    font-size: var(--opening-title-size);
+  }
+  .deck-slide .guide-copy {
+    row-gap: var(--space-compact);
+  }
+  .deck-slide .guide-copy :is(h2, p) {
+    grid-column: 1 / -1;
+  }
+  .deck-slide .guide-copy h2 {
+    font-size: clamp(var(--type-subtitle-sm), 6.2vw, var(--type-reading-title-max));
+  }
+  .showcase .deck-copy .lead {
+    min-block-size: 2lh;
+  }
+}
+
+@media (max-width: 420px) {
+  .showcase .deck-copy .lead {
+    min-block-size: 3lh;
+  }
+}

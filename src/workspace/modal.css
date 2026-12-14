@@ -1,0 +1,52 @@
+[data-ui='overlay'] {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  backdrop-filter: blur(var(--glass-blur));
+  --modal-inset: var(--space-5);
+  padding: var(--modal-inset);
+  display: grid;
+  place-items: center;
+  z-index: 60;
+  overflow: auto;
+}
+[data-ui='overlay'][data-entering] {
+  animation: modal-arrive var(--surface-time) var(--timing-ease-out);
+}
+[data-ui='overlay'][data-exiting] {
+  animation: modal-depart var(--swap-time) var(--timing-ease-in);
+}
+@keyframes modal-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes modal-depart {
+  to {
+    opacity: 0;
+  }
+}
+
+[data-ui='workspace-modal'] {
+  width: min(var(--workspace-modal-width), calc(100vw - 2 * var(--modal-inset)));
+  height: min(var(--workspace-modal-height), calc(100dvh - 2 * var(--modal-inset)));
+  color: var(--ink);
+  border-radius: var(--window-radius);
+  background: var(--ui-base);
+  box-shadow: var(--window-shadow);
+}
+[data-ui='workspace-modal'] :is([role='dialog'], .instance, .instance-body, .guest-workspace) {
+  height: 100%;
+}
+[data-ui='workspace-modal'] [role='dialog'] {
+  outline: none;
+}
+@media (max-width: 560px), (max-height: 480px) {
+  [data-ui='overlay'] {
+    --modal-inset: var(--space-sm);
+  }
+  [data-ui='workspace-modal'] {
+    width: calc(100vw - 2 * var(--modal-inset));
+    height: calc(100dvh - 2 * var(--modal-inset));
+  }
+}

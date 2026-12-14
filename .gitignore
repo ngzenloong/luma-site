@@ -1,0 +1,21 @@
+node_modules/
+out/
+.vercel/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env*
+!.env.example
+test-results/
+playwright-report/
+src/content/*.tmp
+src/content/*.bak
+
+# Local drafts and review notes
+/landing.proposed.json
+*.md
+!/README.md
+!/.github/pull_request_template.md
+!/src/studies/identity.md
+!/.storybook/resources/**/SKILL.md
+!/.storybook/resources/**/references/*.md

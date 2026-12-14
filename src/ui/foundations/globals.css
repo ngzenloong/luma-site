@@ -1,0 +1,133 @@
+@import './shape.css';
+@import './tokens.css';
+
+:root {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  scrollbar-color: var(--line) var(--paper);
+  caret-color: var(--ink);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  overflow-x: clip;
+}
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: var(--space-3xl);
+}
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+pre,
+ul,
+ol {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+p,
+li,
+figcaption {
+  text-wrap: pretty;
+}
+
+body {
+  background: var(--paper);
+  font: var(--weight-regular) var(--type-body)/var(--leading-body) var(--sans);
+  letter-spacing: var(--tracking-body);
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+svg {
+  flex: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+button,
+a,
+[role='tab'] {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+::selection {
+  background: var(--text-selection);
+  color: var(--ink);
+}
+:where([data-rac]:focus, [data-focus-managed]:focus) {
+  outline: none;
+}
+:where(
+  :is(a, button, input, select, textarea, summary, [role='tab'], [tabindex]):not(
+      [data-rac],
+      [data-focus-managed]
+    ):focus-visible,
+  [data-focus-visible]
+) {
+  outline: var(--focus-ring);
+  outline-offset: var(--space-xs);
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.control-label {
+  display: inline-block;
+}
+
+.opening-headline {
+  font: var(--title-weight) var(--opening-title-size)/var(--opening-leading) var(--display);
+  letter-spacing: var(--tracking-headline);
+}
+.opening-lead {
+  font: var(--weight-regular) var(--opening-lead-size)/var(--lead-leading) var(--sans);
+  color: var(--silver);
+  letter-spacing: var(--tracking-lead);
+}

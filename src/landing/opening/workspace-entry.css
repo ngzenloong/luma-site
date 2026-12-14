@@ -1,0 +1,55 @@
+@media (prefers-reduced-motion: no-preference) {
+  .showcase[data-opening='workspace'] [data-route='demo'] .guest-workspace {
+    animation: window-arrive var(--window-entry) var(--ease) backwards;
+  }
+  .showcase[data-opening='workspace'] [data-route='demo'] .window-context {
+    animation: pane-enter var(--pane-entry) var(--ease) var(--exit-quick) backwards;
+  }
+  .showcase[data-opening='workspace'] [data-route='demo'] .discussion-header {
+    animation: pane-enter var(--discussion-entry) var(--ease) var(--reveal-delay) backwards;
+  }
+  .showcase[data-opening='workspace'] [data-route='demo'] .chat-log {
+    animation: pane-enter var(--chat-entry) var(--ease) var(--chat-delay) backwards;
+  }
+  .showcase[data-opening='workspace'] [data-route='demo'] .crew button {
+    animation: pane-enter var(--crew-entry) var(--ease)
+      calc(var(--crew-delay) + var(--order, 0) * var(--entry-step)) backwards;
+  }
+  .showcase[data-opening='workspace'] [data-route='demo'] [data-ui='message'] {
+    animation: pane-enter var(--pane-entry) var(--ease) var(--composer-delay) backwards;
+  }
+  .showcase[data-opening='workspace'] [data-route='demo'] .preview-terminal {
+    animation: pane-enter var(--terminal-entry) var(--ease) var(--terminal-delay) backwards;
+  }
+  .showcase[data-opening='workspace'] [data-route='demo'] .terminal-bar {
+    animation: pane-enter var(--terminal-step) var(--ease) var(--terminal-title-delay) backwards;
+  }
+  .showcase[data-opening='workspace'] [data-route='demo'] .terminal-output {
+    animation: pane-enter var(--terminal-step) var(--ease) var(--terminal-output-delay) backwards;
+  }
+  .showcase[data-opening='workspace'] [data-route='demo'] [data-ui='terminal-prompt'] {
+    animation: pane-enter var(--terminal-step) var(--ease) var(--terminal-prompt-delay) backwards;
+  }
+  .crew button:nth-child(2) {
+    --order: 0;
+  }
+  .crew button:nth-child(3) {
+    --order: 1;
+  }
+  .crew button:nth-child(4) {
+    --order: 2;
+  }
+  .crew button:nth-child(5) {
+    --order: 3;
+  }
+  .crew button:nth-child(6) {
+    --order: 4;
+  }
+}
+
+@keyframes window-arrive {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-panel);
+  }
+}

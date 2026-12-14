@@ -1,0 +1,70 @@
+.identity h1,
+.identity h2 {
+  font: var(--weight-regular)
+    clamp(var(--type-title-lg), 4vw, var(--type-display-wide))/var(--leading-study) var(--display);
+  letter-spacing: var(--tracking-heading);
+}
+.identity h1 {
+  margin-top: var(--space-3);
+}
+.identity p {
+  color: var(--silver);
+  line-height: var(--leading-description);
+  max-width: var(--measure-example);
+  margin-top: var(--space-4);
+}
+.identity-choices {
+  margin: calc(0.375 * var(--row)) 0 var(--space-5);
+}
+.identity-study {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: calc(2 * var(--gx));
+
+  padding-block: calc(0.375 * var(--row));
+}
+.identity-copy {
+  align-self: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .identity-copy .guide-description {
+    animation: guide-example var(--guide-sample-time) var(--timing-linear) var(--reveal-delay) both;
+  }
+}
+@keyframes guide-example {
+  from {
+    --guide-light: 0;
+  }
+  to {
+    --guide-light: 1;
+  }
+}
+.identity h2 {
+  font-size: clamp(var(--type-title-sm), 2.5vw, var(--type-title-mobile-max));
+}
+.identity-aperture {
+  position: relative;
+  min-height: clamp(var(--brand-study-min-height), 34vh, var(--specimen-side));
+}
+.identity-values {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+.identity-values dt {
+  font-size: var(--type-body-sm);
+  color: var(--muted);
+}
+.identity-values dd {
+  margin: var(--space-1) 0 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 780px) {
+  .identity-study {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .identity-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

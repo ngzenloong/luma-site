@@ -1,0 +1,33 @@
+.brand {
+  display: flex;
+  align-items: center;
+  font: var(--weight-regular) var(--wordmark-size)/1 var(--display);
+  letter-spacing: var(--tracking-wordmark);
+  min-height: var(--target-touch);
+  color: var(--white);
+}
+.brand-type {
+  white-space: nowrap;
+}
+.brand-type[data-blink] .brand-period {
+  animation: luma-period var(--period-time) steps(1, end) infinite;
+}
+@keyframes luma-period {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  63%,
+  100% {
+    opacity: var(--opacity-period-dim);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-type[data-blink] .brand-period {
+    animation: none;
+  }
+}
+
+.brand[data-wordmark='footer'] {
+  color: var(--ink);
+}

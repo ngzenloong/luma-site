@@ -1,0 +1,193 @@
+.tool-app {
+  background: var(--ui-base);
+  box-shadow: 0 var(--space-panel) var(--tool-shadow-blur) calc(-1 * var(--space-panel))
+    var(--shadow-deep);
+  display: grid;
+  grid-template-rows: var(--bar-height) minmax(0, 1fr);
+}
+.scroll-area[data-region='mini'] {
+  height: var(--tool-log-height);
+}
+@media (pointer: coarse) {
+  .scroll-area[data-region='mini'] {
+    height: var(--tool-log-touch);
+  }
+}
+.micro-body {
+  height: 100%;
+  padding: calc(3.5 * var(--space-1));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.micro-body pre {
+  font: var(--type-caption)/var(--leading-log) var(--mono);
+  color: var(--ui-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.micro-body .request {
+  align-self: flex-end;
+}
+.micro-body [data-tool-action] {
+  margin-top: auto;
+}
+.micro-body .activity-feed {
+  gap: var(--space-3);
+}
+[data-ui='spotlight-open'],
+.mini-top {
+  background: var(--ui-raised);
+  border-radius: var(--radius);
+  padding: 0 var(--space-2);
+  min-height: var(--row-size);
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  box-shadow: var(--ring);
+  font-weight: var(--weight-medium);
+}
+[data-ui='spotlight-open'] {
+  margin-top: auto;
+}
+[data-ui='spotlight-open'] kbd {
+  font: var(--type-caption) var(--mono);
+  margin-left: auto;
+  color: var(--muted);
+}
+.mini-top {
+  justify-content: space-between;
+}
+.mini-top h3 {
+  font: inherit;
+}
+.mini-top h3:focus-visible {
+  outline-offset: var(--space-tight);
+}
+[data-ui='mini-row'] {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  font-weight: var(--weight-medium);
+  font-size: var(--type-caption);
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+  border-radius: var(--radius);
+  padding: calc(1.5 * var(--space-1)) var(--space-2);
+  transition:
+    color var(--hover-time) var(--control-ease),
+    background-color var(--hover-time) var(--control-ease);
+}
+[data-ui='mini-row'] svg {
+  color: var(--muted);
+}
+[data-ui='mini-row'][data-hovered] {
+  background: var(--ui-raised);
+}
+[data-ui='mini-row'][aria-pressed='true'] {
+  background: var(--ui-active);
+}
+[data-ui='mini-row'][data-current='true'] svg {
+  color: var(--green);
+}
+.commit-list,
+.run-list {
+  display: grid;
+  gap: var(--hair);
+}
+.run-list [data-ui='mini-row'] {
+  gap: var(--space-2);
+  min-height: var(--control-height-lg);
+}
+.run-list small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+@media (pointer: coarse) {
+  [data-ui='mini-row'] {
+    min-height: var(--target-touch);
+  }
+}
+
+.mini-views {
+  display: grid;
+  align-items: start;
+  min-height: 0;
+  flex: 1;
+}
+
+.mini-views > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.mini-views > [data-visible='true'] {
+  opacity: 1;
+  visibility: visible;
+  z-index: 1;
+}
+
+.mini-agent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mini-views > div {
+    transition:
+      opacity var(--swap-time) var(--ease),
+      visibility var(--swap-time) var(--control-ease);
+  }
+}
+
+.mini-example {
+  display: grid;
+  gap: var(--space-tight);
+}
+.mini-example .mini-top {
+  justify-content: flex-start;
+}
+.mini-example kbd {
+  margin-inline-start: auto;
+  font-size: var(--type-meta);
+  color: var(--muted);
+}
+.file-match {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--search-result-height);
+  padding-inline: var(--space-2);
+  color: var(--silver);
+  transition:
+    color var(--swap-time) var(--control-ease),
+    background-color var(--swap-time) var(--control-ease);
+}
+.file-match[data-highlight='true'] {
+  color: var(--ink);
+  background: var(--ui-active);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stream-line,
+  .micro-body
+    > :is(.mini-top, pre, .request, .mini-example, [data-tool-action], [data-ui='spotlight-open']) {
+    animation: mini-fade var(--text-fallback-delay) var(--ease) backwards;
+  }
+  .micro-body > .mini-example {
+    animation-delay: var(--step-short);
+  }
+  .micro-body > [data-ui='spotlight-open'] {
+    animation-delay: var(--fade-quick);
+  }
+}
+@keyframes mini-fade {
+  from {
+    opacity: 0;
+  }
+}

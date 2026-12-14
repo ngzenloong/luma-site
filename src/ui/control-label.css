@@ -1,0 +1,16 @@
+[data-control-label] {
+  display: inline-block;
+  min-inline-size: 0;
+  block-size: var(--control-ink-height, auto);
+}
+.control-label-run {
+  display: block;
+  text-box: trim-both cap alphabetic;
+  translate: 0 var(--control-ink-shift, 0px);
+}
+.control-label-baseline {
+  display: inline-block;
+  inline-size: 0;
+  block-size: 0;
+  vertical-align: baseline;
+}

@@ -1,0 +1,74 @@
+.workspace-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--light-left) minmax(0, 1fr) var(--light-right);
+  grid-template-rows: var(--light-top) minmax(0, 1fr);
+  pointer-events: none;
+}
+.tour-aperture {
+  position: absolute;
+  inset: var(--light-top) var(--light-right) 0 var(--light-left);
+  pointer-events: none;
+}
+.stage-stack {
+  border-radius: var(--frame-radius);
+  grid-area: 2/2;
+  --app-height: min(
+    100%,
+    calc(
+      var(--focus-height) + (1 - var(--fold)) * (var(--workspace-max-height) - var(--focus-height))
+    )
+  );
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+  z-index: 2;
+  pointer-events: auto;
+  overflow: clip;
+}
+.deck-slide {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.deck-slide[data-layer='active'] {
+  z-index: 3;
+}
+.showcase[data-intro='false'] .stage-stack::before {
+  content: '';
+  position: absolute;
+  inset: var(--inset);
+  max-inline-size: var(--software-width);
+  max-block-size: var(--focus-height);
+  margin: auto;
+  background: var(--ui-base);
+  border-radius: var(--window-radius);
+  box-shadow: 0 var(--space-section) var(--shadow-blur) calc(-1 * var(--space-lg))
+    var(--shadow-strong);
+}
+.deck-slide .stage {
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  padding-block: var(--inset);
+  padding-inline: calc(var(--opening-edge) * (1 - var(--fold)) + var(--inset) * var(--fold));
+  height: 100%;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.deck-slide .stage-content {
+  inline-size: min(100%, var(--software-width));
+  block-size: var(--app-height);
+}
+.demo-window {
+  height: 100%;
+  position: relative;
+}
+.stage-content {
+  min-width: 0;
+  position: relative;
+}
+.demo-window :is(.instance, .instance-body, .guest-workspace) {
+  height: 100%;
+}
