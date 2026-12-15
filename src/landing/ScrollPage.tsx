@@ -22,6 +22,7 @@ export function ScrollPage({ children, onHome }: { children: ReactNode; onHome: 
     let followingAnchor = false;
     const media = matchMedia(desktopTour + ' and (prefers-reduced-motion: no-preference)');
     function createSmoother(initialMount: boolean) {
+      const restoring = !initialMount || window.scrollY > 0;
       let focusFrame = 0;
       let pointerFocus = false;
       const pointer = () => {
@@ -35,7 +36,7 @@ export function ScrollPage({ children, onHome }: { children: ReactNode; onHome: 
       const smoother = ScrollSmoother.create({
         wrapper: host,
         content,
-        smooth: initialMount ? timeline.scroll.smoothing : timeline.scroll.resizeSmoothing,
+        smooth: restoring ? timeline.scroll.resizeSmoothing : timeline.scroll.smoothing,
         effects: false,
         smoothTouch: 0,
         onFocusIn(self, event) {
@@ -73,9 +74,11 @@ export function ScrollPage({ children, onHome }: { children: ReactNode; onHome: 
           timeline.scroll.resizePauseMs,
         );
       };
-      if (!initialMount) resize();
+      if (restoring) resize();
+      ScrollTrigger.addEventListener('refreshInit', resize);
       window.addEventListener('resize', resize);
       return () => {
+        ScrollTrigger.removeEventListener('refreshInit', resize);
         window.removeEventListener('resize', resize);
         window.clearTimeout(resume);
         cancelAnimationFrame(focusFrame);
