@@ -32,6 +32,24 @@ test('Brand connects the identity, photographs and rationale', async ({ page }) 
   await page.goto(story('foundations-brand--experience-design'));
   await expect(page.locator('main h1')).toHaveText('One thing at a time');
 });
+test('Bloom keeps a defined petal edge at full display size', async ({ page }) => {
+  await page.goto(story('foundations-brand--agent-signatures'));
+  await page.getByRole('button', { name: 'Bloom', exact: true }).click();
+  const print = page.getByRole('figure', { name: 'Living Light · Bloom' }).locator('canvas');
+  const edge = await print.evaluate((canvas: HTMLCanvasElement) => {
+    // Cross the left edge of the upper petal. Measure contrast relative to the
+    // local colors so grain and display density can vary between browsers.
+    const size = canvas.width;
+    const row = canvas.getContext('2d')!.getImageData(size * 0.35, size / 4, size * 0.14, 1);
+    const green = row.data.filter((_, index) => index % 4 === 1);
+    const contrast = green[green.length - 1] - green[0];
+    const at = (level: number) => green.findIndex((v) => v >= green[0] + contrast * level);
+    return { contrast, width: ((at(0.9) - at(0.1)) * canvas.clientWidth) / size };
+  });
+  expect(edge.contrast).toBeGreaterThan(100);
+  expect(edge.width).toBeLessThanOrEqual(3);
+});
+
 test('Skills explain the design and include their source and download', async ({
   page,
   request,

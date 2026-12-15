@@ -1,10 +1,18 @@
+.light-print {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+}
+.light-print,
+.light-surface > div {
+  mask-image: radial-gradient(closest-side, var(--paper) var(--study-mask), transparent);
+}
 .light-surface {
   position: relative;
   width: min(97cqi, 99cqb);
   height: min(97cqi, 99cqb);
   touch-action: pan-y;
   isolation: isolate;
-  mask-image: radial-gradient(closest-side, var(--paper) var(--study-mask), transparent);
 }
 .light-surface :is(canvas, svg),
 .light-surface > div {

@@ -172,8 +172,9 @@ export function mountSurface(
   size: number,
   onLost: () => void,
 ): Surface {
-  if (engine === 'SVG') return vectorSurface(host, agent);
-  const image = sourceFor(agent, size, Math.max(100, host.clientWidth));
+  const diameter = Math.max(100, host.clientWidth);
+  if (engine === 'SVG') return vectorSurface(host, agent, diameter);
+  const image = sourceFor(agent, size, diameter);
   const canvas = () => {
     const el = document.createElement('canvas');
     el.width = el.height = size;

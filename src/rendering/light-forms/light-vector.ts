@@ -1,5 +1,5 @@
 import type { AgentId } from '../../demo/gallery';
-import { diffusion, lightGeometry } from './light-geometry.ts';
+import { edgeBlur, lightGeometry } from './light-geometry.ts';
 import type { Surface } from './light-surface';
 const ns = 'http://www.w3.org/2000/svg';
 let index = 0;
@@ -11,13 +11,13 @@ function element<T extends keyof SVGElementTagNameMap>(
   for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
   return el;
 }
-export function vectorSurface(host: HTMLElement, agent: AgentId): Surface {
+export function vectorSurface(host: HTMLElement, agent: AgentId, diameter: number): Surface {
   const id = 'light-' + ++index + '-';
   const root = element('svg', { viewBox: '-500 -500 1000 1000', 'aria-hidden': 'true' });
   const defs = element('defs', {});
   const form = element('g', { id: id + 'form' });
   const gradients = new Map<object, string>();
-  for (const { path, ink, alpha, stroke } of lightGeometry(agent, 512)) {
+  for (const { path, ink, alpha, stroke } of lightGeometry(agent, diameter)) {
     let color: string;
     if (typeof ink === 'string') color = ink;
     else {
@@ -67,7 +67,7 @@ export function vectorSurface(host: HTMLElement, agent: AgentId): Surface {
       i === channel * 6 || i === 18 ? 1 : 0,
     ).join(' ');
     filter.append(
-      element('feGaussianBlur', { stdDeviation: diffusion[agent] }),
+      element('feGaussianBlur', { stdDeviation: edgeBlur(agent, diameter) }),
       element('feColorMatrix', { values }),
     );
     defs.append(filter);
