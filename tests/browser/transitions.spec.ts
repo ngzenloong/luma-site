@@ -237,7 +237,10 @@ test('stopping inside a chapter never leaves its description half folded', async
   const guide = page.locator('.chapter-guide');
   const plan = guide.locator('#guide-plan');
   const height = async () => (await plan.boundingBox())!.height;
-  const full = (await plan.locator('p').boundingBox())!.height;
+  const full = await plan
+    .locator('.guide-description')
+    .evaluate((node) => node.getBoundingClientRect().height);
+  expect(full).toBeGreaterThan(0);
   await expect.poll(height).toBeCloseTo(full, 1);
   const position = chapters[1].start + (chapters[2].start - chapters[1].start) * 0.875;
   await scrollToPosition(page, (distance * position) / trackLength);
@@ -267,7 +270,10 @@ test('Review folds at 100% and opens when scrolling back', async ({ page }) => {
   const aperture = page.locator('.tour-aperture');
   const panel = page.locator('#guide-review');
   const height = async () => (await panel.boundingBox())!.height;
-  const full = (await panel.locator('p').boundingBox())!.height;
+  const full = await panel
+    .locator('.guide-description')
+    .evaluate((node) => node.getBoundingClientRect().height);
+  expect(full).toBeGreaterThan(0);
   await expect.poll(height).toBeCloseTo(full, 1);
   const pinEnd = await tourDistance(page);
   await scrollToPosition(page, pinEnd * completion - 1);
