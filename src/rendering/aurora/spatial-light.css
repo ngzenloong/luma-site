@@ -75,7 +75,10 @@
   .spatial-light > .field {
     transition: opacity var(--light-fade) var(--ease);
   }
-  .spatial-light[data-renderer='poster'] {
+  /* The tools own their reveal. A fallback replacing an existing scene is already on screen. */
+  .spatial-light[data-renderer='poster']:where(
+      :not(.tool-aperture > *, :has(> .field[data-scene]))
+    ) {
     animation: aurora-appear var(--poster-entry) var(--ease) backwards;
   }
 }

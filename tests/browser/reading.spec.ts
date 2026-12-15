@@ -47,6 +47,20 @@ test.describe('Continuous reading on touchscreens', () => {
       expect(edge.outside).toBeLessThan(255);
     }
     expect(edges.some((edge) => edge.outside > 0)).toBe(true);
+
+    // Jump far enough for the renderer to release its textures, then read the
+    // returning frame synchronously, before an observer can schedule a redraw.
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.getByRole('group', { name: 'Team call' })).toBeInViewport();
+    const stillLit = await sky.evaluate((layer) => {
+      layer.parentElement!.scrollIntoView({ block: 'center' });
+      const canvas = layer.querySelector('canvas')!;
+      const gl = canvas.getContext('webgl2')!;
+      const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+      gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      return pixels.some((channel, i) => i % 4 !== 3 && channel > 0);
+    });
+    expect(stillLit).toBe(true);
   });
 
   test('the reading line follows height changes without moving the page', async ({ page }) => {
