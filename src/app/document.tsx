@@ -3,15 +3,12 @@ import { Landing } from '../landing/Landing';
 import { loadLanding } from '../content/read';
 import { literalToken } from '../ui/foundations/css-values';
 import palette from '../ui/foundations/palette.css?raw';
+import bootstrap from './bootstrap.js?raw';
 import { homeUrl, systemUrl, shareImage, shareAlt } from './site';
 
 export const publicPages = [homeUrl, systemUrl];
 
 const themeColor = literalToken(palette, '--paper');
-const scrollPolicy = `history.scrollRestoration = 'manual';
-if (location.hash && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
-  history.replaceState(history.state, '', location.pathname + location.search);
-}`;
 
 type Assets = { entry: string; styles?: string; preload?: string[] };
 
@@ -33,7 +30,7 @@ export function render({ entry, styles, preload = [] }: Assets) {
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
-        <script>{scrollPolicy}</script>
+        <script>{bootstrap}</script>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {styles && <link rel="preload" href={styles} as="style" fetchPriority="high" />}
         <meta name="theme-color" content={themeColor} />

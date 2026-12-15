@@ -38,7 +38,13 @@ function measureLabels(runs: Iterable<HTMLSpanElement>) {
   }
 }
 
-const refreshFonts = () => measureLabels(labels);
+// A cached face can finish without a loadingdone event in WebKit.
+function refreshFonts() {
+  const active = observer;
+  void document.fonts.ready.then(() => {
+    if (active === observer) measureLabels(labels);
+  });
+}
 
 export function ControlLabel({ label }: { label: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -48,7 +54,8 @@ export function ControlLabel({ label }: { label: string }) {
       observer = new ResizeObserver((entries) =>
         measureLabels(entries.map(({ target }) => target as HTMLSpanElement)),
       );
-      document.fonts.addEventListener('loadingdone', refreshFonts);
+      document.fonts.addEventListener('loading', refreshFonts);
+      if (document.fonts.status === 'loading') refreshFonts();
     }
     const resize = observer;
     labels.add(run);
@@ -59,7 +66,7 @@ export function ControlLabel({ label }: { label: string }) {
       if (!labels.size) {
         resize.disconnect();
         observer = undefined;
-        document.fonts.removeEventListener('loadingdone', refreshFonts);
+        document.fonts.removeEventListener('loading', refreshFonts);
       }
     };
   }, [label]);

@@ -1,4 +1,128 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+// Hold the actual entry chunks so the first interaction can only reach server HTML.
+async function beforeHydration<T>(page: Page, interact: () => Promise<T>, url = '/') {
+  let release!: () => void;
+  const blocked = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const scripts = '**/assets/*.js';
+  await page.route(scripts, async (route) => {
+    await blocked;
+    await route.continue();
+  });
+  try {
+    await page.goto(url, { waitUntil: 'commit' });
+    return await interact();
+  } finally {
+    release();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+}
+
+test.describe('first interaction', () => {
+  test('the first tap opens the phone menu once and Escape returns focus', async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await browser.newPage({
+      baseURL,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
+    try {
+      const menu = page.getByRole('button', { name: 'Menu', exact: true });
+      const dialog = page.getByRole('dialog', { name: 'Product chapters' });
+      await beforeHydration(page, () => menu.locator('svg').tap());
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeFocused();
+      await menu.tap();
+      await dialog.getByRole('button', { name: 'Try luma' }).tap();
+      await expect(page.getByRole('dialog', { name: 'Team chat demo' })).toBeVisible();
+    } finally {
+      await page.close();
+    }
+  });
+
+  for (const input of ['click', 'Enter']) {
+    test('Try luma opens the workspace after an early ' + input, async ({ page }) => {
+      const cta = page.getByRole('banner').getByRole('button', { name: 'Try luma' });
+      await beforeHydration(page, () => (input === 'click' ? cta.click() : cta.press('Enter')));
+      const dialog = page.getByRole('dialog', { name: 'Team chat demo' });
+      await expect(dialog.getByRole('textbox', { name: 'Message the team' })).toBeVisible();
+      await expect(dialog).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(cta).toBeFocused();
+      await expect(dialog).toHaveCount(0);
+    });
+  }
+
+  test('a press that starts before hydration and ends after it still activates once', async ({
+    page,
+  }) => {
+    const terminal = page.getByRole('button', { name: 'Terminal', exact: true });
+    await beforeHydration(page, async () => {
+      await terminal.hover();
+      await page.mouse.down();
+    });
+    await page.locator('.showcase[data-layout]').waitFor();
+    await page.mouse.up();
+    await expect(terminal).toHaveAttribute('aria-pressed', 'true');
+    await terminal.click();
+    await expect(terminal).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('an early Play uses the visitor’s reduced-motion preference', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const player = page.getByRole('group', { name: 'Team chat', exact: true });
+    await beforeHydration(page, () =>
+      player.getByRole('button', { name: 'Play Team chat' }).click(),
+    );
+    await expect(player).toHaveAttribute('data-playback', 'playing');
+    await player.getByRole('button', { name: 'Pause Team chat' }).click();
+    await expect(player).toHaveAttribute('data-playback', 'paused');
+  });
+
+  test('the first tool choice works before the tool windows mount', async ({ page }) => {
+    const shelf = page.getByRole('region', { name: 'Developer tools' });
+    const restore = shelf.getByRole('button', { name: 'Restore a checkpoint.' });
+    await beforeHydration(page, () => restore.click(), '/#more');
+    await expect(restore).toHaveAttribute('aria-pressed', 'true');
+    await expect(shelf.getByRole('button', { name: 'Restore this version' })).toBeVisible();
+  });
+
+  test('following a native chapter link supersedes a pending dialog', async ({ page }) => {
+    await beforeHydration(page, async () => {
+      await page.getByRole('banner').getByRole('button', { name: 'Try luma' }).click();
+      await page.getByRole('link', { name: 'Build', exact: true }).click();
+      await expect(page).toHaveURL(/#build$/);
+    });
+    await expect(page.getByRole('tablist', { name: 'Output views' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('a later platform choice replaces an earlier one and Escape cancels pending input', async ({
+    page,
+  }) => {
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    await beforeHydration(page, async () => {
+      await button('Web').click();
+      await button('GitHub').click();
+    });
+    const dialog = page.getByRole('dialog', { name: 'Pull request demo' });
+    await expect(dialog).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(button('GitHub')).toBeFocused();
+    await beforeHydration(page, async () => {
+      await button('macOS').click();
+      await page.keyboard.press('Escape');
+    });
+    await page.locator('.showcase[data-layout]').waitFor();
+    await expect(button('macOS')).toHaveAttribute('aria-pressed', 'false');
+  });
+});
 
 for (const width of [1440, 390]) {
   test('reload starts at the hero without a gallery frame at ' + width + 'px', async ({ page }) => {
@@ -83,25 +207,13 @@ for (const width of [1440, 390]) {
           );
         }
       });
-      let release!: () => void;
-      const blocked = new Promise<void>((done) => {
-        release = done;
-      });
-      await page.route('**/assets/*.js', async (route) => {
-        await blocked;
-        await route.continue();
-      });
-      await page.goto('/', { waitUntil: 'commit' });
-      const workspace = page.locator('[data-route=demo] .guest-workspace');
-      const initial = await workspace.elementHandle();
-      const frame = page.locator('[data-route=demo] .preview-terminal');
-      const cli = await frame.elementHandle();
-      try {
+      const [initial, cli] = await beforeHydration(page, async () => {
+        const workspace = page.locator('[data-route=demo] .guest-workspace');
+        const frame = page.locator('[data-route=demo] .preview-terminal');
         await expect(page.locator('[data-route=demo] .demo-window')).toHaveCSS('opacity', '0');
         await expect(page.locator('.showcase')).toHaveAttribute('data-opening', 'text');
-      } finally {
-        release();
-      }
+        return Promise.all([workspace.elementHandle(), frame.elementHandle()]);
+      });
       await page.locator('.showcase[data-layout]').waitFor();
       const assertOnce = async () => {
         await expect(page.locator('.showcase')).toHaveAttribute('data-opening', 'done', {
@@ -133,7 +245,6 @@ for (const width of [1440, 390]) {
           (node) => node === document.querySelector('[data-route=demo] .preview-terminal'),
         ),
       ).toBe(true);
-      await page.unrouteAll();
       await page.reload();
       await assertOnce();
     },
@@ -145,21 +256,14 @@ test('a direct chapter URL does not paint the opening window before the requeste
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 1440, height: 900 });
-  let release!: () => void;
-  const blocked = new Promise<void>((done) => {
-    release = done;
-  });
-  await page.route('**/assets/*.js', async (route) => {
-    await blocked;
-    await route.continue();
-  });
-  await page.goto('/#build', { waitUntil: 'commit' });
-  try {
-    await page.locator('.stage-stack').waitFor({ state: 'attached' });
-    await expect(page.locator('.stage-stack')).toBeHidden();
-  } finally {
-    release();
-  }
+  await beforeHydration(
+    page,
+    async () => {
+      await page.locator('.stage-stack').waitFor({ state: 'attached' });
+      await expect(page.locator('.stage-stack')).toBeHidden();
+    },
+    '/#build',
+  );
   await expect(page.locator('[data-route=build] .guest-workspace')).toBeVisible();
   await expect(page.locator('.guest-workspace')).toHaveCount(1);
 });
