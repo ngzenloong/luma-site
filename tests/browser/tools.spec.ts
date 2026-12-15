@@ -46,17 +46,27 @@ test('tools light up once, then reveal the windows and titles left to right', as
   await expect(windows.last()).toHaveCSS('opacity', '1');
   const settled = await windowInsets();
   settled.forEach((inset, index) => expect(inset).toBeCloseTo(duringLight[index], 0));
-  await page.evaluate(() => scrollBy(0, innerHeight / 2));
+  // Capture the first visible caret of each title from the moment we scroll.
+  // Glyph widths differ, so their relative x positions don't establish the order.
   const titles = shelf.locator('h3 .reveal-source');
   await expect(titles).toHaveCount(3);
-  await page.waitForFunction(() => {
-    const [first, second, third] = Array.from(
-      document.querySelectorAll('#more h3 .type-caret[data-moving]'),
-      (el) => parseFloat(getComputedStyle(el).getPropertyValue('--cursor-x')) / el.clientWidth,
-    );
-    return first > second && second > third && third > 0;
+  const starts = await shelf.evaluate(async (root) => {
+    const cursors = Array.from(root.querySelectorAll<HTMLElement>('h3 .type-caret'));
+    const firstVisible = cursors.map(() => -1);
+    scrollBy(0, innerHeight / 2);
+    do {
+      const time = await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+      cursors.forEach((cursor, i) => {
+        if (firstVisible[i] < 0 && Number(cursor.style.getPropertyValue('--cursor-alpha')) > 0)
+          firstVisible[i] = time;
+      });
+    } while (root.querySelector('h3 .reveal-source:not([data-ready]), h3 [data-moving]'));
+    return firstVisible;
   });
-  await expect(shelf.locator('h3 [data-moving]')).toHaveCount(0);
+  expect(starts).toHaveLength(3);
+  expect(starts[0]).toBeGreaterThanOrEqual(0);
+  expect(starts[1]).toBeGreaterThan(starts[0]);
+  expect(starts[2]).toBeGreaterThan(starts[1]);
   for (const title of await titles.all()) await expect(title).toHaveCSS('clip-path', 'none');
 
   const y = await page.evaluate(() => scrollY);
