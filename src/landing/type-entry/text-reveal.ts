@@ -52,11 +52,29 @@ export function measure(source: HTMLElement) {
   return { glyphs, height, width: box.width, boxHeight: box.height };
 }
 
+// A background page may not get another animation frame. Leave the real
+// text visible before the browser suspends painting.
+export function watchTextInterruptions(stop: () => void) {
+  const events = new AbortController();
+  const { signal } = events;
+  window.addEventListener('blur', stop, { signal });
+  document.addEventListener('visibilitychange', stop, { signal });
+  window.addEventListener('resize', stop, { signal });
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Tab') stop();
+    },
+    { signal, capture: true },
+  );
+  return events;
+}
+
 export function revealText(source: HTMLElement, trail: HTMLElement, delay: number) {
   let layout = measure(source);
   if (!layout.glyphs.length) return;
   const group = source.closest<HTMLElement>('[data-follow-caret]');
-  const events = new AbortController();
+  const events = watchTextInterruptions(stop);
   const style = getComputedStyle(source);
   const order = Number(style.getPropertyValue('--entry-order'));
   const stagger = order ? order * milliseconds(style.getPropertyValue('--entry-step')) : 0;
@@ -66,13 +84,10 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
   let previous = -1;
   let previousSeed = -1;
 
-  function freeze() {
+  function stop() {
+    if (events.signal.aborted) return;
     events.abort();
     cancelAnimationFrame(request);
-  }
-
-  function stop() {
-    freeze();
     trail.replaceChildren();
     trail.removeAttribute('data-moving');
     trail.removeAttribute('style');
@@ -139,25 +154,6 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
   }
 
   let pressedAt: number | undefined;
-  function interrupt(event: Event) {
-    if (event.type === 'focusin' && pressedAt !== undefined) return;
-    if (event.type === 'keydown' && (event as KeyboardEvent).key !== 'Tab') return;
-    if (
-      event.type === 'focusin' &&
-      event.target instanceof Element &&
-      event.target.closest('.deck-copy, .site-header')
-    )
-      return;
-    if (event.type === 'pointerdown' && event.target instanceof Element) {
-      const button = event.target.closest('button');
-      if (button && group?.contains(button)) {
-        pressedAt = performance.now();
-        cancelAnimationFrame(request);
-      }
-      return;
-    }
-    stop();
-  }
   function resume() {
     if (pressedAt === undefined) return;
     begin += performance.now() - pressedAt;
@@ -165,13 +161,27 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
     request = requestAnimationFrame(render);
   }
   const eventsInCapture = { signal: events.signal, capture: true, passive: true };
-  for (const event of ['pointerdown', 'keydown', 'focusin', 'resize']) {
-    window.addEventListener(event, interrupt, eventsInCapture);
-  }
+  window.addEventListener(
+    'focusin',
+    ({ target }) => {
+      if (pressedAt !== undefined) return;
+      if (target instanceof Element && target.closest('.deck-copy, .site-header')) return;
+      stop();
+    },
+    eventsInCapture,
+  );
   if (group) {
+    group.addEventListener(
+      'pointerdown',
+      ({ target }) => {
+        if (!(target instanceof Element) || !target.closest('button')) return;
+        pressedAt = performance.now();
+        cancelAnimationFrame(request);
+      },
+      eventsInCapture,
+    );
     window.addEventListener('pointerup', resume, eventsInCapture);
     window.addEventListener('pointercancel', resume, eventsInCapture);
-    window.addEventListener('blur', resume, { signal: events.signal });
   }
   trail.replaceChildren(...slots);
   trail.setAttribute('data-moving', '');
@@ -184,5 +194,5 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
       }
     });
   }
-  return { freeze, stop };
+  return stop;
 }
