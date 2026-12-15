@@ -12,7 +12,7 @@ import type { LandingCopy } from '../content/schema';
 import type { ChapterKey } from '../demo/chapters';
 import { receipt, type Mode, type Profile, type AgentId } from '../demo/gallery';
 import { defaults, keys, type Gallery, type Decision } from '../demo/plan';
-import type { Trace } from '../rendering/light-forms/draw-trace';
+import { sampleDraws, type Trace } from '../rendering/light-forms/draw-trace';
 import { galleryFiles, fileOrder } from '../demo/gallery-files';
 import { timeline } from '../demo/rhythm';
 
@@ -193,6 +193,14 @@ export function useProject() {
   if (!project) throw Error('Missing gallery session');
   return project;
 }
+export function useDrawCheck(plan: Gallery, active: boolean) {
+  const { verify, revision, run, trace } = useProject();
+  useEffect(() => {
+    if (active && trace === undefined)
+      return sampleDraws(plan, (result) => verify(result, revision, run));
+  }, [active, trace, plan, revision, run, verify]);
+}
+
 export function useVisit() {
   const { visit } = useContext(Navigation);
   if (!visit) throw Error('A workspace needs chapter navigation');

@@ -27,7 +27,7 @@ type Props = {
   edit: (key?: Decision) => void;
   pick: <K extends Decision>(field: K, value: Plan[K]) => void;
 };
-function Faces({
+export function Faces({
   active,
   selected,
   select,
@@ -105,7 +105,7 @@ function Options({ field, onPick }: { field: Decision; onPick: Props['pick'] }) 
     </div>
   );
 }
-function Author({ by }: { by: Beat['by'] }) {
+export function Author({ by }: { by: Beat['by'] }) {
   const agent = agents.find((a) => a.id === by);
   return (
     <div className="speaker">

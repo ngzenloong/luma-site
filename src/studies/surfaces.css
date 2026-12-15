@@ -1,0 +1,158 @@
+.kit.surfaces {
+  max-inline-size: var(--specimen-max);
+  padding: clamp(var(--space-5), 5vw, var(--study-margin-max));
+}
+.scale-picker,
+.surface-pair figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.scale-picker {
+  justify-content: start;
+  column-gap: var(--space-5);
+  margin-block-end: var(--space-6);
+}
+.scale-picker > span,
+.surface-readout {
+  font-size: var(--type-body-sm);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.surface-pair,
+.surface-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) clamp(var(--space-5), 4vw, var(--space-12));
+}
+.surface-pair figure,
+.surface-actions figure {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  align-items: start;
+  justify-items: start;
+  min-inline-size: 0;
+}
+.surface-pair figcaption {
+  inline-size: 100%;
+  align-items: baseline;
+}
+.surface-invitation,
+.surface-review {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  grid-template-columns: minmax(0, 1fr);
+  place-self: stretch;
+  align-content: center;
+  container-type: inline-size;
+}
+.surface-invitation {
+  padding-inline: var(--space-3);
+  min-block-size: var(--brand-study-min-height);
+}
+.surface-review {
+  background: var(--output-bg);
+  box-shadow: var(--ui-ring);
+  border-radius: var(--window-radius);
+}
+.surface-pair p,
+.surface-continuity p {
+  max-inline-size: var(--measure-detail);
+  color: var(--silver);
+  text-wrap: pretty;
+}
+.surface-continuity {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  margin-block-start: clamp(var(--space-12), 8vw, var(--specimen-control-max));
+}
+.surface-continuity h2 {
+  font: var(--title-weight)
+    clamp(var(--type-title-md), 3vw, var(--type-display-sm))/var(--leading-title) var(--display);
+  letter-spacing: var(--tracking-display);
+}
+.surface-actions {
+  inline-size: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: var(--space-4);
+}
+.surface-actions figure {
+  grid-row: span 3;
+}
+.surface-actions figure > div {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target-touch);
+}
+.surface-actions p,
+.surface-forms figcaption {
+  font-size: var(--type-body-sm);
+  color: var(--muted);
+}
+.surface-forms {
+  display: grid;
+  grid-template-columns: minmax(0, var(--crew-max)) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+.surface-forms figure {
+  text-align: center;
+}
+.surface-forms figure > div {
+  block-size: var(--speaker-max);
+  margin-block-end: var(--space-3);
+}
+@media (max-width: 860px) {
+  .surface-forms {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .surface-forms > :first-child {
+    grid-row: span 2;
+  }
+}
+@media (max-width: 550px) {
+  .surface-forms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .surface-forms > :first-child {
+    grid-row: auto;
+  }
+}
+@media (max-width: 760px) {
+  .surface-pair,
+  .surface-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .surface-pair figure + figure {
+    margin-block-start: var(--space-6);
+  }
+  .surface-actions figure {
+    grid-row: auto;
+    grid-template-rows: auto auto;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .surface-actions p {
+    grid-column: 1 / -1;
+  }
+}
+
+.surface-inspect {
+  margin-block-start: var(--space-6);
+  color: var(--silver);
+}
+.surface-inspect p {
+  margin-block: var(--space-4);
+  max-inline-size: var(--measure-editor);
+}
+.surface-inspect code {
+  color: var(--ui-code);
+  white-space: nowrap;
+  font-size: var(--type-body-sm);
+}
