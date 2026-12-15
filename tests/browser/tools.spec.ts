@@ -180,3 +180,27 @@ test('the team call meets the bottom edge and leaves the credits clear', async (
   await meeting.getByRole('button', { name: 'Pause Team call' }).click();
   await expect(meeting.getByRole('button', { name: 'Play Team call' })).toBeVisible();
 });
+
+test('changing motion preference respects a paused call and the selected speaker', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#team-call');
+  const call = page.getByRole('group', { name: 'Team call' });
+  await call.getByRole('button', { name: 'Pause Team call' }).click();
+  await call.getByRole('button', { name: 'QA', exact: true }).click();
+  const progress = () =>
+    call.locator('.playhead').evaluate((el) => getComputedStyle(el).getPropertyValue('--played'));
+  const qa = await progress();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(call.getByRole('button', { name: 'Play Team call' })).toBeVisible();
+  await expect(call).toContainText('cozy in here');
+  expect(await progress()).toBe(qa);
+  await call.getByRole('button', { name: 'Design', exact: true }).click();
+  const design = await progress();
+  expect(design).not.toBe(qa);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(call.getByRole('button', { name: 'Play Team call' })).toBeVisible();
+  await expect(call).toContainText('Warm coral');
+  expect(await progress()).toBe(design);
+});

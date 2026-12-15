@@ -40,7 +40,8 @@ export function useJourney(
   const paused = shared?.held ?? command?.paused ?? !automatic;
   const playing = active && !paused;
   const still = !automatic && !command;
-  const staticView = still && autoPlay;
+  // A call has no final deliverable. Freeze the current speaker and their caption together.
+  const staticView = still && autoPlay && name !== 'call';
   const step = staticView ? last : current.step;
   // A pause during the final beat must resume there. Only a static ending starts over.
   const replay = still && step === last;
@@ -55,7 +56,7 @@ export function useJourney(
     const sync = () => setVisible(shown && !document.hidden);
     const preference = () => {
       setReduced(media.matches);
-      setLocal(undefined);
+      setLocal((previous) => (previous?.paused ? previous : undefined));
     };
     const observer = new IntersectionObserver(
       (entries) => {
