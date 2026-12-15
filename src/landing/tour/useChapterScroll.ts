@@ -288,8 +288,10 @@ export function useChapterScroll() {
       setScrollPosition(scroll.start + position * (scroll.end - scroll.start) + beyond);
     }
     function restoreAnchor(anchor: ReadingAnchor) {
-      const top = anchorPosition(anchor);
-      restorePosition(1, top - scroll.end);
+      // A shorter document can briefly clamp scrollY to the footer during
+      // refresh. Keep the original reading anchor through the handoff.
+      setScrollPosition(anchorPosition(anchor));
+      lower.current = anchor;
     }
     const onResize = () => {
       if (!matchMedia(desktopTour).matches) return;

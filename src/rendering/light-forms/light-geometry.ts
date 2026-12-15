@@ -4,6 +4,7 @@ type Stop = [number, string];
 type Ink = string | { kind: 'linear' | 'radial'; points: number[]; stops: Stop[] };
 type Mark = { path: string; ink: Ink; alpha: number; stroke: number };
 const { cos, sin, PI } = Math;
+const compactDiameter = 96;
 const ice = '#a7cde9',
   blue = '#4595d5',
   deep = '#16448c',
@@ -55,11 +56,11 @@ export function lightGeometry(agent: AgentId, diameter: number) {
   const marks: Mark[] = [];
   const mark = (path: string, ink: Ink, alpha = 1, stroke = 0) =>
     marks.push({ path, ink, alpha, stroke });
-  const compact = diameter < 96;
+  const compact = diameter < compactDiameter;
   const spot = (r: number, ...stops: Stop[]) => mark(circle(r), radial(0, 0, r, ...stops));
   switch (agent) {
     case 'engineering': {
-      const layers = compact ? Math.min(18, Math.max(7, Math.round(diameter * 0.31))) : 36;
+      const layers = compact ? Math.min(18, Math.max(6, Math.round(diameter * 0.27))) : 36;
       const band = linear(
         0,
         -326,
@@ -89,7 +90,7 @@ export function lightGeometry(agent: AgentId, diameter: number) {
         const edge = 405 - Math.abs(y) * 0.625,
           cut = Math.abs(y) < 161 ? 178 - Math.abs(y) * 0.62 : 0;
         const shift = compact ? 22 : 39 - 9 * cos(y * 0.006);
-        const h = rowHeight * (compact ? 0.72 : 0.59);
+        const h = rowHeight * (compact ? 0.63 : 0.59);
         for (const [a, b] of cut
           ? [
               [-edge, -cut],
@@ -137,7 +138,7 @@ export function lightGeometry(agent: AgentId, diameter: number) {
       break;
     }
     case 'content': {
-      const n = compact ? Math.max(11, Math.round(diameter * 0.46)) : 24;
+      const n = compact ? Math.min(24, Math.max(10, Math.round(diameter * 0.4))) : 24;
       const gap = 0.56,
         step = (PI * 2 - 2 * gap) / (n - 1);
       spot(
@@ -168,12 +169,12 @@ export function lightGeometry(agent: AgentId, diameter: number) {
         );
       }
       spot(190, [0, '#fffce3'], [0.32, '#ffbc78d0'], [1, '#ffcaff00']);
-      mark('M0 21L-260 431L260 431Z', '#070708');
       mark(star(8, compact ? 72 : 91, 13), paper, 0.89);
+      mark('M0 21L-260 431L260 431Z', '#070708');
       break;
     }
     case 'security': {
-      const n = compact ? Math.max(4, Math.floor(diameter * 0.24)) : 21;
+      const n = compact ? Math.max(4, Math.floor(diameter * 0.2)) : 21;
       for (const sign of [-1, 1]) {
         const band = linear(
           0,
@@ -206,7 +207,7 @@ export function lightGeometry(agent: AgentId, diameter: number) {
               y,
             band,
             1,
-            compact ? 208 / n : 10,
+            compact ? 176 / n : 10,
           );
         }
       }
@@ -225,7 +226,7 @@ export function lightGeometry(agent: AgentId, diameter: number) {
         [0.48, lilac],
         [0.7, ice],
         [0.9, '#f4f2eb'],
-        [1, deep],
+        [1, ice],
       );
       for (let i = 0; i < 6; i++) {
         const theta = (PI * i) / 3 - 0.021;
@@ -234,11 +235,11 @@ export function lightGeometry(agent: AgentId, diameter: number) {
           'M0 0C' +
             xy(-20, 115) +
             ' ' +
-            xy(-220, 360) +
+            xy(-202, 406) +
             ' ' +
             xy(0, 430) +
             'C' +
-            xy(220, 360) +
+            xy(202, 406) +
             ' ' +
             xy(20, 115) +
             ' 0 0Z',
@@ -246,25 +247,35 @@ export function lightGeometry(agent: AgentId, diameter: number) {
         );
       }
       spot(245, [0, paper], [0.34, '#ff7e3bb3'], [0.72, '#ffe3c960'], [1, '#fbc8ff00']);
-      mark(star(8, 131, 15), paper);
+      mark(star(8, 116, 14), paper, 0.92);
       break;
     }
   }
   return marks;
 }
 
-export const diffusion: Record<AgentId, number> = {
-  engineering: 0.65,
-  design: 4,
-  content: 3.1,
-  security: 2.3,
-  qa: 6,
+const softness: Record<AgentId, number> = {
+  engineering: 0.55,
+  design: 1.8,
+  content: 1.5,
+  security: 1.25,
+  qa: 1.7,
 };
+
+// The 1000-unit drawing scales with the surface. Cap its blur in CSS pixels
+// so the glow can spread without widening the silhouette's edge.
+const maxEdgeBlur = 0.55;
+export function edgeBlur(agent: AgentId, diameter: number) {
+  if (diameter < compactDiameter) return 0;
+  return Math.min(softness[agent], (maxEdgeBlur * 1000) / diameter);
+}
+
 export function drawPrint(el: HTMLCanvasElement, agent: AgentId, diameter: number) {
   const size = el.width;
+  const compact = diameter < compactDiameter;
   const inkLayer = document.createElement('canvas');
   inkLayer.width = inkLayer.height = size;
-  const ctx = inkLayer.getContext('2d', { willReadFrequently: diameter < 96 })!;
+  const ctx = inkLayer.getContext('2d', { willReadFrequently: compact })!;
   ctx.setTransform(size / 1000, 0, 0, size / 1000, size / 2, size / 2);
   const colors = new Map<Ink, CanvasGradient>();
   for (const { ink, path, alpha, stroke } of lightGeometry(agent, diameter)) {
@@ -294,15 +305,16 @@ export function drawPrint(el: HTMLCanvasElement, agent: AgentId, diameter: numbe
       ctx.fill(curve);
     }
   }
-  const out = el.getContext('2d', { willReadFrequently: diameter < 96 })!;
+  const out = el.getContext('2d', { willReadFrequently: compact })!;
   out.fillStyle = '#070708';
   out.fillRect(0, 0, size, size);
   out.save();
-  if (diameter > 90) out.filter = 'blur(' + (diffusion[agent] * size) / 1000 + 'px)';
+  const blur = (edgeBlur(agent, diameter) * size) / 1000;
+  if (blur) out.filter = 'blur(' + blur + 'px)';
   out.drawImage(inkLayer, 0, 0);
   out.globalCompositeOperation = 'screen';
   out.filter = 'blur(' + Math.max(0.85, size * 0.028) + 'px)';
-  out.globalAlpha = agent === 'content' ? 0.32 : 0.16;
+  out.globalAlpha = (agent === 'content' ? 0.24 : 0.15) * (compact ? 0.5 : 1);
   out.drawImage(inkLayer, 0, 0);
   out.restore();
   if (diameter > 100) grain(out, size);
@@ -350,7 +362,7 @@ export function watchPixels(
       icon ? 256 : 3072,
       Math.ceil(d * Math.max(icon ? 2 : 1, devicePixelRatio)),
     );
-    const detail = d < 96 ? Math.round(d) : 96;
+    const detail = Math.min(Math.round(d), compactDiameter);
     if (pixels !== prev || detail !== prevDetail) {
       prev = pixels;
       prevDetail = detail;

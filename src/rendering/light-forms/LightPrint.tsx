@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { AgentId } from '../../demo/gallery';
 import { drawPrint, watchPixels } from './light-geometry';
+import './light-surface.css';
 
 export function LightPrint({ agent }: { agent: AgentId }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -11,5 +12,5 @@ export function LightPrint({ agent }: { agent: AgentId }) {
       drawPrint(el, agent, width);
     });
   }, [agent]);
-  return <canvas ref={ref} width={128} height={128} aria-hidden />;
+  return <canvas className="light-print" ref={ref} width={128} height={128} aria-hidden />;
 }

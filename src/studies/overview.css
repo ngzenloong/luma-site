@@ -32,12 +32,6 @@
   gap: var(--space-3);
   inline-size: min(46%, var(--measure-headline));
 }
-.system-lights canvas {
-  width: 100%;
-  display: block;
-  aspect-ratio: 1;
-  mask-image: radial-gradient(closest-side, var(--paper) var(--study-mask), transparent);
-}
 .system-overview nav {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
