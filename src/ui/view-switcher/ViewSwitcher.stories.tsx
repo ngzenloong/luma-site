@@ -13,7 +13,7 @@ const meta = {
   argTypes: {
     label: { control: 'text' },
     items: { control: 'object' },
-    selected: { control: 'text' },
+    selected: { control: false },
     isDisabled: { control: 'boolean' },
   },
   decorators: [
@@ -21,7 +21,9 @@ const meta = {
       const [, update] = useArgs();
       const onSelect = (selected: string, index: number) => {
         args.onSelect(selected, index);
-        update({ selected });
+        update(
+          args.variant === 'tabs' && !args.toggle ? { selected, children: selected } : { selected },
+        );
       };
       return (
         <Specimen
@@ -41,24 +43,26 @@ export default meta;
 type Story = StoryObj<typeof ViewSwitcher<string>>;
 export const Selection: Story = {
   parameters: {
-    note: 'Tabs switch the contents of one panel. A line above the active label marks the open view.',
+    note: 'Use the arrow keys, Home and End to change tabs. The panel below shows the active view.',
     related: ['Switch between code and preview', 'product-workbench--files'],
   },
   name: 'Tabs',
   args: {
     variant: 'tabs',
     label: 'Output views',
+    children: 'Preview',
     items: ['Preview', 'Code', 'Tests', 'Terminal', 'PR'],
     selected: 'Preview',
   },
 };
 export const CompactTabs: Story = {
   parameters: {
-    note: 'Before and After share one preview. The shorter tab row leaves more space for the gesture you’re comparing.',
+    note: 'Before and After toggle the same preview. The canvas stays mounted while you compare the gesture.',
     related: ['Replay the change', 'product-workbench--selection'],
   },
   args: {
     variant: 'tabs',
+    toggle: true,
     density: 'compact',
     label: 'Compare versions',
     items: ['Before', 'After'],
@@ -84,6 +88,7 @@ export const CompactNavigation: Story = {
   },
   args: {
     variant: 'navigation',
+    toggle: true,
     density: 'compact',
     label: 'Workspace pane',
     items: ['Chat', 'Output'],

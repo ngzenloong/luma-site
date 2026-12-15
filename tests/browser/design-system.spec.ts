@@ -260,11 +260,35 @@ test('the catalog puts Overview first and groups examples by purpose', async ({ 
   expect(entries['content--editor'].title).toBe('Agent workflow/Copy editor');
 });
 
+test('output tabs support keyboard navigation and label the visible document', async ({ page }) => {
+  await page.goto('/#build');
+  const tabs = page.getByRole('tablist', { name: 'Output views' });
+  const preview = tabs.getByRole('tab', { name: 'Preview' });
+  await preview.click();
+  for (const [key, name] of [
+    ['ArrowRight', 'Code'],
+    ['End', 'PR'],
+    ['Home', 'Preview'],
+    ['ArrowLeft', 'PR'],
+  ]) {
+    await page.keyboard.press(key);
+    const tab = tabs.getByRole('tab', { selected: true });
+    await expect(tab).toHaveAccessibleName(name);
+    await expect(tab).toBeFocused();
+    const panel = page.getByRole('tabpanel', { name });
+    await expect(panel).toBeVisible();
+    await expect(tab).toHaveAttribute('aria-controls', (await panel.getAttribute('id'))!);
+    await expect(panel).toHaveAttribute('aria-labelledby', (await tab.getAttribute('id'))!);
+  }
+  await page.goto('/storybook/iframe.html?viewMode=story&id=components-view-switcher--navigation');
+  const nav = page.getByRole('navigation', { name: 'Workspace chapters' });
+  await nav.getByRole('button', { name: 'Review' }).click();
+  await expect(nav.locator('[aria-current=step]')).toHaveText('Review');
+});
+
 test('switching views keeps one selection per group by pointer and keyboard', async ({ page }) => {
   for (const [id, groupName, name] of [
-    ['selection', 'Output views', 'Tests'],
     ['compact-tabs', 'Compare versions', 'After'],
-    ['navigation', 'Workspace chapters', 'Review'],
     ['compact-navigation', 'Workspace pane', 'Output'],
     ['segmented', 'Mobile views', 'Dashboard'],
     ['filter', 'Example viewport', 'Phone'],
@@ -448,7 +472,7 @@ async function expectFlushTabs(views: Locator) {
   await expect(views).toBeVisible();
   const positions = await views.evaluate((root) => {
     const bar = root.getBoundingClientRect();
-    const buttons = Array.from(root.querySelectorAll('button'));
+    const buttons = Array.from(root.querySelectorAll<HTMLElement>('[role=tab]'));
     const boxes = buttons.map((button) => button.getBoundingClientRect());
     return {
       left: boxes[0].left - bar.left,
@@ -491,14 +515,14 @@ test('workspace tabs start flush and fit their labels in the workbench and Story
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto('/#build');
-    const views = page.locator('[data-route=build]').getByRole('group', { name: 'Output views' });
+    const views = page.locator('[data-route=build]').getByRole('tablist', { name: 'Output views' });
     await expectFlushTabs(views);
     await page.goto(preview('components-view-switcher--selection'));
-    const example = page.getByRole('group', { name: 'Output views' });
+    const example = page.getByRole('tablist', { name: 'Output views' });
     await expectFlushTabs(example);
-    await example.getByRole('button', { name: 'Code' }).click();
-    await page.keyboard.press('Shift+Tab');
-    const first = example.getByRole('button', { name: 'Preview' });
+    await example.getByRole('tab', { name: 'Code' }).click();
+    await page.keyboard.press('ArrowLeft');
+    const first = example.getByRole('tab', { name: 'Preview' });
     await expect(first).toBeFocused();
     await expect(first).toHaveCSS('outline-style', 'solid');
     expect(
@@ -625,7 +649,7 @@ test('the three published button stories match the actual Review actions', async
       timeout: 10000,
     });
     await expect(
-      page.locator('[data-route=review] [data-ui=view-switcher][data-variant=tabs] button svg'),
+      page.locator('[data-route=review] [data-ui=view-switcher][data-variant=tabs] [role=tab] svg'),
     ).toHaveCount(0);
     await page.evaluate(() => document.fonts.ready);
 

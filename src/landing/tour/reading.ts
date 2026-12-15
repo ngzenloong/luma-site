@@ -37,6 +37,19 @@ export function sectionByHash(hash: string) {
   return hash === 'more' ? document.getElementById(hash) : null;
 }
 
+export function restoreHash(select: (index: number) => void, cancel: () => void) {
+  const hash = location.hash.slice(1);
+  const section = sectionByHash(hash);
+  const requested = chapterByHash(hash);
+  if (section) {
+    cancel();
+    scrollToSection(section);
+  } else if (requested >= 0 || hash === 'top' || !hash) {
+    cancel();
+    select(requested);
+  }
+}
+
 export type ReadingAnchor = 'bottom' | { node: HTMLElement; top: number };
 
 function documentTop(node: HTMLElement) {
@@ -148,11 +161,13 @@ export function followReading(
     });
   }
   function followHash() {
-    const hash = location.hash.slice(1);
-    const requested = chapterByHash(hash);
-    const section = sectionByHash(hash);
-    if (section) scrollToSection(section);
-    else if (requested >= 0 || hash === 'top' || !hash) readChapter(root, requested, false);
+    restoreHash(
+      (index) => readChapter(root, index, false),
+      () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      },
+    );
   }
   if (lower.current) window.scrollTo({ top: anchorPosition(lower.current), behavior: 'instant' });
   else if (initial > 0) readChapter(root, initial, false);

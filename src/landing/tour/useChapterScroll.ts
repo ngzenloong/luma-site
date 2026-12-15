@@ -17,6 +17,7 @@ import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { chapters, trackLength, tourScreens, completion, chapterByHash } from '../../demo/chapters';
 import {
   anchorPosition,
+  restoreHash,
   desktopTour,
   followReading,
   readChapter,
@@ -63,9 +64,11 @@ export function useChapterScroll() {
   }
   const ruler = useRef<HTMLDivElement>(null);
   const approach = useRef<gsap.core.Timeline | null>(null);
-  const scene = useRef<{ trigger: ScrollTrigger; sync: (trigger: ScrollTrigger) => void } | null>(
-    null,
-  );
+  const scene = useRef<{
+    trigger: ScrollTrigger;
+    sync: (trigger: ScrollTrigger) => void;
+    refreshing: () => boolean;
+  } | null>(null);
   const manualChapter = useRef<number | null>(null);
   const focusNavigation = useRef(false);
   const current = useRef(-1);
@@ -162,6 +165,7 @@ export function useChapterScroll() {
     );
     cancel();
     destination.current = Math.max(0, next);
+    if (active.refreshing()) return;
     const smoother = ScrollSmoother.get();
     if (!animate || !smoother || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setScrollPosition(top);
@@ -227,8 +231,7 @@ export function useChapterScroll() {
       positionOpening(1);
     }
     let motionPreference = reduced.matches;
-    let syncFrame = 0;
-    let resizeFrame = 0;
+    let layoutFrame = 0;
     let viewport = { width: innerWidth, height: innerHeight };
     let progressBeforeRefresh = 0;
     const syncRuler = bindRuler(ruler.current!);
@@ -237,8 +240,7 @@ export function useChapterScroll() {
     function sync({ progress: raw, start, end }: ScrollTrigger) {
       if (
         reduced.matches !== motionPreference ||
-        syncFrame ||
-        resizeFrame ||
+        layoutFrame ||
         viewport.width !== innerWidth ||
         viewport.height !== innerHeight
       )
@@ -299,7 +301,13 @@ export function useChapterScroll() {
         onRefresh: sync,
       });
     let scroll = createPin();
-    scene.current = { trigger: scroll, sync };
+    scene.current = {
+      get trigger() {
+        return scroll;
+      },
+      sync,
+      refreshing: () => Boolean(layoutFrame),
+    };
 
     function restorePosition(position: number, beyond = 0) {
       setScrollPosition(scroll.start + position * (scroll.end - scroll.start) + beyond);
@@ -310,50 +318,37 @@ export function useChapterScroll() {
       setScrollPosition(anchorPosition(anchor));
       lower.current = anchor;
     }
-    const onResize = () => {
+    // Resize and reduced-motion changes can arrive in either order. Read the
+    // latest navigation target once, after the layout settles, before writing.
+    function refreshLayout() {
       if (!matchMedia(desktopTour).matches) return;
       approach.current?.kill();
       approach.current = null;
-      cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(() => {
+      if (layoutFrame) return;
+      layoutFrame = requestAnimationFrame(() => {
+        const motionChanged = motionPreference !== reduced.matches;
         const target = destination.current;
-        const position = target === null ? progressBeforeRefresh : chapterStop(target, trackLength);
         const anchor = target === null ? lower.current : undefined;
+        const chapter =
+          target ?? (motionChanged && progressBeforeRefresh < 1 ? current.current : -1);
+        const position = chapter < 0 ? progressBeforeRefresh : chapterStop(chapter, trackLength);
         const beyond = position === 1 ? Math.max(0, window.scrollY - scroll.end) : 0;
+        if (motionChanged) {
+          motionPreference = reduced.matches;
+          scroll.kill();
+          scroll = createPin();
+        }
         ScrollTrigger.refresh();
         if (anchor) restoreAnchor(anchor);
         else if (position > 0 || target !== null) restorePosition(position, beyond);
         viewport = { width: innerWidth, height: innerHeight };
-        resizeFrame = 0;
+        layoutFrame = 0;
         ScrollTrigger.update();
         sync(scroll);
       });
-    };
-    const onMotion = () => {
-      approach.current?.kill();
-      approach.current = null;
-      cancelAnimationFrame(syncFrame);
-      syncFrame = requestAnimationFrame(() => {
-        const anchor = destination.current ?? current.current;
-        const position =
-          anchor >= 0 && progressBeforeRefresh < 1
-            ? chapterStop(anchor, trackLength)
-            : progressBeforeRefresh;
-        scroll.kill();
-        scroll = createPin();
-        scene.current = { trigger: scroll, sync };
-        ScrollTrigger.refresh();
-        motionPreference = reduced.matches;
-        syncFrame = 0;
-        if (position < 1) {
-          restorePosition(position);
-          ScrollTrigger.update();
-        }
-        sync(scroll);
-      });
-    };
-    reduced.addEventListener('change', onMotion);
-    window.addEventListener('resize', onResize, { passive: true });
+    }
+    reduced.addEventListener('change', refreshLayout);
+    window.addEventListener('resize', refreshLayout, { passive: true });
     function interrupt() {
       const moving = approach.current !== null;
       cancel();
@@ -366,14 +361,7 @@ export function useChapterScroll() {
         interrupt();
     };
     const restore = () => {
-      const hash = location.hash.slice(1);
-      const target = chapterByHash(hash);
-      const section = sectionByHash(hash);
-      if (section) {
-        cancel();
-        scrollToSection(section);
-      } else if (target >= 0 || hash === 'top') followHash(target);
-      else if (!hash) followHash(-1);
+      restoreHash(followHash, cancel);
     };
     restoreFrame.current = requestAnimationFrame(() => {
       if (prior > 0 || lowerOnEntry || sectionByHash(location.hash.slice(1)))
@@ -393,10 +381,9 @@ export function useChapterScroll() {
     window.addEventListener('hashchange', restore);
     return () => {
       cancel();
-      cancelAnimationFrame(syncFrame);
-      cancelAnimationFrame(resizeFrame);
-      window.removeEventListener('resize', onResize);
-      reduced.removeEventListener('change', onMotion);
+      cancelAnimationFrame(layoutFrame);
+      window.removeEventListener('resize', refreshLayout);
+      reduced.removeEventListener('change', refreshLayout);
       scroll.kill();
       track.classList.remove('pin-spacer');
       panel.style.removeProperty('translate');

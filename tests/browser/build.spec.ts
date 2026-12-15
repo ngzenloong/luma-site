@@ -165,15 +165,15 @@ test('header and delivery actions open the workspace and preserve Review', async
     await expect(dialog.getByRole('textbox', { name: 'Message the team' })).toBeVisible();
     await expect(dialog.locator('input[type=email]')).toHaveCount(0);
     await dialog
-      .getByRole('group', { name: 'Workspace chapters' })
+      .getByRole('navigation', { name: 'Workspace chapters' })
       .getByRole('button', { name: 'Review' })
       .click();
     await expect(page.getByRole('dialog').getByRole('button', { name: 'Try luma' })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(trigger).toBeFocused();
-    await expect(page.getByRole('button', { name: 'PR', exact: true })).toHaveAttribute(
-      'aria-pressed',
+    await expect(page.getByRole('tab', { name: 'PR', exact: true })).toHaveAttribute(
+      'aria-selected',
       'true',
     );
     await expect(page.getByRole('button', { name: 'Approve changes' })).toBeAttached();
@@ -191,12 +191,12 @@ test('Web starts chapters where work begins, GitHub opens the PR, and neither ch
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('button', { name: 'Pause Team chat' })).toBeVisible();
   await dialog
-    .getByRole('group', { name: 'Workspace chapters' })
+    .getByRole('navigation', { name: 'Workspace chapters' })
     .getByRole('button', { name: 'Plan' })
     .click();
   await expect(dialog.getByRole('log').getByText('Planning', { exact: true })).toBeVisible();
   await dialog
-    .getByRole('group', { name: 'Workspace chapters' })
+    .getByRole('navigation', { name: 'Workspace chapters' })
     .getByRole('button', { name: 'Build' })
     .click();
   await expect(dialog.getByRole('log').getByText('Reading PLAN.md', { exact: true })).toBeVisible();
@@ -206,7 +206,7 @@ test('Web starts chapters where work begins, GitHub opens the PR, and neither ch
   await expect(dialog.getByRole('button', { name: 'Approve changes' })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Replay Review' })).toBeVisible();
   await dialog
-    .getByRole('group', { name: 'Workspace chapters' })
+    .getByRole('navigation', { name: 'Workspace chapters' })
     .getByRole('button', { name: 'Plan' })
     .click();
   await expect(dialog.getByRole('button', { name: 'Pause Plan' })).toBeVisible();

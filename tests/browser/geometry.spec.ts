@@ -82,7 +82,7 @@ test('light artwork shares a stationary origin across hover, rest and repaint', 
   await page.goto('/#build');
   await page
     .locator(
-      '.showcase:not([data-transition]) [data-route=build] [data-ui=view-switcher][data-variant=tabs] button',
+      '.showcase:not([data-transition]) [data-route=build] [data-ui=view-switcher][data-variant=tabs] [role=tab]',
     )
     .first()
     .click();

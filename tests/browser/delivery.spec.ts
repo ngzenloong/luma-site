@@ -12,6 +12,13 @@ test('public HTML, sitemap and share cards agree without JavaScript', async ({
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(copy.hero.first);
     await expect(page).toHaveTitle(copy.meta.title);
+    for (const feature of Object.values(copy.features)) {
+      const heading = page.getByRole('heading', { name: feature.heading, exact: true });
+      await expect(heading).toBeVisible();
+      await heading.scrollIntoViewIfNeeded();
+      await expect(heading).toBeInViewport();
+      await expect(page.getByText(feature.description, { exact: true })).toBeVisible();
+    }
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
     expect(ld).toMatchObject({
       '@type': 'WebSite',
@@ -95,4 +102,15 @@ test('the opening stays within its script, stylesheet and priority font budgets'
     expect(sizes[key], key).toBeGreaterThan(0);
     expect(sizes[key], key).toBeLessThanOrEqual(openingBudget[key] * 1024);
   }
+});
+
+test('a missing output chunk leaves chat and the page usable', async ({ page }) => {
+  await page.route('**/assets/Output-*.js', (route) => route.abort());
+  await page.goto('/#build');
+  await expect(page.getByRole('status').filter({ hasText: 'output panel' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Message the team' }).fill('Keep my draft');
+  await page.locator('header a.brand').click();
+  await expect(page.getByRole('textbox', { name: 'Message the team' })).toHaveValue(
+    'Keep my draft',
+  );
 });

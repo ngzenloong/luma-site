@@ -20,7 +20,7 @@ test('baseline and fix share a scale, history and retries are keyboard accessibl
 }) => {
   await page.goto('/#review');
   const app = page.locator('[data-layer=active]');
-  await app.getByRole('button', { name: 'Tests', exact: true }).press('Enter');
+  await app.getByRole('tab', { name: 'Tests', exact: true }).press('Enter');
   const charts = app.locator('.draw-graph');
   await expect(charts).toHaveCount(2, { timeout: 10000 });
   const counts = await charts.evaluateAll((nodes) =>
@@ -39,7 +39,7 @@ test('narrow touch review exposes each check', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#review');
   const stage = page.locator('[data-route=review]');
-  await stage.getByRole('button', { name: 'Tests', exact: true }).click();
+  await stage.getByRole('tab', { name: 'Tests', exact: true }).click();
   await expect(stage.locator('.test-list li')).toHaveCount(5);
   for (const item of await stage.locator('.test-list summary').all()) {
     await item.press('Enter');

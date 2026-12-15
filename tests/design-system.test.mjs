@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import ts from 'typescript';
+import postcss from 'postcss';
 import { literalToken, milliseconds, pixels } from '../src/ui/foundations/css-values.ts';
 import { literalLength, misplacedSize } from '../src/ui/foundations/style-rules.ts';
 
@@ -13,9 +14,16 @@ const styles = sourceFiles
   .filter((name) => name.endsWith('.css'))
   .map((file) => [file, readFileSync(file, 'utf8')]);
 const foundations = 'src/ui/foundations/';
-const scripts = sourceFiles
-  .filter((name) => /\.tsx?$/.test(name))
-  .map((file) => ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest));
+const scriptNames = sourceFiles.filter((name) => /\.tsx?$/.test(name));
+const program = ts.createProgram(scriptNames, {
+  target: ts.ScriptTarget.ESNext,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  jsx: ts.JsxEmit.ReactJSX,
+  strict: true,
+  noEmit: true,
+});
+const scripts = scriptNames.map((file) => program.getSourceFile(file));
 
 function walk(node, visit) {
   visit(node);
@@ -111,29 +119,124 @@ test('Storybook radio controls offer at least two distinct choices', () => {
   }
 });
 
-test('control spacing is independent of stroke, dot and glyph dimensions', () => {
-  for (const [file, css] of styles) {
-    for (const [, property, value] of css.matchAll(/^\s*([\w-]+):\s*([^;{}]+);/gm)) {
-      assert.ok(
-        !misplacedSize(property, value),
-        file + ' ' + property + ' uses a size token for spacing',
-      );
-      if (/^(?:max-|min-)?(?:height|block-size)$/.test(property))
-        assert.doesNotMatch(value, /var\(--[\w-]+-width(?:-|\))/, file + ' ' + property);
+// Resolve same-selector and inherited token definitions. A local definition shadows
+// the root. Keep responsive overrides in their own conditional context.
+function checkTokenUsage(stylesheets) {
+  const definitions = new Map();
+  const uses = [];
+  for (const [file, css] of stylesheets) {
+    postcss.parse(css, { from: file }).walkDecls((decl) => {
+      const scopes = [];
+      const conditions = [];
+      for (let parent = decl.parent; parent; parent = parent.parent) {
+        if (parent.type === 'rule') scopes.push(parent.selectors);
+        if (parent.type === 'atrule') conditions.push(parent.name + ' ' + parent.params);
+      }
+      const entry = {
+        file,
+        line: decl.source.start.line,
+        scopes,
+        conditions,
+        prop: decl.prop,
+        value: decl.value,
+      };
+      if (decl.prop.startsWith('--')) {
+        if (!definitions.has(decl.prop)) definitions.set(decl.prop, []);
+        definitions.get(decl.prop).push(entry);
+      }
+      if (
+        /^(?:--|margin|padding|inset|gap|column-gap|row-gap|top|bottom|left|right|(?:max-|min-)?(?:height|block-size))/.test(
+          decl.prop,
+        )
+      )
+        uses.push(entry);
+    });
+  }
+
+  function resolve(name, use) {
+    const defs = definitions.get(name) ?? [];
+    // A responsive override can be active even when the consuming rule has
+    // no media query. Follow every applicable definition in that case.
+    for (const scope of [...use.scopes, [':root']]) {
+      const matches = defs.filter((d) => d.scopes[0]?.some((s) => scope.includes(s)));
+      if (!matches.length) continue;
+      const base = matches.findLast((d) => d.conditions.every((c) => use.conditions.includes(c)));
+      const variants = matches.filter((d) => d.conditions.some((c) => !use.conditions.includes(c)));
+      if (base) return [base, ...variants];
+      if (variants.length) return variants;
+    }
+    // A child can inherit a variable declared on its ancestor. Never combine
+    // unrelated sibling definitions simply because the names match.
+    return defs.filter((d) =>
+      d.scopes[0]?.some((s) =>
+        use.scopes.some((group) => group.some((value) => value.startsWith(s + ' '))),
+      ),
+    );
+  }
+  function visit(decl, property, path, source) {
+    const message = () =>
+      source.file +
+      ':' +
+      source.line +
+      ' ' +
+      property +
+      ' via ' +
+      path.map((d) => d.prop).join(' -> ') +
+      ' ' +
+      decl.value;
+    if (misplacedSize(property, decl.value, source.value)) assert.fail(message());
+    if (
+      /^(?:max-|min-)?(?:height|block-size)$/.test(property) &&
+      /^var\(--[\w-]+-width(?:-|\))/.test(decl.value)
+    )
+      assert.fail(message());
+    for (const [, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)/g)) {
+      for (const target of resolve(name, decl)) {
+        if (path.includes(target)) assert.fail('Token cycle: ' + message());
+        visit(target, property, [...path, target], source);
+      }
     }
   }
+  for (const decl of uses) visit(decl, decl.prop, [decl], decl);
+}
+
+test('spacing and height follow token aliases without crossing component scopes', () => {
+  checkTokenUsage(styles);
+  const check = (css) => checkTokenUsage([['example.css', css]]);
+  assert.throws(
+    () => check(':root{--a:var(--b);--b:var(--glyph-lg)} .item{gap:var(--a)}'),
+    /gap.*--glyph-lg/,
+  );
+  assert.throws(() => check('.a{--x:var(--y);--y:var(--x)}'), /Token cycle/);
+  assert.throws(
+    () => check('.parent {--size:var(--glyph-md)} .parent .child{padding:var(--size)}'),
+    /--glyph-md/,
+  );
+  assert.throws(
+    () =>
+      check(
+        ':root{--space:var(--space-2)} @media (width < 500px){:root{--space:var(--dot-sm)}} .item{gap:var(--space)}',
+      ),
+    /--dot-sm/,
+  );
+  check('.a{--x:var(--glyph-sm)} .b{--x:var(--space-3);gap:var(--x)}');
+  check(':root{--x:var(--glyph-lg)} .b{--x:var(--space-2);gap:var(--x)}');
 });
 
 test('shared controls own React Aria imports and keep feature logic outside UI', () => {
   const owners = new Map([
     ['Button', 'src/ui/button/Button.tsx'],
+    ...['Tab', 'Tabs', 'TabList', 'TabPanel'].map((name) => [
+      name,
+      'src/ui/view-switcher/ViewSwitcher.tsx',
+    ]),
     ['Link', 'src/ui/link/Link.tsx'],
     ['TextField', 'src/ui/field/Field.tsx'],
     ['Input', 'src/ui/field/Field.tsx'],
     ['TextArea', 'src/ui/field/Field.tsx'],
   ]);
   for (const script of scripts) {
-    const file = script.fileName;
+    const file = relative('.', script.fileName);
     for (const declaration of script.statements.filter(ts.isImportDeclaration)) {
       const source = declaration.moduleSpecifier.text;
       if (
@@ -203,29 +306,52 @@ test('shared CSS variables resolve to a token, local value or a runtime property
 });
 
 test('shared UI components do not take consumer class or style overrides', () => {
+  const checker = program.getTypeChecker();
+  function checkProp(exported, name, location) {
+    if (exported !== 'PressButton' && exported !== 'Form')
+      assert.doesNotMatch(
+        name,
+        /^data-(?:ui|variant|align|size|icon-size|tone|density|service-status|wordmark|glyph)$/,
+        location + ' bypasses the component API',
+      );
+    assert.ok(!['className', 'style', 'render'].includes(name), location);
+  }
   const controls =
     /^(?:Button|Link|ChoiceButton|IconButton|PressButton|ViewSwitcher|Field|Form|Icon|IconSwap|Toolbar|ControlLabel|Bot|Status|Wordmark|BrandText|Slider|ToolRow)$/;
   for (const script of scripts.filter((file) => file.fileName.endsWith('.tsx'))) {
-    const names = new Map();
-    for (const declaration of script.statements.filter(ts.isImportDeclaration)) {
-      const bindings = declaration.importClause?.namedBindings;
-      if (!bindings || !ts.isNamedImports(bindings)) continue;
-      for (const item of bindings.elements) {
-        const exported = (item.propertyName ?? item.name).text;
-        if (controls.test(exported)) names.set(item.name.text, exported);
-      }
-    }
     assert.doesNotMatch(script.text, /\bclassName\??\s*:\s*(?:string|ClassValue)/, script.fileName);
     walk(script, (node) => {
       if (!ts.isJsxOpeningElement(node) && !ts.isJsxSelfClosingElement(node)) return;
-      if (!ts.isIdentifier(node.tagName)) return;
       assert.notEqual(
         node.tagName.text,
         'button',
         script.fileName + ' should use a shared press control',
       );
-      const exported = names.get(node.tagName.text);
+      const symbol = checker.getTypeAtLocation(node.tagName).getSymbol();
+      const owner = symbol?.valueDeclaration?.getSourceFile();
+      const exported =
+        owner && !owner.isDeclarationFile && controls.test(symbol.name) ? symbol.name : undefined;
       for (const prop of node.attributes.properties) {
+        if (exported && ts.isJsxSpreadAttribute(prop)) {
+          const type = checker.getTypeAtLocation(prop.expression);
+          for (const branch of type.isUnion() ? type.types : [type]) {
+            assert.ok(
+              !(branch.flags & ts.TypeFlags.Any) && !branch.getStringIndexType(),
+              script.fileName + ' <' + exported + '> spread must have known props',
+            );
+            for (const key of branch.getProperties()) {
+              const value = checker.getNonNullableType(
+                checker.getTypeOfSymbolAtLocation(key, prop),
+              );
+              if (!(value.flags & ts.TypeFlags.Never))
+                checkProp(
+                  exported,
+                  key.name,
+                  script.fileName + ' <' + exported + '> spread ' + key.name,
+                );
+            }
+          }
+        }
         if (!ts.isJsxAttribute(prop) || !ts.isIdentifier(prop.name)) continue;
         const name = prop.name.text;
         const location = script.fileName + ' <' + node.tagName.text + '> ' + name;
@@ -236,19 +362,13 @@ test('shared UI components do not take consumer class or style overrides', () =>
           const owner = slot && ts.isStringLiteralLike(slot) && controlSheets.get(slot.text);
           if (owner)
             assert.equal(
-              dirname(script.fileName),
+              dirname(relative('.', script.fileName)),
               dirname(owner),
               location + ' reuses a private slot',
             );
         }
         if (exported) {
-          if (exported !== 'PressButton' && exported !== 'Form')
-            assert.doesNotMatch(
-              name,
-              /^data-(?:ui|variant|align|size|icon-size|tone|density|service-status|wordmark|glyph)$/,
-              location + ' bypasses the component API',
-            );
-          assert.ok(!['className', 'style', 'render'].includes(name), location);
+          checkProp(exported, name, location);
           if (
             (exported === 'Icon' || exported === 'IconSwap') &&
             name === 'size' &&
@@ -320,7 +440,8 @@ test('visible control size and touch area are independent across all three scale
 test('Brand, Skills and the foundation overview use shared links, icons and controls', () => {
   const pages = scripts.filter(
     ({ fileName }) =>
-      fileName.startsWith('src/studies/') || fileName.endsWith('/Foundations.stories.tsx'),
+      relative('.', fileName).startsWith('src/studies/') ||
+      fileName.endsWith('/Foundations.stories.tsx'),
   );
   assert.ok(pages.length);
   for (const { fileName, text } of pages) {
