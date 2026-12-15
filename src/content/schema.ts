@@ -6,8 +6,8 @@ const text = (limit: number) =>
   z
     .string()
     .trim()
-    .min(1)
-    .max(limit)
+    .min(1, 'Enter some text.')
+    .max(limit, 'Use ' + limit + ' characters or fewer.')
     .regex(/^[^\r\n]+$/, 'Use a single paragraph');
 const feature = z.object({
   heading: text(max.heading),

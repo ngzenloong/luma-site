@@ -1,4 +1,4 @@
-name: Verify
+name: Luma verification
 
 on:
   pull_request:
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Site and Storybook (${{ matrix.shard }}/4)
+    name: Lint, design rules & build · Chrome tests (${{ matrix.shard }}/4)
     strategy:
       fail-fast: false
       matrix:
@@ -26,14 +26,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Reject tracked local files
+      - name: Keep local drafts and ignored files out of Git
+        id: files
         run: |
           ignored=$(git ls-files --cached --ignored --exclude-per-directory=.gitignore)
           if [[ -n "$ignored" ]]; then
             printf 'Remove these files from the index before merging:\n%s\n' "$ignored"
             exit 1
           fi
-      - name: Compare skill downloads with source
+      - name: Compare downloadable skills with their source
+        id: downloads
         working-directory: .storybook/resources
         run: |
           for bundle in *.zip; do
@@ -45,15 +47,30 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test
-      - run: npm run build
-      - run: google-chrome --version
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Lint React hooks and module dependencies
+        id: lint
+        run: npm run lint
+      - name: Check formatting
+        id: format
+        run: npm run format:check
+      - name: Test design tokens, control ownership, content and playback
+        id: unit
+        run: npm test
+      - name: Type-check component APIs and build the site and Storybook
+        id: build
+        run: npm run build
+      - name: Check Chrome availability
+        run: google-chrome --version
       # Give each browser the runner's CPU for canvas, WebGL and scroll timing.
-      - run: npm run test:browser -- --workers=1 --fully-parallel --shard=${{ matrix.shard }}/4 --add-reporter=github
-      - name: Review screenshots
+      - name: Verify interactions in Chrome · group ${{ matrix.shard }} of 4
+        id: browser
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/browser.json
+        run: npm run test:browser -- --workers=1 --fully-parallel --shard=${{ matrix.shard }}/4 --add-reporter=github,json
+      - name: Save screenshots for visual review
+        id: images
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -61,3 +78,28 @@ jobs:
           path: test-results/**/*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Summarize checks and browser coverage
+        if: ${{ !cancelled() }}
+        env:
+          SCREENSHOTS: ${{ steps.images.outputs.artifact-url }}
+        run: |
+          {
+            echo '### Browser group ${{ matrix.shard }} of 4 · ${{ steps.browser.outcome }}'
+            echo 'Local files **${{ steps.files.outcome }}** · Downloads **${{ steps.downloads.outcome }}** · Lint **${{ steps.lint.outcome }}** · Format **${{ steps.format.outcome }}** · System tests **${{ steps.unit.outcome }}** · Types and build **${{ steps.build.outcome }}**'
+            echo
+            if [[ -s "$RUNNER_TEMP/browser.json" ]]; then
+              jq -r '
+                (.stats | "**\(.expected) passed** · \(.unexpected) failed · \(.skipped) skipped · \(.flaky) flaky\n"),
+                (.suites[] |
+                  [.. | objects | .specs? // empty | .[]] as $specs |
+                  "<details><summary>\(.title | sub("\\.spec\\.ts$"; "") | gsub("-"; " ") | @html) · \($specs | length) cases</summary><ul>",
+                  ($specs[] | "<li>\(if .ok then "" else "<strong>Failed</strong> · " end)\(.title | @html)</li>"),
+                  "</ul></details>\n")
+              ' "$RUNNER_TEMP/browser.json"
+            else
+              echo 'No browser report was produced. Inspect the first failed step above.'
+            fi
+            if [[ -n "$SCREENSHOTS" ]]; then
+              echo "[Download screenshots for visual review]($SCREENSHOTS)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

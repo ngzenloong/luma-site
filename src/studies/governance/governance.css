@@ -1,0 +1,123 @@
+.governance {
+  max-inline-size: var(--specimen-max);
+  padding-inline: clamp(var(--space-5), 5vw, var(--study-margin-max));
+  padding-block-end: var(--space-16);
+}
+.governance p,
+.review-checks dd {
+  max-inline-size: var(--measure-detail);
+  color: var(--silver);
+  text-wrap: pretty;
+}
+.governance > p {
+  margin-block: var(--space-8) var(--space-3);
+}
+.review-request,
+.review-pair {
+  display: grid;
+  align-items: center;
+  gap: clamp(var(--space-6), 5vw, var(--space-16));
+  margin-block: var(--space-8) var(--space-12);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.review-request h2,
+.review-checks h2 {
+  font: var(--title-weight) clamp(var(--type-title-base), 3vw, var(--type-display-md)) /
+    var(--leading-study) var(--display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.review-form {
+  inline-size: min(75%, var(--brand-study-min-height));
+  justify-self: center;
+}
+.review-request p,
+.review-checks p {
+  margin-block: var(--space-4);
+}
+.review-checks {
+  border-block-start: var(--stroke-ui);
+  padding-block-start: var(--space-8);
+}
+.review-checks dl {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-6);
+}
+.review-checks dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: var(--space-4);
+}
+.review-checks dt {
+  font-weight: var(--weight-medium);
+}
+.review-checks dt code {
+  display: block;
+  font: var(--weight-regular) var(--type-caption)/var(--leading-body) var(--mono);
+  color: var(--muted);
+}
+.review-checks dd {
+  margin: 0;
+}
+.review-inputs {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+.review-inputs code,
+.chat-evidence output,
+.spacing-study figcaption {
+  font: var(--weight-regular) var(--type-body-sm)/var(--leading-body) var(--mono);
+  overflow-wrap: anywhere;
+}
+.review-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.spacing-study {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+.spacing-figure {
+  display: grid;
+  inline-size: min(100%, var(--specimen-side));
+  grid-template-columns: var(--sample-size) var(--sample-gap) var(--sample-size);
+  place-content: center;
+  align-items: center;
+  min-block-size: var(--brand-study-min-height);
+}
+.spacing-figure span {
+  block-size: var(--space-3);
+  border-inline: var(--hair) solid var(--silver);
+  background: linear-gradient(var(--silver), var(--silver)) center / 100% var(--hair) no-repeat;
+}
+.review-headline {
+  display: grid;
+  gap: var(--hero-copy-gap);
+  overflow-wrap: anywhere;
+}
+.chat-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-5);
+}
+@media (max-width: 760px) {
+  .review-request,
+  .review-pair,
+  .review-checks dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-checks dl > div {
+    gap: var(--space-1);
+  }
+  .review-form {
+    max-inline-size: var(--specimen-control-max);
+  }
+  .spacing-figure {
+    min-block-size: var(--specimen-control-max);
+  }
+}

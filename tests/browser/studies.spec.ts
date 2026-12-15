@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { limits } from '../../src/content/limits';
 const story = (id: string) => '/storybook/iframe.html?viewMode=story&id=' + id;
 test('Brand connects the identity, photographs and rationale', async ({ page }) => {
   await page.goto(story('foundations-brand--identity'));
@@ -111,6 +112,67 @@ test('Link examples navigate and download without changing the control type', as
   await link.press('Enter');
   await expect(page).toHaveURL(/path=\/story\/foundations-brand--identity/);
 });
+test('Governance connects a spacing proposal to the enforced token rule', async ({ page }) => {
+  await page.goto(story('governance--review'));
+  await page.getByRole('button', { name: 'Lint', exact: true }).click();
+  await expect(page.getByText(/Oxlint catches/)).toBeVisible();
+  await page.getByRole('button', { name: 'Spacing', exact: true }).click();
+  await page.getByRole('link', { name: 'Test the spacing rule' }).click();
+  const demo = page.frameLocator('#storybook-preview-iframe');
+  const verdict = demo.getByRole('status');
+  const gap = demo.locator('figcaption');
+  const measureGap = () => demo.locator('.spacing-figure span').evaluate((el) => el.clientWidth);
+  await expect(verdict).toContainText('Blocked');
+  const original = await gap.innerText();
+  const initialGap = await measureGap();
+  expect(initialGap).toBeGreaterThan(0);
+  await demo.getByRole('slider').press('End');
+  await expect(gap).not.toHaveText(original);
+  expect(await measureGap()).toBeGreaterThan(initialGap);
+  const enlarged = await gap.innerText();
+  await demo.getByRole('button', { name: 'Fixed value' }).click();
+  await expect(gap).not.toHaveText(enlarged);
+  await expect(verdict).toContainText('Blocked');
+  const independent = await gap.innerText();
+  await demo.getByRole('button', { name: 'Spacing token' }).click();
+  await expect(verdict).toContainText('Passes');
+  await expect(gap).toHaveText(independent);
+  expect(await measureGap()).toBe(initialGap);
+  await demo.getByRole('slider').press('Home');
+  await expect(gap).toHaveText(original);
+});
+
+test('Governance previews only valid headlines and resets without saving', async ({ page }) => {
+  await page.goto(story('governance--copy'));
+  const line = page.getByRole('textbox', { name: /First line/ });
+  const preview = page.getByRole('button', { name: 'Preview headline' });
+  const heading = page.getByRole('heading', { level: 2 });
+  const initial = await heading.innerText();
+  await expect(preview).toBeDisabled();
+  const valid = 'A'.repeat(limits.heroLine);
+  await line.fill(valid);
+  await preview.click();
+  await expect(heading).toContainText(valid);
+  await line.fill(valid + 'B');
+  await expect(preview).toBeDisabled();
+  await expect(heading).toContainText(valid);
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(heading).toHaveText(initial);
+});
+
+test('Governance shows real chat activity without overwriting the next draft', async ({ page }) => {
+  await page.goto(story('governance--chat'));
+  const input = page.getByRole('textbox', { name: 'Message the team' });
+  const sample = page.getByRole('button', { name: 'Load a sample' });
+  await sample.click();
+  await expect(input).not.toHaveValue('');
+  await input.press('Enter');
+  await input.fill('Keep this draft');
+  await expect(page.getByText('Sent 1 · Replies 1 · Draft in progress')).toBeVisible();
+  await expect(input).toHaveValue('Keep this draft');
+  await expect(sample).toBeDisabled();
+});
+
 test('New stories fit narrow and wide screens', async ({ page }) => {
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
@@ -122,6 +184,10 @@ test('New stories fit narrow and wide screens', async ({ page }) => {
       'foundations-brand--experience-design',
       'skills--spatial-composition',
       'skills--luma-light-forms',
+      'governance--review',
+      'governance--spacing',
+      'governance--copy',
+      'governance--chat',
     ]) {
       await page.goto(story(id));
       await expect(page.locator('main h1')).toBeVisible();

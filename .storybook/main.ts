@@ -76,6 +76,8 @@ const config = {
         ['Landing page', 'Workbench', 'Landing copy'],
         'Skills',
         ['Spatial composition', 'Luma light forms'],
+        'Governance',
+        ['How changes ship', 'Spacing rules', 'Copy validation', 'Chat verification'],
       ],
     },
   ],

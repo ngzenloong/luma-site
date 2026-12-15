@@ -6,6 +6,7 @@ export const skillArchive = (name: 'spatial-composition' | 'luma-light-forms') =
   './skills/' + name + '.zip';
 
 export const sources = {
+  verification: 'https://github.com/ngzenloong/luma-site/actions/workflows/verify.yml',
   church: 'https://www.archdaily.com/101260/ad-classics-church-of-the-light-tadao-ando',
   skyspace: 'https://www.pomona.edu/museum/collections/james-turrell-skyspace',
   film: 'https://youtu.be/h4PxDv_CFS4',

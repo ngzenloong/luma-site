@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { literalToken, milliseconds, pixels } from '../src/ui/foundations/css-values.ts';
+import { literalLength, misplacedSize } from '../src/ui/foundations/style-rules.ts';
 
 const sourceFiles = ['src', '.storybook'].flatMap((root) =>
   readdirSync(root, { recursive: true }).map((name) => join(root, name)),
@@ -68,15 +69,10 @@ test('shared controls own their appearance across site, app and component previe
 test('control spacing is independent of stroke, dot and glyph dimensions', () => {
   for (const [file, css] of styles) {
     for (const [, property, value] of css.matchAll(/^\s*([\w-]+):\s*([^;{}]+);/gm)) {
-      if (
-        /^(?:margin|padding|inset|gap|row-gap|column-gap|top|right|bottom|left)(?:-|$)/.test(
-          property,
-        )
-      ) {
-        // A measured difference can center a glyph or account for the border of a hit area.
-        if (value.includes('calc(') && value.includes(' - ')) continue;
-        assert.doesNotMatch(value, /var\(--(?:stroke|glyph|dot)-/, file + ' ' + property);
-      }
+      assert.ok(
+        !misplacedSize(property, value),
+        file + ' ' + property + ' uses a size token for spacing',
+      );
       if (/^(?:max-|min-)?(?:height|block-size)$/.test(property))
         assert.doesNotMatch(value, /var\(--[\w-]+-width(?:-|\))/, file + ' ' + property);
     }
@@ -126,8 +122,8 @@ test('component colors, spacing and animation timing come from the shared tokens
     );
     assert.doesNotMatch(
       css,
-      /^\s*[\w-]+:[^;{}]*?(?<![\w.])(?:[1-9]\d*(?:\.\d+)?|0?\.\d+)(?:px|em|rem|ch)\b/gm,
-      file,
+      literalLength,
+      file + ' uses a literal length outside the foundations',
     );
     assert.doesNotMatch(css, /(?:brightness|saturate|contrast)\(\d*\.\d+|--hue:\s*-?\d+deg/, file);
     assert.doesNotMatch(css, /#[\da-f]{3,8}\b|\b(?:rgb|oklch|hsl)\(/i, file);
