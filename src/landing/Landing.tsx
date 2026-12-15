@@ -55,7 +55,7 @@ function Closing({ heading, systemHref }: { heading: string; systemHref: string 
       </section>
       <footer className="site-footer" data-fade-group>
         <span className="site-signature" data-fade>
-          Made by Zhenlong
+          Made by <Link kind="external" href="https://zhenlong.design/" label="Zhenlong" />
         </span>
         <nav aria-label="Project">
           <Link

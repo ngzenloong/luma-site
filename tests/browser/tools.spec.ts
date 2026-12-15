@@ -1,5 +1,36 @@
 import { expect, test } from '@playwright/test';
 
+test('the shelf waits for the windows to reach the viewport and reveals them left to right', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#review');
+  await page.locator('.pin-spacer').waitFor();
+  const shelf = page.getByRole('region', { name: 'Developer tools' });
+  const heading = shelf.getByRole('heading', { name: 'Developer tools' });
+  await heading.evaluate((el) => {
+    const top = el.closest('#smooth-content')!.getBoundingClientRect().top;
+    scrollTo(0, el.getBoundingClientRect().bottom - top - innerHeight);
+  });
+  await expect(heading).toBeInViewport();
+  await expect(heading.locator('.reveal-source')).toHaveAttribute('data-ready', '');
+  await expect(heading.locator('.reveal-source')).toHaveCSS('clip-path', 'none');
+  const windows = shelf.locator('.tool-window');
+  await expect(windows.first()).not.toBeInViewport();
+  await expect(windows.first()).toHaveCSS('opacity', '0');
+
+  await page.evaluate(() => scrollBy(0, innerHeight / 2));
+  await page.waitForFunction(() => {
+    const [left, middle, right] = Array.from(
+      document.querySelectorAll('#more .tool-window'),
+      (el) => Number(getComputedStyle(el).opacity),
+    );
+    return left > middle && middle > right;
+  });
+  await expect(windows.last()).toHaveCSS('opacity', '1');
+});
+
 test('the landing page links directly to its design system', async ({ page, request }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
@@ -8,6 +39,10 @@ test('the landing page links directly to its design system', async ({ page, requ
     'https://github.com/ngzenloong/luma-site',
   );
   await expect(footer).toContainText('Made by Zhenlong');
+  await expect(footer.getByRole('link', { name: 'Zhenlong' })).toHaveAttribute(
+    'href',
+    'https://zhenlong.design/',
+  );
   await expect(page.getByRole('heading', { name: 'Developer tools' })).toHaveCount(1);
   const design = page.getByRole('link', { name: 'Design system' });
   const top = page.getByRole('link', { name: 'Back to top' });

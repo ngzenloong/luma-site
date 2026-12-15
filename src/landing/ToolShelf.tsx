@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { PressButton } from '../ui/button/Button';
 import { toolKeys, type ToolKey } from '../demo/chapters';
 import { useWarmup } from './tour/useWarmup';
-import { watchFades } from './tour/chapterMotion';
+import { TypeEntry } from './type-entry/TypeEntry';
 import { desktopTour } from './tour/reading';
 import type { LandingCopy } from '../content/schema';
 import { CopyEmphasis } from './CopyEmphasis';
@@ -31,13 +31,12 @@ function ToolFrame({
   return (
     <div
       className="tool-frame"
-      data-fade
       ref={frame}
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse' && matchMedia(desktopTour).matches) select();
       }}
     >
-      <div className="tool-aperture" ref={aperture}>
+      <div className="tool-aperture" ref={aperture} data-fade>
         {warm && (
           <SpatialLight frame={aperture} interaction={frame} scene={tool} paused={covered} />
         )}
@@ -51,7 +50,7 @@ function ToolFrame({
           onPress={select}
         />
       )}
-      <div id={'tool-' + tool} className="tool-window" inert={!active}>
+      <div id={'tool-' + tool} className="tool-window" inert={!active} data-fade>
         <TourSuspended.Provider value={!active}>
           {warm && <ToolWindow scene={tool} />}
         </TourSuspended.Provider>
@@ -93,11 +92,19 @@ export function ToolShelf({
     function schedule() {
       if (!frame && !desktop.matches) frame = requestAnimationFrame(center);
     }
-    let stopFades: (() => void) | undefined;
+    // Observe the parts themselves so the shelf's leading space can't start the animations.
+    const parts = root.querySelectorAll<HTMLElement>('[data-fade]');
+    const entry = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        target.setAttribute('data-reveal', isIntersecting ? 'visible' : 'outside');
+      }
+    });
+    for (const part of parts) {
+      part.dataset.reveal = 'pending';
+      entry.observe(part);
+    }
+
     function bind() {
-      stopFades?.();
-      const groups = desktop.matches ? [root] : root.querySelectorAll<HTMLElement>('.mini-section');
-      stopFades = watchFades(root, groups);
       window.removeEventListener('scroll', schedule);
       if (!desktop.matches) {
         window.addEventListener('scroll', schedule, { passive: true });
@@ -108,7 +115,8 @@ export function ToolShelf({
     desktop.addEventListener('change', bind);
     window.addEventListener('resize', schedule);
     return () => {
-      stopFades?.();
+      entry.disconnect();
+      for (const part of parts) delete part.dataset.reveal;
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
@@ -125,7 +133,9 @@ export function ToolShelf({
       aria-label="Developer tools"
       data-tool={active}
     >
-      <h2 className="tools-heading">Developer tools</h2>
+      <h2 className="tools-heading">
+        <TypeEntry>Developer tools</TypeEntry>
+      </h2>
       {toolKeys.map((key) => {
         const current = key === active;
         const { title, description } = tools[key];
@@ -149,8 +159,8 @@ export function ToolShelf({
                 </span>
               </PressButton>
             </h3>
-            <div className="tool-note" data-fade>
-              <p>{description}</p>
+            <div className="tool-note">
+              <p data-fade>{description}</p>
             </div>
             <ToolFrame
               enabled={enabled}

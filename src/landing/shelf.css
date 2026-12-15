@@ -54,6 +54,7 @@
   min-width: 0;
   --tool-leading: 0px;
   --tool-trailing: 0px;
+  --tool-delay: var(--instant);
   --tool-height: clamp(
     var(--tool-min),
     calc(3 * var(--row) - 2 * var(--tool-inset)),
@@ -70,10 +71,12 @@
     --tool-trailing: calc(-1 * var(--first-edge));
   }
   .mini-section[data-tool-id='history'] {
+    --tool-delay: var(--entry-step);
     --tool-leading: var(--first-edge);
     --tool-trailing: calc(-1 * var(--second-edge));
   }
   .mini-section[data-tool-id='mobile'] {
+    --tool-delay: calc(2 * var(--entry-step));
     --tool-leading: var(--second-edge);
   }
   .miniatures:has(> [data-tool-id='search'] > .tool-frame:hover) {
@@ -104,9 +107,37 @@
       opacity: var(--opacity-ambient-light);
     }
   }
-  .mini-section :is(h3, .tool-note) {
+  .mini-section > :is(h3, .tool-note) {
     inline-size: calc(100% - var(--tool-narrowing));
     inset-inline-start: var(--tool-leading);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mini-section > h3,
+  .tool-note > p {
+    transition: opacity var(--copy-entry) var(--ease) var(--tool-delay);
+  }
+  .tool-note > p {
+    transition-delay: calc(var(--tool-delay) + var(--entry-step));
+  }
+  .tool-aperture {
+    transition: opacity var(--light-entry) var(--ease-light) var(--tool-delay);
+  }
+  .tool-window {
+    transition: opacity var(--window-entry) var(--ease)
+      calc(var(--tool-delay) + 2 * var(--entry-step));
+  }
+  .mini-section [data-reveal='pending'] {
+    opacity: 0;
+    transition: none;
+  }
+  .mini-section [data-reveal='outside'] {
+    opacity: 0;
+    transition: opacity var(--panel-exit) var(--ease);
+  }
+  .mini-section:is(:focus-within, :active) [data-fade] {
+    opacity: 1;
+    transition: none;
   }
 }
 .tool-frame {
@@ -131,7 +162,7 @@
 [data-tool-id='history'] .field {
   scale: -1 1;
 }
-.mini-section h3 {
+.mini-section > h3 {
   position: relative;
   z-index: 1;
   grid-row: 2;
@@ -198,7 +229,7 @@
     --tool-height: var(--tool-page-height);
     --tool-inset: clamp(var(--space-2xl), 7vw, var(--tool-tablet-max));
   }
-  .mini-section h3 {
+  .mini-section > h3 {
     grid-row: 1;
     margin: 0 0 var(--space-xs);
     font-size: clamp(var(--type-title-md), 4vw, var(--type-display-base));
