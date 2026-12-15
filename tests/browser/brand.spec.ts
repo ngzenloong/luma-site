@@ -2,6 +2,31 @@ import { test, expect } from '@playwright/test';
 import { rhythm } from '../../src/demo/rhythm';
 import copy from '../../src/content/landing.json' with { type: 'json' };
 
+test('the static aurora loads in both orientations and follows chapter changes without WebGL', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      value(this: HTMLCanvasElement, name: string, ...args: unknown[]) {
+        return name === 'webgl2' ? null : Reflect.apply(original, this, [name, ...args]);
+      },
+    });
+  });
+  const wide = page.waitForResponse('**/art/aurora-wide.webp');
+  await page.goto('/');
+  expect((await wide).ok()).toBe(true);
+  const sky = page.locator('.showcase .sky[data-renderer="poster"]');
+  const hue = () => sky.evaluate((el) => getComputedStyle(el, '::after').filter);
+  const opening = await hue();
+  await page.getByRole('link', { name: 'Plan', exact: true }).click();
+  await expect.poll(hue).not.toBe(opening);
+  const portrait = page.waitForResponse('**/art/aurora-mobile.webp');
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect((await portrait).ok()).toBe(true);
+  await expect(page.locator('[data-route=plan] .guest-workspace')).toBeInViewport();
+});
+
 test('late hydration leaves the readable opening in place', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   let loadScripts!: () => void;

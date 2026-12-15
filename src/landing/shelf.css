@@ -119,17 +119,8 @@
 .tool-aperture .spatial-light.sky {
   filter: brightness(var(--light-active-brightness));
 }
-[data-tool-id='search'] {
-  --hue: var(--poster-search);
-}
 [data-tool-id='history'] .field {
   scale: -1 1;
-}
-[data-tool-id='history'] {
-  --hue: var(--poster-history);
-}
-[data-tool-id='mobile'] {
-  --hue: var(--poster-queue);
 }
 .mini-section h2 {
   position: relative;

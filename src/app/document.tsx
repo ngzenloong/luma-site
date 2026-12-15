@@ -35,6 +35,7 @@ export function render({ entry, styles, preload = [] }: Assets) {
         <meta charSet="utf-8" />
         <script>{scrollPolicy}</script>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {styles && <link rel="preload" href={styles} as="style" fetchPriority="high" />}
         <meta name="theme-color" content={themeColor} />
         <title>{title}</title>
         <meta name="description" content={description} />

@@ -315,7 +315,7 @@ export function SpatialLight({
   }, [frame, interaction, tour]);
 
   return (
-    <div className="spatial-light sky" aria-hidden="true">
+    <div className="spatial-light sky" data-sky={scene} aria-hidden="true">
       <canvas ref={ref} className="field" />
     </div>
   );

@@ -1,7 +1,14 @@
 import { timeline } from '../../demo/rhythm';
 import { useEffect, useRef, useState } from 'react';
 
-const brands = ['Linear', 'Figma', 'Vercel', 'Framer', 'Cursor'];
+// Reserve each SVG's aspect ratio before the logo loads.
+const brands = [
+  ['Linear', 400, 100],
+  ['Figma', 1024, 640],
+  ['Vercel', 261, 52],
+  ['Framer', 201, 54],
+  ['Cursor', 2239, 532],
+] as const;
 
 export function BrandReel({ visible }: { visible: boolean }) {
   const reel = useRef<HTMLDivElement>(null);
@@ -37,9 +44,11 @@ export function BrandReel({ visible }: { visible: boolean }) {
     <div ref={reel} className="brand-reel" role="group" aria-label="Illustrative customer logos">
       <span className="reel-caption">Trusted by</span>
       <div className="reel-window">
-        {brands.map((brand, i) => (
+        {brands.map(([brand, width, height], i) => (
           <img
             key={brand}
+            width={width}
+            height={height}
             fetchPriority={i === 0 ? 'auto' : 'low'}
             draggable={false}
             src={'/brand/reel/' + brand.toLowerCase() + '.svg'}

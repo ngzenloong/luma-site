@@ -20,6 +20,27 @@
 .spatial-light > .field[data-ready='true'] {
   opacity: 1;
 }
+.spatial-light[data-sky='plan'] {
+  --hue: var(--poster-plan);
+}
+.spatial-light[data-sky='cloud'] {
+  --hue: var(--poster-build);
+}
+.spatial-light[data-sky='tools'] {
+  --hue: var(--poster-refine);
+}
+.spatial-light[data-sky='team'] {
+  --hue: var(--poster-review);
+}
+.spatial-light[data-sky='search'] {
+  --hue: var(--poster-search);
+}
+.spatial-light[data-sky='history'] {
+  --hue: var(--poster-history);
+}
+.spatial-light[data-sky='mobile'] {
+  --hue: var(--poster-queue);
+}
 .spatial-light[data-renderer='poster'] {
   --fallback-art: url('/art/aurora-wide.webp');
 }
@@ -43,8 +64,7 @@
   clip-path: inset(
     var(--crop-top, 0px) var(--crop-right, 0px) var(--crop-bottom, 0px) var(--crop-left, 0px)
   );
-  filter: hue-rotate(var(--hue, 0deg)) saturate(var(--poster-saturation))
-    brightness(var(--poster-brightness));
+  filter: hue-rotate(var(--hue, 0deg));
 }
 @media (orientation: portrait) {
   .spatial-light[data-renderer='poster'] {
