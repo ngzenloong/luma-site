@@ -11,24 +11,24 @@
   },
   "features": {
     "desktop": {
-      "heading": "Start a team chat.",
-      "description": "Describe the gallery once. The agents share your brief and divide up the work."
+      "heading": "One brief for the whole team.",
+      "description": "Tell the agents what you want to build. They divide up the work in one shared thread."
     },
     "plan": {
-      "heading": "Plan the gallery.",
-      "description": "Choose the first artwork and how it reacts to touch. See your choices in PLAN.md."
+      "heading": "Shape the plan together.",
+      "description": "Your agents suggest options. You choose how the gallery opens and responds to touch."
     },
     "cloud": {
-      "heading": "Preview the build.",
-      "description": "Try the gallery in Preview. Switch to Code to see how it works."
+      "heading": "Preview as you build.",
+      "description": "Try the gallery right in the chat, then open the code behind the preview."
     },
     "tools": {
-      "heading": "Fine-tune the motion.",
-      "description": "Drag the light and let go. Compare how it settles before and after the edit."
+      "heading": "Turn feedback into code.",
+      "description": "Ask for a softer landing. Replay the same gesture to compare the two versions."
     },
     "team": {
-      "heading": "Review the fix.",
-      "description": "Check that rendering stops when the light settles, then review the pull request."
+      "heading": "Know what you’re merging.",
+      "description": "See why a test failed and how the agents fixed it before you approve the pull request."
     }
   },
   "tools": {
@@ -46,7 +46,7 @@
     }
   },
   "access": {
-    "heading": "Open the demo workspace.",
+    "heading": "Build your next feature in one chat.",
     "action": "Try luma"
   },
   "dialogue": {

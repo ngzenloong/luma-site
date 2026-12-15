@@ -1,7 +1,7 @@
 import './copy-emphasis.css';
 
 const phrases =
-  /\b(one conversation|team chat|the gallery|the build|the motion|the fix|a file|a checkpoint|agent tasks|demo workspace)\b/gi;
+  /\b(one conversation|whole team|the plan|as you build|feedback|merging|a file|a checkpoint|agent tasks|in one chat)\b/gi;
 
 function copyRuns(text: string) {
   return text
