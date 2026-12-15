@@ -80,14 +80,14 @@ test('light artwork shares a stationary origin across hover, rest and repaint', 
   page,
 }) => {
   await page.goto('/#build');
-  await page
-    .locator(
-      '.showcase:not([data-transition]) [data-route=build] [data-ui=view-switcher][data-variant=tabs] [role=tab]',
-    )
-    .first()
-    .click();
-  await page.locator('.study-art').waitFor();
-  const art = page.locator('[data-route=build] .study-art .light-surface');
+  // Keep the preview mounted while measuring. The three-second return to
+  // playback has its own test in gallery.spec.ts.
+  const build = page.locator('[data-route=build] .instance');
+  await build.getByRole('button', { name: 'Pause Build' }).click();
+  await expect(build).toHaveAttribute('data-playback', 'paused');
+  await build.getByRole('tab', { name: 'Preview', exact: true }).click();
+  const art = build.locator('.study-art .light-surface');
+  await expect(art).toHaveAttribute('data-ready', 'true');
   const initial = (await art.boundingBox())!;
   await page.mouse.move(initial.x + initial.width * 0.6, initial.y + initial.height * 0.6);
   await expect(art).toHaveAttribute('data-ready', 'true');
