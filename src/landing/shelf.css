@@ -21,6 +21,7 @@
     calc(var(--tool-expand-ratio) * var(--tool-base)),
     calc(4 * (var(--tool-inset) - var(--space-md)) / 3)
   );
+  --light-stagger: var(--instant);
   --shelf-first: 0;
   --shelf-second: 0;
   --first-edge: calc(var(--grow) * min(var(--shelf-first), var(--shelf-second) + 0.5));
@@ -54,7 +55,8 @@
   min-width: 0;
   --tool-leading: 0px;
   --tool-trailing: 0px;
-  --tool-delay: var(--instant);
+  --entry-order: 0;
+  --tool-delay: calc(var(--entry-order) * var(--entry-step));
   --tool-height: clamp(
     var(--tool-min),
     calc(3 * var(--row) - 2 * var(--tool-inset)),
@@ -63,6 +65,7 @@
 }
 @media (min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
   .miniatures {
+    --light-stagger: calc(2 * var(--entry-step));
     transition:
       --shelf-first var(--tool-expand) var(--ease),
       --shelf-second var(--tool-expand) var(--ease);
@@ -71,12 +74,12 @@
     --tool-trailing: calc(-1 * var(--first-edge));
   }
   .mini-section[data-tool-id='history'] {
-    --tool-delay: var(--entry-step);
+    --entry-order: 1;
     --tool-leading: var(--first-edge);
     --tool-trailing: calc(-1 * var(--second-edge));
   }
   .mini-section[data-tool-id='mobile'] {
-    --tool-delay: calc(2 * var(--entry-step));
+    --entry-order: 2;
     --tool-leading: var(--second-edge);
   }
   .miniatures:has(> [data-tool-id='search'] > .tool-frame:hover) {
@@ -113,33 +116,27 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .mini-section > h3,
-  .tool-note > p {
-    transition: opacity var(--copy-entry) var(--ease) var(--tool-delay);
-  }
-  .tool-note > p {
-    transition-delay: calc(var(--tool-delay) + var(--entry-step));
-  }
-  .tool-aperture {
-    transition: opacity var(--light-entry) var(--ease-light) var(--tool-delay);
-  }
-  .tool-window {
-    transition: opacity var(--window-entry) var(--ease)
-      calc(var(--tool-delay) + 2 * var(--entry-step));
-  }
-  .mini-section [data-reveal='pending'] {
+  .tool-note > [data-reveal='pending'],
+  .tool-frame[data-reveal='pending'] > :is(.tool-aperture, .tool-window),
+  .tool-frame[data-reveal='entering']:not(:has(.field[data-ready='true']))
+    > :is(.tool-aperture, .tool-window) {
     opacity: 0;
-    transition: none;
   }
-  .mini-section [data-reveal='outside'] {
-    opacity: 0;
-    transition: opacity var(--panel-exit) var(--ease);
+  .tool-note > [data-reveal='entering'] {
+    animation: intro-copy var(--copy-entry) var(--ease) calc(var(--tool-delay) + var(--entry-step))
+      backwards;
   }
-  .mini-section:is(:focus-within, :active) [data-fade] {
-    opacity: 1;
-    transition: none;
+  .tool-frame[data-reveal='entering']:has(.field[data-ready='true']) {
+    .tool-aperture {
+      animation: light-arrive var(--light-entry) var(--ease-light) var(--tool-delay) backwards;
+    }
+    .tool-window {
+      animation: fade-surface var(--window-entry) var(--ease)
+        calc(var(--light-entry) + var(--light-stagger) + var(--tool-delay)) backwards;
+    }
   }
 }
+
 .tool-frame {
   position: relative;
   grid-area: 1 / 1;

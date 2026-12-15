@@ -155,15 +155,9 @@ test('the CLI keeps local commands and reports unknown input without execution',
   await page.locator('[data-ui=view-switcher][data-variant=tabs]').getByText('Terminal').click();
   await expect(page.locator('.terminal-output')).toContainText('hello world');
 });
-test('header, delivery and closing actions open the workspace and preserve Review', async ({
-  page,
-}) => {
+test('header and delivery actions open the workspace and preserve Review', async ({ page }) => {
   await open(page, 'review');
-  for (const selector of [
-    'header [data-header-action]',
-    '.delivery button:has-text("Try luma")',
-    '.closing button',
-  ]) {
+  for (const selector of ['header [data-header-action]', '.delivery button:has-text("Try luma")']) {
     const trigger = page.locator(selector).first();
     await trigger.click();
     const dialog = page.getByRole('dialog', { name: 'Team chat demo' });

@@ -15,16 +15,16 @@ const meta = {
     agent: { control: 'select', options: agents.map(({ id }) => id) },
     size: {
       control: 'select',
-      options: ['rail', 'participant', 'message', 'choice', 'summary', 'task'],
+      options: ['rail', 'participant', 'message', 'choice', 'summary', 'task', 'speaker'],
     },
-    active: { control: 'boolean', if: { arg: 'size', eq: 'participant' } },
+    active: { control: 'boolean', description: 'Highlight a participant or animate the speaker.' },
   },
   decorators: [
     (Story, { args }) => (
       <Specimen
         title="Bot"
         section="Components"
-        note="Change the agent or its placement. The participant size also shows who is active."
+        note="Change the agent or its placement. Activate the speaker to see a small turn and nod."
       >
         <div className="kit-example kit-bots">
           <div className="kit-line">

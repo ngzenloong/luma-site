@@ -17,11 +17,12 @@ export function PressButton({
   return <AriaButton {...props} data-press-layout={layout} />;
 }
 
+export type ButtonSize = 'sm' | 'md' | 'lg';
 type ActionProps = Omit<PressButtonProps, 'children' | 'layout'> &
   (
     | {
         variant?: 'primary' | 'secondary' | 'ghost';
-        size?: 'sm' | 'md' | 'lg';
+        size?: ButtonSize;
         serviceStatus?: never;
       }
     | { variant: 'ghost'; size: 'inline' | 'compact'; serviceStatus?: never }
@@ -32,6 +33,14 @@ type ActionProps = Omit<PressButtonProps, 'children' | 'layout'> &
     align?: 'center' | 'start';
     children?: never;
   };
+
+export function buttonAttributes(
+  variant: ActionProps['variant'],
+  size: ActionProps['size'],
+  align: ActionProps['align'] = 'center',
+) {
+  return { 'data-ui': 'btn', 'data-variant': variant, 'data-size': size, 'data-align': align };
+}
 
 export function Button({
   label,
@@ -49,11 +58,8 @@ export function Button({
       aria-describedby={
         serviceStatus ? [describedBy, statusId].filter(Boolean).join(' ') : describedBy
       }
-      data-ui="btn"
-      data-variant={variant}
+      {...buttonAttributes(variant, size, align)}
       data-service-status={serviceStatus}
-      data-size={size}
-      data-align={align}
     >
       <ControlLabel label={label} />
       {serviceStatus && (
@@ -72,8 +78,19 @@ type IconButtonProps = Omit<PressButtonProps, 'layout'> & {
     | { size?: 'standard' | 'toolbar' | 'compact' | 'condensed'; iconSize?: 'sm' | 'lg' }
     | { size: 'send'; iconSize?: never }
   );
+export function iconButtonAttributes(
+  size: IconButtonProps['size'],
+  iconSize: IconButtonProps['iconSize'],
+  align?: 'start' | 'center' | 'end',
+) {
+  return {
+    'data-ui': 'icon-button',
+    'data-size': size,
+    'data-icon-size': iconSize,
+    'data-align': align,
+  };
+}
+
 export function IconButton({ size = 'standard', iconSize = 'sm', ...props }: IconButtonProps) {
-  return (
-    <PressButton {...props} data-ui="icon-button" data-size={size} data-icon-size={iconSize} />
-  );
+  return <PressButton {...props} {...iconButtonAttributes(size, iconSize)} />;
 }

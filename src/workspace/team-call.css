@@ -1,0 +1,188 @@
+.team-call {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100%;
+  padding-block-end: var(--space-12);
+  box-shadow: var(--window-shadow);
+}
+.call-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  --call-inset: var(--toolbar-edge);
+  padding: var(--call-inset) var(--call-inset) 0;
+}
+.call-feeds,
+.call-listeners {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  grid-row: 1 / 3;
+}
+.call-feeds {
+  grid-column: 1 / -1;
+  pointer-events: none;
+}
+.call-listeners {
+  grid-column: 2 / -1;
+}
+.call-feed {
+  isolation: isolate;
+  display: grid;
+  min-block-size: 0;
+  padding: var(--space-lg) var(--space-md) var(--space-8);
+  background: var(--ui-raised);
+  border-radius: var(--panel-radius);
+  border: var(--stroke-ui);
+}
+.call-feed:first-child {
+  grid-row: span 2;
+  padding-block: var(--space-8) var(--space-16);
+  background: radial-gradient(ellipse at center, var(--context-bg), var(--ui-raised) 75%);
+}
+.call-light {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  mix-blend-mode: screen;
+}
+[data-ui='call-tile'] {
+  position: relative;
+  display: grid;
+  place-items: end start;
+  padding: var(--space-sm) var(--space-compact);
+  font-size: var(--type-caption);
+  border-radius: var(--panel-radius);
+  color: var(--ui-dim);
+  transition:
+    color var(--control-time) var(--ease),
+    box-shadow var(--surface-time) var(--ease);
+}
+[data-ui='call-tile'][data-hovered] {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 var(--stroke-size) var(--art-edge);
+}
+.call-speaker,
+.call-caption {
+  position: relative;
+  grid-column: 1;
+  padding-inline: var(--space-panel);
+}
+.call-speaker {
+  grid-row: 1;
+  align-self: start;
+  padding-block-start: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--control-icon-gap);
+  color: var(--ink);
+  font-size: var(--type-label);
+}
+.call-caption {
+  grid-row: 2;
+  align-self: end;
+  justify-self: center;
+  text-align: center;
+  padding-block-end: var(--space-lg);
+}
+.call-caption p {
+  background: var(--shadow-strong);
+  border-radius: var(--radius);
+  padding: var(--space-xs) var(--space-compact);
+  font: var(--weight-regular) var(--type-body)/var(--leading-body) var(--sans);
+  text-wrap: balance;
+  animation: intro-copy var(--item-entry) var(--ease);
+}
+.call-wave {
+  color: var(--presence);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  block-size: var(--glyph-md);
+}
+.call-wave i {
+  border-radius: var(--radius);
+  background: currentColor;
+  inline-size: var(--stroke-strong);
+  block-size: 100%;
+  scale: 1 var(--voice-rest);
+}
+.call-wave i:nth-child(2n) {
+  animation-delay: calc(-1 * var(--control-time));
+  block-size: 75%;
+}
+.call-wave i:first-child,
+.call-wave i:last-child {
+  block-size: 48%;
+}
+.call-wave i:last-child {
+  animation-delay: calc(-1 * var(--surface-time));
+}
+[data-playback='playing'] .call-wave i {
+  animation-name: speaking;
+  animation-duration: var(--voice-cycle);
+  animation-timing-function: var(--timing-ease-in-out);
+  animation-iteration-count: infinite;
+}
+@keyframes speaking {
+  0%,
+  100% {
+    scale: 1 var(--voice-rest);
+  }
+  20% {
+    scale: 1 var(--voice-rise);
+  }
+  45% {
+    scale: 1 var(--voice-mid);
+  }
+  65% {
+    scale: 1 1;
+  }
+}
+@container (max-width: 650px) {
+  .team-call {
+    padding-block-end: var(--space-10);
+  }
+  .call-stage {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(var(--target-touch), 1fr) minmax(0, 3fr);
+    gap: var(--space-xs);
+    --call-inset: var(--space-sm);
+  }
+  .call-listeners {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .call-feed {
+    padding: var(--space-xs) var(--space-xs) var(--space-6);
+  }
+  .call-feed:first-child,
+  .call-speaker,
+  .call-caption {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .call-speaker,
+  .call-caption {
+    padding: var(--space-compact);
+  }
+  .call-speaker {
+    font-size: var(--type-caption);
+  }
+  .call-caption p {
+    font-size: var(--type-body-sm);
+  }
+  [data-ui='call-tile'] {
+    font-size: var(--type-meta);
+    padding: var(--space-xs) var(--space-sm);
+  }
+}
+@container (max-width: 360px) {
+  .call-feed:not(:first-child) {
+    padding: var(--space-xs);
+  }
+  [data-ui='call-tile'] > span {
+    display: none;
+  }
+}

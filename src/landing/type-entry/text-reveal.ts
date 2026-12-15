@@ -1,3 +1,4 @@
+import { milliseconds } from '../../ui/foundations/css-values.ts';
 import { timeline } from '../../demo/rhythm.ts';
 function substitute(letter: string, seed: number) {
   if (!/^[a-z]$/i.test(letter)) return letter;
@@ -45,7 +46,10 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
   if (!layout.glyphs.length) return;
   const group = source.closest<HTMLElement>('[data-follow-caret]');
   const events = new AbortController();
-  let begin = performance.now() + delay;
+  const style = getComputedStyle(source);
+  const order = Number(style.getPropertyValue('--entry-order'));
+  const stagger = order ? order * milliseconds(style.getPropertyValue('--entry-step')) : 0;
+  let begin = performance.now() + delay + stagger;
   const slots = Array.from({ length: 3 }, () => document.createElement('i'));
   let request = 0;
   let previous = -1;

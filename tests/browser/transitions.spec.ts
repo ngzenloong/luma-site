@@ -133,13 +133,15 @@ test('back to top cancels a pending jump and keeps the chat accessible', async (
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
   await page.getByRole('textbox', { name: 'Message the team' }).fill('Check expiry');
 });
-test('a footer return stays at the hero after a fast wheel scroll', async ({ page }) => {
+test('the header logo returns to the hero after a fast wheel scroll to the footer', async ({
+  page,
+}) => {
   await page.goto('/#more');
   await expect(page.locator('#more')).toBeInViewport();
   await page.mouse.move(5, 440);
   await page.mouse.wheel(0, await page.evaluate(() => document.body.scrollHeight * 2));
-  const home = page.getByRole('link', { name: 'Back to top' });
-  await expect(home).toBeInViewport();
+  await expect(page.getByRole('contentinfo')).toBeInViewport();
+  const home = page.getByRole('link', { name: 'luma home' });
   await home.click();
   await expect(page.locator('.site-header .brand')).toBeFocused();
   await page.waitForTimeout(timeline.scroll.navigation * 1000);

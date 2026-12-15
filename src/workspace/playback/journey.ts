@@ -1,19 +1,42 @@
 import { timeline } from '../../demo/rhythm.ts';
-import { durations, script, type Beat } from '../../demo/gallery.ts';
+import { script, type Beat } from '../../demo/gallery.ts';
 import type { SceneKey } from '../../demo/chapters.ts';
+import { call } from '../../demo/team-call.ts';
+
+export type PlaybackKey = SceneKey | 'call';
+function startTimes(turns: readonly { seconds: number }[]) {
+  let elapsed = 0;
+  return turns.map(({ seconds }) => {
+    const start = elapsed;
+    elapsed += seconds;
+    return start;
+  });
+}
+
 export const cues = {
+  call: startTimes(call),
   search: [0, 0.9, 1.85, 2.8, 4, 5],
   history: [0, 0.7, 1.4, 2.1, 2.8, 3.5, 4.2, 5.2],
   mobile: [0, 1.25, 2.25, 3.5, 4.5, 5.8],
-  desktop: durations('desktop'),
-  plan: durations('plan'),
-  cloud: durations('cloud'),
-  tools: durations('tools'),
-  team: durations('team'),
-} as const satisfies Record<SceneKey, readonly number[]>;
+  desktop: startTimes(script.desktop),
+  plan: startTimes(script.plan),
+  cloud: startTimes(script.cloud),
+  tools: startTimes(script.tools),
+  team: startTimes(script.team),
+} as const satisfies Record<PlaybackKey, readonly number[]>;
 
-export function storyFor(name: SceneKey) {
-  return name === 'search' || name === 'history' || name === 'mobile' ? undefined : script[name];
+// Only chapters share playback controls. Tool windows and the footer play independently.
+const stories: Partial<Record<PlaybackKey, readonly Beat[]>> = script;
+
+export function playbackTiming(name: PlaybackKey) {
+  const times = cues[name];
+  const story = stories[name];
+  const tail = name === 'call' ? call.at(-1) : story?.at(-1);
+  return {
+    times,
+    duration: times[times.length - 1] + (tail?.seconds ?? 4),
+    shared: Boolean(story),
+  };
 }
 
 export function stepAt(times: readonly number[], time: number) {
@@ -45,7 +68,7 @@ type Tick = {
 };
 
 export function playbackTick(
-  name: SceneKey,
+  name: PlaybackKey,
   id: string,
   elapsed: number,
   cycle: number,
@@ -54,7 +77,7 @@ export function playbackTick(
   const times = cues[name];
   const step = stepAt(times, elapsed);
   const within = elapsed - times[step];
-  const beat = storyFor(name)?.[step];
+  const beat = stories[name]?.[step];
   const activity = activityAt(beat, within);
   const preview = previewAt(beat, within, cycle);
   if (

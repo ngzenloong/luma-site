@@ -1,10 +1,11 @@
 import { GuestProject } from '../workspace/GuestProject';
 import { chapterIndex, tourScreens } from '../demo/chapters';
 import { Link } from '../ui/link/Link';
-import { Button } from '../ui/button/Button';
+import { TeamCall } from '../workspace/TeamCall';
+import { useWarmup } from './tour/useWarmup';
 import { TypeEntry } from './type-entry/TypeEntry';
 import { useContext, useRef, type CSSProperties } from 'react';
-import { demoButtons, Navigation, useDemoAction } from '../workspace/Project';
+import { Navigation } from '../workspace/Project';
 import { SpatialLight } from '../rendering/aurora/SpatialLight';
 import { ToolShelf } from './ToolShelf';
 import { useChapterScroll } from './tour/useChapterScroll';
@@ -25,7 +26,7 @@ export function Landing({
   return (
     <GuestProject copy={copy} visit={(key) => tour.navigate(chapterIndex(key))}>
       <SiteHeader tour={tour} />
-      <ScrollPage onHome={() => tour.navigate(-1)}>
+      <ScrollPage>
         <main className="landing-grid">
           <div className="tour-track" style={{ '--tour-screens': tourScreens } as CSSProperties}>
             <Showcase tour={tour} hero={copy.hero} features={copy.features} />
@@ -39,8 +40,9 @@ export function Landing({
 }
 
 function Closing({ heading, systemHref }: { heading: string; systemHref: string }) {
-  const demo = useDemoAction();
   const frame = useRef<HTMLDivElement>(null);
+  const meeting = useRef<HTMLDivElement>(null);
+  const warm = useWarmup(meeting);
   const { covered } = useContext(Navigation);
   return (
     <div className="page-end" ref={frame}>
@@ -48,25 +50,45 @@ function Closing({ heading, systemHref }: { heading: string; systemHref: string 
         <SpatialLight frame={frame} interaction={frame} scene="desktop" paused={covered} />
       </div>
       <section className="closing" aria-labelledby="closing-title" data-fade-group>
-        <h2 id="closing-title" data-fade>
+        <h2 id="closing-title" className="opening-headline" data-fade>
           <TypeEntry emphasize>{heading}</TypeEntry>
         </h2>
-        {demo && <Button {...demo} {...demoButtons.closing} data-fade />}
-      </section>
-      <footer className="site-footer" data-fade-group>
-        <span className="site-signature" data-fade>
-          Made by <Link kind="external" href="https://zhenlong.design/" label="Zhenlong" />
-        </span>
         <nav aria-label="Project">
           <Link
             data-fade
             kind="external"
+            variant="primary"
+            size="lg"
+            href={systemHref}
+            label="Design system"
+          />
+          <Link
+            data-fade
+            kind="external"
+            variant="secondary"
+            size="lg"
             href="https://github.com/ngzenloong/luma-site"
             label="GitHub"
           />
-          <Link data-fade kind="external" href={systemHref} label="Design system" />
-          <Link data-fade kind="internal" direction="up" href="#top" label="Back to top" />
         </nav>
+      </section>
+      <footer className="site-footer">
+        <div className="closing-call" ref={meeting} data-fade-group>
+          <div data-fade>{warm && <TeamCall />}</div>
+        </div>
+        <div className="footer-credits" data-fade-group>
+          <span data-fade>
+            Made by <Link kind="external" href="https://zhenlong.design/" label="Zhenlong" />
+          </span>
+          <Link
+            data-fade
+            kind="external"
+            href="https://www.linkedin.com/in/zhenlongwu/"
+            label="Zhenlong on LinkedIn"
+            icon="linkedin"
+            align="end"
+          />
+        </div>
       </footer>
     </div>
   );

@@ -12,6 +12,8 @@ type View = {
   queued: Point | null;
   until: number;
   active: boolean;
+  // Only the spotlight is driven by playback. Other icons keep their usual pointer tracking.
+  speaking?: boolean;
 };
 const views = new Set<View>();
 const resting = { x: 0, y: 0, focus: 0 };
@@ -60,7 +62,7 @@ function animate(time: number) {
   const dt = prior ? Math.min(tracking.approachMs, Math.max(0, time - prior)) : 16;
   prior = time;
   for (const view of views) {
-    if (!view.active) continue;
+    if (!view.active || view.speaking === false) continue;
     if (moved && pointer && view.until > time) {
       view.queued = null;
       view.until = 0;
@@ -72,6 +74,15 @@ function animate(time: number) {
       if (pointer && time - previousPointer < tracking.pointerHoldMs) {
         if (moved || view.until > 0) aim(view, pointer, false);
         nextIdle = Math.min(nextIdle, previousPointer + tracking.pointerHoldMs);
+      } else if (view.speaking) {
+        // Combine a slow turn with a quicker, smaller nod.
+        const t = time / 1000;
+        view.aim = {
+          x: 0.32 * Math.sin(1.8 * t) + 0.11 * Math.sin(3.6 * t),
+          y: 0.16 * Math.cos(2.6 * t) + 0.14 * Math.sin(7 * t),
+          focus: 0.24 + 0.14 * Math.sin(5.4 * t),
+        };
+        moving = true;
       } else view.aim = resting;
       view.until = 0;
     }
@@ -316,7 +327,7 @@ export function followLight(
   views.add(view);
   observer.observe(host);
   reduced.addEventListener('change', visibility);
-  return () => {
+  function dispose() {
     pending.delete(host);
     cancelAnimationFrame(firstPaint);
     unwatch();
@@ -334,7 +345,31 @@ export function followLight(
       window.clearTimeout(idle);
       pointer = undefined;
     }
+  }
+  return {
+    dispose,
+    speak(on: boolean | undefined) {
+      view.speaking = on;
+      if (on && view.active) start();
+    },
   };
+}
+
+function lookAt(view: View, partner: HTMLElement) {
+  const rect = partner.getBoundingClientRect();
+  view.queued = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+  view.until = now() + tracking.handoffHoldMs;
+}
+
+export function faceSpeaker(container: HTMLElement, agent: AgentId) {
+  if (pointer && now() - previousPointer < tracking.pointerPriorityMs) return;
+  const speaker = container.querySelector<HTMLElement>('[data-agent="' + agent + '"]');
+  if (!speaker) return;
+  for (const view of views) {
+    if (view.active && view.host !== speaker && container.contains(view.host))
+      lookAt(view, speaker);
+  }
+  start();
 }
 
 export function exchange(container: HTMLElement, from: AgentId, to: AgentId) {
@@ -343,13 +378,7 @@ export function exchange(container: HTMLElement, from: AgentId, to: AgentId) {
   const a = here.find((view) => view.host.dataset.agent === from);
   const b = here.find((view) => view.host.dataset.agent === to);
   if (!a || !b) return;
-  for (const [speaker, partner] of [
-    [a, b],
-    [b, a],
-  ]) {
-    const bounds = partner.host.getBoundingClientRect();
-    speaker.queued = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
-    speaker.until = now() + tracking.handoffHoldMs;
-  }
+  lookAt(a, b.host);
+  lookAt(b, a.host);
   start();
 }

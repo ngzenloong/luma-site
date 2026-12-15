@@ -1,11 +1,11 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { PressButton } from '../ui/button/Button';
+import { useReducedMotion } from '../ui/useReducedMotion';
 import { toolKeys, type ToolKey } from '../demo/chapters';
 import { useWarmup } from './tour/useWarmup';
 import { TypeEntry } from './type-entry/TypeEntry';
 import { desktopTour } from './tour/reading';
 import type { LandingCopy } from '../content/schema';
-import { CopyEmphasis } from './CopyEmphasis';
 import { ToolWindow } from '../workspace/tools/ToolWindow';
 import { SpatialLight } from '../rendering/aurora/SpatialLight';
 import { TourSuspended } from '../workspace/playback/useJourney';
@@ -18,25 +18,35 @@ function ToolFrame({
   select,
   enabled,
   covered,
+  animate,
 }: {
   tool: ToolKey;
   active: boolean;
   select: () => void;
   enabled: boolean;
   covered: boolean;
+  animate: boolean;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const aperture = useRef<HTMLDivElement>(null);
   const warm = useWarmup(frame, false, enabled);
+  const [started, setStarted] = useState(false);
+  function finishEntry() {
+    if (frame.current) delete frame.current.dataset.reveal;
+    setStarted(true);
+  }
   return (
     <div
       className="tool-frame"
+      data-fade
       ref={frame}
+      onFocusCapture={finishEntry}
+      onPointerDownCapture={finishEntry}
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse' && matchMedia(desktopTour).matches) select();
       }}
     >
-      <div className="tool-aperture" ref={aperture} data-fade>
+      <div className="tool-aperture" ref={aperture}>
         {warm && (
           <SpatialLight frame={aperture} interaction={frame} scene={tool} paused={covered} />
         )}
@@ -50,8 +60,18 @@ function ToolFrame({
           onPress={select}
         />
       )}
-      <div id={'tool-' + tool} className="tool-window" inert={!active} data-fade>
-        <TourSuspended.Provider value={!active}>
+      <div
+        id={'tool-' + tool}
+        className="tool-window"
+        inert={!active}
+        onAnimationStart={(event) => {
+          if (event.target === event.currentTarget) setStarted(true);
+        }}
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget) finishEntry();
+        }}
+      >
+        <TourSuspended.Provider value={!active || (animate && !started)}>
           {warm && <ToolWindow scene={tool} />}
         </TourSuspended.Provider>
       </div>
@@ -66,6 +86,31 @@ export function ToolShelf({
   const [active, select] = useState<ToolKey>('search');
   const { covered } = useContext(Navigation);
   const shelf = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const [animate, setAnimate] = useState(!reduced);
+  if (reduced && animate) setAnimate(false);
+
+  // Only warmup and playback track visibility after the first entrance.
+  useEffect(() => {
+    if (!enabled || !animate) return;
+    const parts = shelf.current!.querySelectorAll<HTMLElement>('[data-fade]');
+    const entry = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        entry.unobserve(target);
+        if (target.getAttribute('data-reveal') === 'pending')
+          target.setAttribute('data-reveal', 'entering');
+      }
+    });
+    for (const part of parts) {
+      part.dataset.reveal = 'pending';
+      entry.observe(part);
+    }
+    return () => {
+      entry.disconnect();
+      for (const part of parts) delete part.dataset.reveal;
+    };
+  }, [enabled, animate]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -92,18 +137,6 @@ export function ToolShelf({
     function schedule() {
       if (!frame && !desktop.matches) frame = requestAnimationFrame(center);
     }
-    // Observe the parts themselves so the shelf's leading space can't start the animations.
-    const parts = root.querySelectorAll<HTMLElement>('[data-fade]');
-    const entry = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        target.setAttribute('data-reveal', isIntersecting ? 'visible' : 'outside');
-      }
-    });
-    for (const part of parts) {
-      part.dataset.reveal = 'pending';
-      entry.observe(part);
-    }
-
     function bind() {
       window.removeEventListener('scroll', schedule);
       if (!desktop.matches) {
@@ -115,8 +148,6 @@ export function ToolShelf({
     desktop.addEventListener('change', bind);
     window.addEventListener('resize', schedule);
     return () => {
-      entry.disconnect();
-      for (const part of parts) delete part.dataset.reveal;
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
@@ -147,16 +178,15 @@ export function ToolShelf({
             data-tool-id={key}
             onFocusCapture={() => select(key)}
           >
-            <h3 data-fade>
+            <h3>
               <PressButton
                 data-ui="tool-title-trigger"
+                aria-label={title}
                 aria-pressed={current}
                 aria-controls={'tool-' + key}
                 onPress={() => select(key)}
               >
-                <span>
-                  <CopyEmphasis>{title}</CopyEmphasis>
-                </span>
+                <TypeEntry emphasize>{title}</TypeEntry>
               </PressButton>
             </h3>
             <div className="tool-note">
@@ -164,6 +194,7 @@ export function ToolShelf({
             </div>
             <ToolFrame
               enabled={enabled}
+              animate={animate}
               covered={covered}
               tool={key}
               active={current}

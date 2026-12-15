@@ -212,6 +212,12 @@ button:where([data-press-layout='inline']) {
     color var(--control-time) var(--control-ease),
     scale var(--control-time) var(--control-ease);
 }
+[data-ui='icon-button'][data-align='start'] {
+  justify-items: start;
+}
+[data-ui='icon-button'][data-align='end'] {
+  justify-items: end;
+}
 [data-ui='icon-button'][data-size='compact'] {
   --icon-button-width: var(--target-compact);
   --icon-button-height: var(--compact-row-height);

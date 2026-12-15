@@ -141,14 +141,6 @@ export function progressAt(scene: ChapterKey, step: number, cycle: number) {
   };
 }
 
-export function durations(scene: ChapterKey) {
-  let elapsed = 0;
-  return script[scene].map(({ seconds }) => {
-    const start = elapsed;
-    elapsed += seconds;
-    return start;
-  });
-}
 export function lineFor(b: Beat, lines: Dialogue, p: Gallery) {
   const text = lines[b.id];
   if (b.id === 'P03' || b.id === 'B01') return text.replaceAll('{art}', p.art);

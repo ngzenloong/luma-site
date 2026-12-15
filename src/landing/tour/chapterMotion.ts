@@ -102,6 +102,10 @@ export function watchFades(
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
+        if (!workspace) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+        }
         fade(entry.target as HTMLElement, entry.isIntersecting);
       }
     },

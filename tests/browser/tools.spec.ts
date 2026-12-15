@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('the shelf waits for the windows to reach the viewport and reveals them left to right', async ({
-  page,
-}) => {
+test('tools light up once, then reveal the windows and titles left to right', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#review');
@@ -21,44 +19,164 @@ test('the shelf waits for the windows to reach the viewport and reveals them lef
   await expect(windows.first()).toHaveCSS('opacity', '0');
 
   await page.evaluate(() => scrollBy(0, innerHeight / 2));
-  await page.waitForFunction(() => {
-    const [left, middle, right] = Array.from(
-      document.querySelectorAll('#more .tool-window'),
-      (el) => Number(getComputedStyle(el).opacity),
+  const windowInsets = () =>
+    windows.evaluateAll((nodes) =>
+      nodes.map(
+        (el) => el.getBoundingClientRect().top - el.parentElement!.getBoundingClientRect().top,
+      ),
     );
-    return left > middle && middle > right;
-  });
+  let duringLight: number[] = [];
+  for (const phase of ['light', 'window']) {
+    await page.waitForFunction((phase) => {
+      const opacity = (selector: string) =>
+        Array.from(document.querySelectorAll(selector), (el) =>
+          Number(getComputedStyle(el).opacity),
+        );
+      const lights = opacity('#more .tool-aperture');
+      const windows = opacity('#more .tool-window');
+      const [left, middle, right] = phase === 'light' ? lights : windows;
+      return (
+        left > middle &&
+        middle > right &&
+        (phase === 'light' ? windows.every((v) => v === 0) : lights.every((v) => v === 1))
+      );
+    }, phase);
+    if (phase === 'light') duringLight = await windowInsets();
+  }
   await expect(windows.last()).toHaveCSS('opacity', '1');
+  const settled = await windowInsets();
+  settled.forEach((inset, index) => expect(inset).toBeCloseTo(duringLight[index], 0));
+  await page.evaluate(() => scrollBy(0, innerHeight / 2));
+  const titles = shelf.locator('h3 .reveal-source');
+  await expect(titles).toHaveCount(3);
+  await expect(shelf.locator('h3 [data-moving]')).toHaveCount(3);
+  await expect(shelf.locator('h3 [data-moving]')).toHaveCount(0);
+  for (const title of await titles.all()) await expect(title).toHaveCSS('clip-path', 'none');
+
+  const y = await page.evaluate(() => scrollY);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(shelf).not.toBeInViewport();
+  await page.evaluate((y) => scrollTo(0, y), y);
+  await expect(windows.first()).toBeInViewport();
+  const layers = shelf.locator('.tool-window, .tool-aperture');
+  expect(
+    await layers.evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).opacity)),
+  ).toEqual(Array(6).fill('1'));
 });
 
-test('the landing page links directly to its design system', async ({ page, request }) => {
+test('the landing page ends with project links and a linked author credit', async ({
+  page,
+  request,
+}) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
-  await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
-    'href',
-    'https://github.com/ngzenloong/luma-site',
-  );
+  const project = page.getByRole('navigation', { name: 'Project', exact: true });
+  const github = project.getByRole('link', { name: 'GitHub' });
+  await expect(github).toHaveAttribute('data-variant', 'secondary');
+  await expect(github).toHaveAttribute('href', 'https://github.com/ngzenloong/luma-site');
   await expect(footer).toContainText('Made by Zhenlong');
-  await expect(footer.getByRole('link', { name: 'Zhenlong' })).toHaveAttribute(
+  await expect(footer.getByRole('link', { name: 'Zhenlong', exact: true })).toHaveAttribute(
     'href',
     'https://zhenlong.design/',
   );
   await expect(page.getByRole('heading', { name: 'Developer tools' })).toHaveCount(1);
   const design = page.getByRole('link', { name: 'Design system' });
-  const top = page.getByRole('link', { name: 'Back to top' });
-  await expect(design).toHaveCSS('text-decoration-line', 'underline');
-  await expect(design.locator('svg')).toHaveCount(0);
-  await expect(top).toHaveCSS('text-decoration-line', 'none');
-  await expect(top.locator('svg')).toHaveAttribute('data-icon', 'up');
-  await expect(top).toHaveAttribute('href', '#top');
-  await top.scrollIntoViewIfNeeded();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-  await top.click();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await expect(page.locator('.site-header .brand')).toBeFocused();
+  await expect(design).toHaveAttribute('data-variant', 'primary');
+  await expect(project.getByRole('link')).toHaveCount(2);
+  const profile = footer.getByRole('link', { name: 'Zhenlong on LinkedIn' });
+  await expect(profile).toHaveAttribute('href', 'https://www.linkedin.com/in/zhenlongwu/');
+  await expect(profile.locator('svg')).toHaveAttribute('data-icon', 'linkedin');
   await expect(design).toHaveAttribute('href', '/storybook/');
   expect((await request.get('/storybook/')).status()).toBe(200);
   expect((await request.get('/unknown-page/', { headers: { Accept: 'text/html' } })).status()).toBe(
     404,
   );
+});
+
+test('the team call meets the bottom edge and leaves the credits clear', async ({ page }) => {
+  await page.goto('/#more');
+  const footer = page.getByRole('contentinfo');
+  const meeting = footer.getByRole('group', { name: 'Team call' });
+  for (const width of [1440, 1024, 820, 600, 390, 320]) {
+    await page.setViewportSize({ width, height: 820 });
+    await footer.scrollIntoViewIfNeeded();
+    await expect(meeting).toBeVisible();
+    const feeds = meeting.locator('.call-feed');
+    await expect(feeds).toHaveCount(5);
+    const [lead, one, two, three, four] = await feeds.evaluateAll((nodes) =>
+      nodes.map((n) => n.getBoundingClientRect().toJSON()),
+    );
+    if (width <= 600) {
+      expect(lead.top).toBeGreaterThan(one.bottom);
+      expect(lead.left).toBeCloseTo(one.left, 0);
+      expect(lead.right).toBeCloseTo(four.right, 0);
+      for (const tile of [two, three, four]) expect(tile.top).toBeCloseTo(one.top, 0);
+      expect(two.right).toBeLessThan(three.left);
+    } else {
+      expect(lead.right).toBeLessThan(one.left);
+      expect(lead.top).toBeCloseTo(one.top, 0);
+      expect(lead.bottom).toBeCloseTo(four.bottom, 0);
+      expect(one.left).toBeCloseTo(three.left, 0);
+      expect(two.left).toBeCloseTo(four.left, 0);
+      expect(one.bottom).toBeLessThan(three.top);
+    }
+    expect(three.right).toBeLessThan(four.left);
+    const buttons = await meeting
+      .locator('.call-listeners button')
+      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+    expect(buttons).toEqual([one, two, three, four]);
+    const box = (await meeting.boundingBox())!;
+    const bar = (await meeting.locator('.window-bar').boundingBox())!;
+    const grid = (await meeting.locator('.call-feeds').boundingBox())!;
+    const inset = grid.y - bar.y - bar.height;
+    expect(grid.x - box.x).toBeCloseTo(inset, 0);
+    expect(box.x + box.width - grid.x - grid.width).toBeCloseTo(inset, 0);
+    const edge = (await footer.boundingBox())!;
+    expect(box.y + box.height).toBeCloseTo(edge.y + edge.height, 0);
+    const credits = await footer
+      .locator('.footer-credits > *')
+      .evaluateAll((items) => items.map((el) => el.getBoundingClientRect().toJSON()));
+    const mark = (await footer
+      .getByRole('link', { name: 'Zhenlong on LinkedIn' })
+      .locator('svg')
+      .boundingBox())!;
+    const viewport = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(viewport - mark.x - mark.width).toBeCloseTo(credits[0].left, 0);
+    const type = (selector: string) =>
+      page.locator(selector).evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [
+          style.fontSize,
+          style.lineHeight,
+          style.letterSpacing,
+          style.fontWeight,
+          style.fontFamily,
+        ];
+      });
+    expect(await type('#closing-title')).toEqual(await type('.deck-title h1'));
+    for (const credit of credits) {
+      expect(credit.bottom < box.y || credit.right < box.x || credit.left > box.x + box.width).toBe(
+        true,
+      );
+    }
+  }
+  const speakers = meeting.getByRole('group', { name: 'Choose a speaker' });
+  await expect(speakers.getByRole('button')).toHaveCount(4);
+  await expect(meeting).toContainText('a lamp that shows');
+  const seats = () =>
+    meeting
+      .locator('.call-feed [data-agent]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-agent')));
+  const before = await seats();
+  await speakers.getByRole('button', { name: 'Security' }).click();
+  const expected = before.map((id) =>
+    id === 'security' ? 'engineering' : id === 'engineering' ? 'security' : id,
+  );
+  expect(await seats()).toEqual(expected);
+  await expect(speakers.getByRole('button', { name: 'Security' })).toHaveCount(0);
+  await expect(meeting).toContainText('The lamp can’t merge code');
+  await meeting.getByRole('button', { name: 'Play Team call' }).click();
+  await expect(meeting).toContainText('cozy in here', { timeout: 8000 });
+  await meeting.getByRole('button', { name: 'Pause Team call' }).click();
+  await expect(meeting.getByRole('button', { name: 'Play Team call' })).toBeVisible();
 });

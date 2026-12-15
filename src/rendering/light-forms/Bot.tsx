@@ -7,7 +7,7 @@ import './bot.css';
 
 type BotProps = {
   agent: AgentId;
-  size: 'rail' | 'participant' | 'message' | 'choice' | 'summary' | 'task';
+  size: 'rail' | 'participant' | 'message' | 'choice' | 'summary' | 'task' | 'speaker';
   active?: boolean;
 };
 
@@ -18,12 +18,13 @@ export function Bot(props: BotProps) {
 function LightIcon({ agent, size, active }: BotProps) {
   const node = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const motion = useRef<ReturnType<typeof followLight>>(undefined);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     const host = node.current;
     if (!host || !canvas.current) return;
     let handoff = 0;
-    const dispose = followLight(host, canvas.current, agent, () => {
+    motion.current = followLight(host, canvas.current, agent, () => {
       handoff = requestAnimationFrame(() => {
         const cover = host.querySelector('img');
         if (!cover) return;
@@ -36,9 +37,12 @@ function LightIcon({ agent, size, active }: BotProps) {
     });
     return () => {
       cancelAnimationFrame(handoff);
-      dispose();
+      motion.current?.dispose();
     };
   }, [agent, size]);
+  useEffect(() => {
+    if (size === 'speaker') motion.current?.speak(active);
+  }, [agent, size, active]);
   return (
     <span
       ref={node}

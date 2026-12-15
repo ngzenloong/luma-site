@@ -70,6 +70,10 @@
   --terminal-title-delay: 840ms;
   --text-fallback-delay: 290ms;
   --thinking-time: 1300ms;
+  --voice-cycle: 740ms;
+  --voice-rest: 0.35;
+  --voice-mid: 0.45;
+  --voice-rise: 0.8;
   --timing-ease-in: ease-in;
   --timing-ease-in-out: ease-in-out;
   --timing-ease-out: ease-out;
@@ -84,6 +88,12 @@
   --platform-fade-span: 0.12;
   --platform-exit-start: 0.06;
   --platform-exit-stagger: 0.015;
+}
+
+@keyframes fade-surface {
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes intro-copy {
