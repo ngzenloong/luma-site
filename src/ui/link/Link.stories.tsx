@@ -20,6 +20,12 @@ const meta = {
       description:
         'For an icon-only link, the label becomes its accessible name. Choose text as the variant.',
     },
+    align: {
+      control: 'inline-radio',
+      options: ['start', 'center', 'end'],
+      if: { arg: 'icon', eq: 'linkedin' },
+      description: 'Align the glyph to a content edge while keeping the full hit area.',
+    },
     variant: {
       control: 'select',
       options: ['text', 'primary', 'secondary'],
@@ -41,7 +47,9 @@ const meta = {
     },
   },
   parameters: {
-    controls: { include: ['kind', 'label', 'href', 'direction', 'variant', 'size', 'icon'] },
+    controls: {
+      include: ['kind', 'label', 'href', 'direction', 'variant', 'size', 'icon', 'align'],
+    },
   },
   decorators: [
     (Story, { args }) => (

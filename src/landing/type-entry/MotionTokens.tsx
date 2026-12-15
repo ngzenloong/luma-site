@@ -103,7 +103,7 @@ const groups = [
         suffix: ' stagger',
         ease: '--ease',
         purpose:
-          'Each window follows its light by two beats. Columns start one beat apart. Stacked tools enter as you scroll.',
+          'The lights come on from left to right, then the windows follow in the same order. Stacked tools enter individually.',
       },
       {
         action: 'Tool focus',

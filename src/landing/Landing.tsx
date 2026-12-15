@@ -50,7 +50,7 @@ function Closing({ heading, systemHref }: { heading: string; systemHref: string 
         <SpatialLight frame={frame} interaction={frame} scene="desktop" paused={covered} />
       </div>
       <section className="closing" aria-labelledby="closing-title" data-fade-group>
-        <h2 id="closing-title" data-fade>
+        <h2 id="closing-title" className="opening-headline" data-fade>
           <TypeEntry emphasize>{heading}</TypeEntry>
         </h2>
         <nav aria-label="Project">
@@ -86,6 +86,7 @@ function Closing({ heading, systemHref }: { heading: string; systemHref: string 
             href="https://www.linkedin.com/in/zhenlongwu/"
             label="Zhenlong on LinkedIn"
             icon="linkedin"
+            align="end"
           />
         </div>
       </footer>

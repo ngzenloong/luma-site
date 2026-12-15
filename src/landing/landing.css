@@ -12,12 +12,6 @@
   left: var(--space-md);
 }
 
-.closing h2 {
-  font: var(--title-weight)
-    clamp(var(--type-display-sm), 4.6vw, var(--type-closing-title))/var(--leading-title)
-    var(--display);
-  letter-spacing: var(--tracking-display);
-}
 .page-end {
   position: relative;
   isolation: isolate;
@@ -111,9 +105,6 @@
   .closing {
     row-gap: var(--space-6);
     padding-block-end: var(--space-8);
-  }
-  .closing h2 {
-    font-size: clamp(var(--type-title-lg), 9vw, var(--type-display-sm));
   }
   .closing-call {
     block-size: clamp(var(--closing-call-compact), 52svh, var(--closing-call-max));

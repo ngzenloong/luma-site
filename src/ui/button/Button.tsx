@@ -81,8 +81,14 @@ type IconButtonProps = Omit<PressButtonProps, 'layout'> & {
 export function iconButtonAttributes(
   size: IconButtonProps['size'],
   iconSize: IconButtonProps['iconSize'],
+  align?: 'start' | 'center' | 'end',
 ) {
-  return { 'data-ui': 'icon-button', 'data-size': size, 'data-icon-size': iconSize };
+  return {
+    'data-ui': 'icon-button',
+    'data-size': size,
+    'data-icon-size': iconSize,
+    'data-align': align,
+  };
 }
 
 export function IconButton({ size = 'standard', iconSize = 'sm', ...props }: IconButtonProps) {

@@ -10,7 +10,8 @@
   grid-template-columns: minmax(0, 2.2fr) repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: var(--space-sm);
-  padding: var(--space-md) var(--toolbar-edge) 0;
+  --call-inset: var(--toolbar-edge);
+  padding: var(--call-inset) var(--call-inset) 0;
 }
 .call-feeds,
 .call-listeners {
@@ -147,7 +148,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: minmax(var(--target-touch), 1fr) minmax(0, 3fr);
     gap: var(--space-xs);
-    padding: var(--space-sm) var(--space-sm) 0;
+    --call-inset: var(--space-sm);
   }
   .call-listeners {
     grid-column: 1 / -1;

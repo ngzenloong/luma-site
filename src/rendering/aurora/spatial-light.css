@@ -115,6 +115,7 @@
   .showcase[data-opening='light'] :is(.workspace-grid > .sky, [data-route='demo'] .sky) {
     animation: light-arrive var(--light-entry) var(--ease-light) both;
   }
+  .tool-aperture > .sky > .field,
   .showcase[data-first-entry] :is(.workspace-grid > .sky, [data-route='demo'] .sky) > .field {
     transition: none;
   }

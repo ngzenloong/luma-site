@@ -5,11 +5,11 @@ import { ControlLabel } from '../ControlLabel';
 import { Icon, type IconName } from '../Icon';
 import './link.css';
 
-type TextLink = { variant?: never; size?: never; icon?: never };
+type TextLink = { variant?: never; size?: never; icon?: never; align?: never };
 type ExternalAppearance =
   | TextLink
-  | { variant: 'primary' | 'secondary'; size?: ButtonSize; icon?: never }
-  | { icon: IconName; variant?: never; size?: never };
+  | { variant: 'primary' | 'secondary'; size?: ButtonSize; icon?: never; align?: never }
+  | { icon: IconName; align?: 'start' | 'center' | 'end'; variant?: never; size?: never };
 
 type Props = Pick<LinkProps, 'onPress'> & {
   label: string;
@@ -29,6 +29,7 @@ export function Link({
   target,
   variant,
   icon,
+  align,
   size,
   direction = 'forward',
   ref,
@@ -41,7 +42,7 @@ export function Link({
   const appearance = button
     ? buttonAttributes(button, size ?? 'md')
     : glyph
-      ? iconButtonAttributes('standard', 'lg')
+      ? iconButtonAttributes('standard', 'lg', align)
       : { 'data-ui': 'link' };
   return (
     <AriaLink

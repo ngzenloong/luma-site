@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('the shelf waits for the windows to reach the viewport and reveals them left to right', async ({
-  page,
-}) => {
+test('tools light up once, then reveal the windows and titles left to right', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#review');
@@ -21,14 +19,40 @@ test('the shelf waits for the windows to reach the viewport and reveals them lef
   await expect(windows.first()).toHaveCSS('opacity', '0');
 
   await page.evaluate(() => scrollBy(0, innerHeight / 2));
-  await page.waitForFunction(() => {
-    const [left, middle, right] = Array.from(
-      document.querySelectorAll('#more .tool-window'),
-      (el) => Number(getComputedStyle(el).opacity),
-    );
-    return left > middle && middle > right;
-  });
+  // Observe the painted layers, including the gap between the two staggered waves.
+  for (const phase of ['light', 'window']) {
+    await page.waitForFunction((phase) => {
+      const opacity = (selector: string) =>
+        Array.from(document.querySelectorAll(selector), (el) =>
+          Number(getComputedStyle(el).opacity),
+        );
+      const lights = opacity('#more .tool-aperture');
+      const windows = opacity('#more .tool-window');
+      const [left, middle, right] = phase === 'light' ? lights : windows;
+      return (
+        left > middle &&
+        middle > right &&
+        (phase === 'light' ? windows.every((v) => v === 0) : lights.every((v) => v === 1))
+      );
+    }, phase);
+  }
   await expect(windows.last()).toHaveCSS('opacity', '1');
+  await page.evaluate(() => scrollBy(0, innerHeight / 2));
+  const titles = shelf.locator('h3 .reveal-source');
+  await expect(titles).toHaveCount(3);
+  await expect(shelf.locator('h3 [data-moving]')).toHaveCount(3);
+  await expect(shelf.locator('h3 [data-moving]')).toHaveCount(0);
+  for (const title of await titles.all()) await expect(title).toHaveCSS('clip-path', 'none');
+
+  const y = await page.evaluate(() => scrollY);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(shelf).not.toBeInViewport();
+  await page.evaluate((y) => scrollTo(0, y), y);
+  await expect(windows.first()).toBeInViewport();
+  const layers = shelf.locator('.tool-window, .tool-aperture');
+  expect(
+    await layers.evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).opacity)),
+  ).toEqual(Array(6).fill('1'));
 });
 
 test('the landing page ends with project links and a linked author credit', async ({
@@ -93,11 +117,34 @@ test('the team call meets the bottom edge and leaves the credits clear', async (
       .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
     expect(buttons).toEqual([one, two, three, four]);
     const box = (await meeting.boundingBox())!;
+    const bar = (await meeting.locator('.window-bar').boundingBox())!;
+    const grid = (await meeting.locator('.call-feeds').boundingBox())!;
+    const inset = grid.y - bar.y - bar.height;
+    expect(grid.x - box.x).toBeCloseTo(inset, 0);
+    expect(box.x + box.width - grid.x - grid.width).toBeCloseTo(inset, 0);
     const edge = (await footer.boundingBox())!;
     expect(box.y + box.height).toBeCloseTo(edge.y + edge.height, 0);
     const credits = await footer
       .locator('.footer-credits > *')
       .evaluateAll((items) => items.map((el) => el.getBoundingClientRect().toJSON()));
+    const mark = (await footer
+      .getByRole('link', { name: 'Zhenlong on LinkedIn' })
+      .locator('svg')
+      .boundingBox())!;
+    const viewport = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(viewport - mark.x - mark.width).toBeCloseTo(credits[0].left, 0);
+    const type = (selector: string) =>
+      page.locator(selector).evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [
+          style.fontSize,
+          style.lineHeight,
+          style.letterSpacing,
+          style.fontWeight,
+          style.fontFamily,
+        ];
+      });
+    expect(await type('#closing-title')).toEqual(await type('.deck-title h1'));
     for (const credit of credits) {
       expect(credit.bottom < box.y || credit.right < box.x || credit.left > box.x + box.width).toBe(
         true,
