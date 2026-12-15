@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { StorybookConfig } from '@storybook/react-vite';
 import { literalToken } from '../src/ui/foundations/css-values.ts';
 import { systemUrl, shareImage, shareAlt } from '../src/app/site.ts';
+import { vercelTelemetryScript } from '../src/app/vercel-telemetry.ts';
 
 const title = 'luma. Design system';
 const description =
@@ -28,6 +29,7 @@ const config = {
       .map((name) => name + ':' + literalToken(palette, name) + ';')
       .join('');
     const radius = literalToken(shape, '--radius-square');
+    const telemetry = vercelTelemetryScript();
     return (
       head +
       `
@@ -41,7 +43,8 @@ const config = {
       <meta property="og:image" content="${shareImage}" />
       <meta property="og:image:alt" content="${shareAlt}" />
       <meta name="twitter:card" content="summary_large_image" />
-      <style>:root{${declarations}--frame-radius:${radius};}</style>`
+      <style>:root{${declarations}--frame-radius:${radius};}</style>
+      ${telemetry ? `<script>${telemetry}</script>` : ''}`
     );
   },
   storySorts: [

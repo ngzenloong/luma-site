@@ -5,6 +5,7 @@ import { literalToken } from '../ui/foundations/css-values';
 import palette from '../ui/foundations/palette.css?raw';
 import bootstrap from './bootstrap.js?raw';
 import { homeUrl, systemUrl, shareImage, shareAlt } from './site';
+import { vercelTelemetryScript } from './vercel-telemetry';
 
 export const publicPages = [homeUrl, systemUrl];
 
@@ -14,6 +15,7 @@ type Assets = { entry: string; styles?: string; preload?: string[] };
 
 export function render({ entry, styles, preload = [] }: Assets) {
   const copy = loadLanding();
+  const telemetry = vercelTelemetryScript();
   const { title, description } = copy.meta;
   const schema = {
     '@context': 'https://schema.org',
@@ -77,6 +79,7 @@ export function render({ entry, styles, preload = [] }: Assets) {
       <body>
         <div id="app" dangerouslySetInnerHTML={{ __html: page }} />
         <script id="page-data" type="application/json" dangerouslySetInnerHTML={{ __html: data }} />
+        {telemetry && <script>{telemetry}</script>}
       </body>
     </html>,
   );
