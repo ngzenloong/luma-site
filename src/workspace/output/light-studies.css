@@ -23,6 +23,7 @@
   gap: var(--control-icon-gap);
 }
 .study-header {
+  align-self: flex-start;
   min-block-size: var(--compact-row-height);
 }
 .study-header .brand-type {

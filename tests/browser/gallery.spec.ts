@@ -17,14 +17,15 @@ async function openStudy(page: Page, art: string, motion: keyof typeof hints, en
   return surface;
 }
 
+// A chapter link keeps the current session, including its playhead and pause state.
+// Give each combination a fresh page so earlier gestures cannot change the next result.
 for (const engine of choices.engine) {
-  test(engine + ' renders every opening study and motion', async ({ page }) => {
-    test.setTimeout(115000);
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.setViewportSize({ width: 1280, height: 820 });
-    for (const art of choices.art)
-      for (const motion of choices.motion) {
+  for (const art of choices.art) {
+    for (const motion of choices.motion) {
+      test(engine + ' renders ' + art + ' with ' + motion, async ({ page }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await page.setViewportSize({ width: 1280, height: 820 });
         const surface = await openStudy(page, art, motion, engine);
         await expect(surface.locator('[data-renderer]')).toHaveAttribute('data-renderer', engine);
         await expect(surface.locator('img,image')).toHaveCount(0);
@@ -33,9 +34,13 @@ for (const engine of choices.engine) {
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         const build = page.locator('[data-route=build] .instance');
         await expect(build).toHaveAttribute('data-playback', 'playing');
+        // Stop the scripted artwork change so only the pointer can change the drawing.
+        await build.getByRole('button', { name: 'Pause Build' }).click();
+        await expect(build).toHaveAttribute('data-playback', 'paused');
+        await expect(build.locator('.study-controls')).toContainText(art);
+        await expect(surface).toHaveAttribute('data-ready', 'true');
         await expect(surface.locator('[data-renderer]')).toHaveAttribute('data-renderer', engine);
-        await expect(surface).toBeInViewport();
-        await surface.hover({ trial: true });
+        await expect(surface).toBeInViewport({ ratio: 1 });
         const { width, height } = await surface.evaluate((art) => ({
           width: art.clientWidth,
           height: art.clientHeight,
@@ -50,11 +55,12 @@ for (const engine of choices.engine) {
         await surface.hover({ position: { x: width * 0.2, y: height * 0.6 } });
         await surface.hover({ position: { x: width * 0.83, y: height * 0.4 } });
         await expect.poll(async () => (await drawing()) !== before).toBe(true);
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-      }
-    expect(errors).toEqual([]);
-  });
+        expect(errors).toEqual([]);
+      });
+    }
+  }
 }
+
 test('WebGL fallback keeps its plan, visibly identifies the active renderer', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
@@ -194,6 +200,13 @@ test('an expanded review preview stays in the same workspace and returns to the 
   const app = page.locator('[data-layer=active] .guest-workspace');
   await app.locator('.test-run').getByRole('button', { name: 'Open preview' }).click();
   await expect(app.locator('.study-controls')).toContainText('Halo');
+  const art = app.locator('.light-surface');
+  await expect(art).toHaveAttribute('data-ready', 'true');
+  const topEdge = await art.evaluate((surface) => {
+    const { x, y, width } = surface.getBoundingClientRect();
+    return surface.contains(document.elementFromPoint(x + width / 2, y + 2));
+  });
+  expect(topEdge, 'The preview heading must leave the artwork interactive').toBe(true);
   await app.getByRole('button', { name: 'Next artwork' }).click();
   await expect(app.locator('.study-controls')).toContainText('Prism');
   await app.getByRole('button', { name: 'Close preview' }).click();
