@@ -19,7 +19,13 @@ test('tools light up once, then reveal the windows and titles left to right', as
   await expect(windows.first()).toHaveCSS('opacity', '0');
 
   await page.evaluate(() => scrollBy(0, innerHeight / 2));
-  // Observe the painted layers, including the gap between the two staggered waves.
+  const windowInsets = () =>
+    windows.evaluateAll((nodes) =>
+      nodes.map(
+        (el) => el.getBoundingClientRect().top - el.parentElement!.getBoundingClientRect().top,
+      ),
+    );
+  let duringLight: number[] = [];
   for (const phase of ['light', 'window']) {
     await page.waitForFunction((phase) => {
       const opacity = (selector: string) =>
@@ -35,8 +41,11 @@ test('tools light up once, then reveal the windows and titles left to right', as
         (phase === 'light' ? windows.every((v) => v === 0) : lights.every((v) => v === 1))
       );
     }, phase);
+    if (phase === 'light') duringLight = await windowInsets();
   }
   await expect(windows.last()).toHaveCSS('opacity', '1');
+  const settled = await windowInsets();
+  settled.forEach((inset, index) => expect(inset).toBeCloseTo(duringLight[index], 0));
   await page.evaluate(() => scrollBy(0, innerHeight / 2));
   const titles = shelf.locator('h3 .reveal-source');
   await expect(titles).toHaveCount(3);

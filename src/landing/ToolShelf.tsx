@@ -65,10 +65,10 @@ function ToolFrame({
         className="tool-window"
         inert={!active}
         onAnimationStart={(event) => {
-          if (event.animationName === 'window-arrive') setStarted(true);
+          if (event.target === event.currentTarget) setStarted(true);
         }}
         onAnimationEnd={(event) => {
-          if (event.animationName === 'window-arrive') finishEntry();
+          if (event.target === event.currentTarget) finishEntry();
         }}
       >
         <TourSuspended.Provider value={!active || (animate && !started)}>

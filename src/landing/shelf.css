@@ -131,7 +131,7 @@
       animation: light-arrive var(--light-entry) var(--ease-light) var(--tool-delay) backwards;
     }
     .tool-window {
-      animation: window-arrive var(--window-entry) var(--ease)
+      animation: fade-surface var(--window-entry) var(--ease)
         calc(var(--light-entry) + var(--light-stagger) + var(--tool-delay)) backwards;
     }
   }

@@ -90,6 +90,12 @@
   --platform-exit-stagger: 0.015;
 }
 
+@keyframes fade-surface {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes intro-copy {
   from {
     opacity: 0;
