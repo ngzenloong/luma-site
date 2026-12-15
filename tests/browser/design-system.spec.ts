@@ -150,6 +150,30 @@ test('Link stories bind real props to controls, preview, code and press events',
   await expect(panel).toContainText('onPress');
 });
 
+test('external link controls offer mutually exclusive button and icon props', async ({ page }) => {
+  const panel = page.getByRole('tabpanel');
+  const link = page.frameLocator('#storybook-preview-iframe').getByRole('link');
+  await page.goto('/storybook/?path=/story/components-link--external');
+  await page.getByRole('tab', { name: /^Controls/ }).click();
+  await panel.getByText('primary', { exact: true }).click();
+  await expect(link).toHaveAttribute('data-variant', 'primary');
+  await expect(panel.getByText('linkedin', { exact: true })).toHaveCount(0);
+  await panel.getByText('lg', { exact: true }).click();
+  await expect(link).toHaveAttribute('data-size', 'lg');
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  await expect(panel).toContainText('size="lg"');
+  await expect(panel).not.toContainText('icon=');
+  await page.goto('/storybook/?path=/story/components-link--external&args=icon:linkedin');
+  await page.getByRole('tab', { name: /^Controls/ }).click();
+  await expect(panel.getByText('primary', { exact: true })).toHaveCount(0);
+  await panel.getByText('end', { exact: true }).click();
+  await expect(link).toHaveAttribute('data-align', 'end');
+  await expect(link.locator('svg')).toHaveAttribute('data-icon', 'linkedin');
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  await expect(panel).toContainText('align="end"');
+  await expect(panel).not.toContainText('variant=');
+});
+
 test('the catalog puts Overview first and groups examples by purpose', async ({ request }) => {
   const response = await request.get('/storybook/index.json');
   expect(response.ok()).toBe(true);

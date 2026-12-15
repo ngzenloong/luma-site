@@ -23,19 +23,34 @@
 }
 .experience-study {
   display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
   gap: var(--space-5);
   margin-block: var(--space-8) var(--space-12);
 }
-.experience-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+.experience-open {
+  grid-area: 1 / 2;
+}
+.experience-study > :is(p, .landing-specimen) {
+  grid-column: 1 / -1;
 }
 .experience-study > p {
   max-inline-size: var(--measure-editor);
+  min-block-size: 2lh;
   text-wrap: pretty;
+}
+@media (max-width: 520px) {
+  .experience-study {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin-block-start: var(--space-6);
+  }
+  .experience-open {
+    grid-area: auto;
+  }
+  .experience-study > p {
+    min-block-size: 3lh;
+  }
 }
 .folio-section,
 .folio-pair {

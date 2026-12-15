@@ -1,3 +1,5 @@
+import { repositoryUrl } from '../src/app/site';
+
 export const storyHref = (id: string) => './?path=/story/' + id;
 export const overviewHref = storyHref('overview--overview');
 export const storyLink = (id: string) =>
@@ -6,9 +8,8 @@ export const skillArchive = (name: 'spatial-composition' | 'luma-light-forms') =
   './skills/' + name + '.zip';
 
 export const sources = {
-  geometry:
-    'https://github.com/ngzenloong/luma-site/blob/main/src/rendering/light-forms/light-geometry.ts',
-  verification: 'https://github.com/ngzenloong/luma-site/actions/workflows/verify.yml',
+  geometry: repositoryUrl + '/blob/main/src/rendering/light-forms/light-geometry.ts',
+  verification: repositoryUrl + '/actions/workflows/verify.yml',
   church: 'https://www.archdaily.com/101260/ad-classics-church-of-the-light-tadao-ando',
   skyspace: 'https://www.pomona.edu/museum/collections/james-turrell-skyspace',
   film: 'https://youtu.be/h4PxDv_CFS4',

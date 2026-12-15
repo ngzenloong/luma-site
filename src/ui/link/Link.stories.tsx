@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
-import { sources, storyHref, skillArchive } from '../../../.storybook/links';
+import { linkedInUrl } from '../../app/site';
+import { storyHref, skillArchive } from '../../../.storybook/links';
 import { Specimen } from '../../../.storybook/Specimen';
 import { Link } from './Link';
 
@@ -11,14 +12,11 @@ const meta = {
   argTypes: {
     label: { control: 'text', description: 'Visible text and accessible name.' },
     href: { control: 'text', description: 'Destination URL or file path.' },
-    kind: { control: 'inline-radio', options: ['external', 'internal', 'download'] },
     icon: {
-      control: 'select',
-      options: ['none', 'linkedin'],
-      mapping: { none: undefined },
-      if: { arg: 'kind', eq: 'external' },
-      description:
-        'For an icon-only link, the label becomes its accessible name. Choose text as the variant.',
+      control: 'inline-radio',
+      options: ['linkedin'],
+      if: { arg: 'variant', truthy: false },
+      description: 'For an icon-only link, the label becomes its accessible name.',
     },
     align: {
       control: 'inline-radio',
@@ -27,10 +25,9 @@ const meta = {
       description: 'Align the glyph to a content edge while keeping the full hit area.',
     },
     variant: {
-      control: 'select',
-      options: ['text', 'primary', 'secondary'],
-      mapping: { text: undefined },
-      if: { arg: 'kind', eq: 'external' },
+      control: 'inline-radio',
+      options: ['primary', 'secondary'],
+      if: { arg: 'icon', truthy: false },
       description:
         'Use text for references. Primary and secondary links share the button styles for calls to action.',
     },
@@ -42,15 +39,10 @@ const meta = {
     direction: {
       control: 'inline-radio',
       options: ['forward', 'up'],
-      if: { arg: 'kind', eq: 'internal' },
       description: 'Use forward for another view and up to return to the top of the page.',
     },
   },
-  parameters: {
-    controls: {
-      include: ['kind', 'label', 'href', 'direction', 'variant', 'size', 'icon', 'align'],
-    },
-  },
+  parameters: { controls: { include: ['label', 'href'] } },
   decorators: [
     (Story, { args }) => (
       <Specimen
@@ -58,7 +50,7 @@ const meta = {
         title="Link"
         note={
           args.kind === 'external'
-            ? 'External links open in a new tab. The landing page pairs two in the closing section.'
+            ? 'References are underlined. Choose a button style or an icon in Controls. Reset to return to plain text.'
             : args.kind === 'internal'
               ? 'The arrow points right for onward navigation and up for a return to the top. The href sets the destination.'
               : 'A download saves an existing file. Use a button when the file has to be generated first.'
@@ -75,9 +67,11 @@ export default meta;
 type Story = StoryObj<typeof Link>;
 
 export const External: Story = {
-  args: { kind: 'external', label: 'Dividing the Light', href: sources.skyspace },
+  parameters: { controls: { include: ['label', 'href', 'variant', 'size', 'icon', 'align'] } },
+  args: { kind: 'external', label: 'Zhenlong on LinkedIn', href: linkedInUrl },
 };
 export const Internal: Story = {
+  parameters: { controls: { include: ['label', 'href', 'direction'] } },
   args: {
     kind: 'internal',
     direction: 'forward',

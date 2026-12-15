@@ -68,21 +68,25 @@ I kept the same spectrum in Prism and changed where the middle stripes stop. The
 
 ### One thing at a time
 
-I like a bento grid for browsing. When several demos play at once, I can glance at the next tile and miss what the first click did. I gave the landing page one window for all four chapters.
+When three demos play side by side, I can miss the result of a click just by glancing at the next one. I kept the grid for moments when looking around is the point.
 
-### Follow the demo
+### Walkthrough
 
-On desktop, open Plan from Build. The remaining titles appear and the demo changes in place. On a phone, scroll up to find the previous chapter.
+Go back from Build to Plan. On desktop the window stays put. On a phone the plan is one scroll up.
 
-### Browse the tools
+### Tools
 
-Further down the page, I kept the grid. You can look up a file without knowing anything about checkpoints. On a wide screen, seeing the tools side by side makes it easier to choose.
+File search and checkpoints work independently. Pick either one and the others hold their place.
+
+### Team call
+
+Pick a listener. Only two seats change hands, so you can follow the conversation by shape alone.
 
 ### A way back in
 
 As you scroll, the accordion opens one chapter at a time. The previous caption folds away, leaving its title behind. Stop halfway through and the current caption stays open.
 
-Pick a chapter yourself and all four titles stay in view. I wanted a shortcut to work in both directions. Even if you’re near the end, choosing Plan puts you back at Plan. Scroll down a little and you reach Build again.
+Pick a title in the accordion and all four titles stay in view. I wanted a shortcut to work in both directions. Even if you’re near the end, choosing Plan puts you back at Plan. Scroll down a little and you reach Build again.
 
 ### On a smaller screen
 

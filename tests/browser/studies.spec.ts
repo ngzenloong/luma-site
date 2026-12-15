@@ -35,7 +35,7 @@ test('Brand connects the identity, photographs and rationale', async ({ page }) 
   await page.goto(story('foundations-brand--experience-design'));
   await expect(page.locator('main h1')).toHaveText('One thing at a time');
 });
-test('the layout study keeps the reader in place while switching between the gallery and tools', async ({
+test('the layout study compares the gallery, tools and call without moving the reader', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1250, height: 1100 });
@@ -50,10 +50,21 @@ test('the layout study keeps the reader in place while switching between the gal
   await expect(preview.getByRole('region', { name: 'Plan conversation' })).toBeVisible();
   const task = page.getByRole('group', { name: 'Reading task' });
   const before = await page.evaluate(() => scrollY);
-  await task.getByRole('button', { name: 'Browse the tools' }).click();
+  await task.getByRole('button', { name: 'Tools' }).click();
   await expect(preview.getByRole('region', { name: 'Developer tools' })).toBeInViewport();
-  await expect(task.getByRole('button', { pressed: true })).toHaveText('Browse the tools');
-  await task.getByRole('button', { name: 'Follow the demo' }).click();
+  await expect(task.getByRole('button', { pressed: true })).toHaveText('Tools');
+  await task.getByRole('button', { name: 'Team call' }).click();
+  const call = preview.getByRole('group', { name: 'Team call' });
+  await expect(call).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  await expect(task.getByRole('button', { pressed: true })).toHaveText('Team call');
+  await expect(page.getByRole('link', { name: 'Open full size' })).toHaveAttribute(
+    'href',
+    /#team-call$/,
+  );
+  await call.getByRole('button', { name: 'Design', exact: true }).click();
+  await expect(call).toContainText('Warm coral');
+  await task.getByRole('button', { name: 'Walkthrough' }).click();
   await expect(guide.getByRole('button', { name: copy.features.cloud.heading })).toHaveAttribute(
     'aria-expanded',
     'true',
@@ -69,9 +80,12 @@ test('the embedded phone example scrolls independently of the essay', async ({ p
   const build = preview.getByRole('heading', { name: copy.features.cloud.heading });
   await expect(build).toBeInViewport();
   const controls = page.getByRole('group', { name: 'Reading task' });
-  await controls.getByRole('button', { name: 'Browse the tools' }).click();
+  await controls.getByRole('button', { name: 'Tools' }).click();
   await expect(preview.getByRole('region', { name: 'Developer tools' })).toBeInViewport();
-  await controls.getByRole('button', { name: 'Follow the demo' }).click();
+  await controls.getByRole('button', { name: 'Team call' }).click();
+  await expect(preview.getByRole('group', { name: 'Team call' })).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await controls.getByRole('button', { name: 'Walkthrough' }).click();
   await expect(build).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
