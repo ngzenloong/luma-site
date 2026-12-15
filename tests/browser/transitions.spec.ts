@@ -90,6 +90,31 @@ test('a queued resize uses the newest navigation destination', async ({ page }) 
     .toBe(Math.round(distance * chapterStop(chapterIndex('team'), trackLength)));
 });
 
+test('interrupting a chapter jump without extra scroll keeps the workspace on the ruler', async ({
+  page,
+}) => {
+  await open(page, 'team');
+  const plan = page.locator('.chapter-guide [aria-controls=guide-plan]');
+  await expect(page.locator('.chapter-guide button')).toHaveCount(4);
+  const distance = await tourDistance(page);
+  // Stop on an intermediate chapter. A trackpad can cancel without adding a pixel of travel.
+  const stopped = await plan.evaluate(async (el, distance) => {
+    (el as HTMLButtonElement).click();
+    while (scrollY / distance > 0.65) await new Promise(requestAnimationFrame);
+    window.dispatchEvent(new WheelEvent('wheel'));
+    return scrollY;
+  }, distance);
+  const expected = chapters.findLast((ch) => ch.start <= (stopped / distance) * trackLength)!;
+  expect(['tools', 'cloud']).toContain(expected.key);
+  await settled(page, expected.key);
+  await expect(link(page, expected.link)).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('.chapter-guide button[aria-expanded=true]')).toHaveAttribute(
+    'aria-controls',
+    'guide-' + expected.link,
+  );
+  expect(await page.evaluate(() => scrollY)).toBe(stopped);
+});
+
 test('an interrupted transition restores manual plan state', async ({ page }) => {
   const plan = await open(page, 'plan');
   await plan.locator('[data-field=art]').getByRole('button', { name: 'Prism' }).click();

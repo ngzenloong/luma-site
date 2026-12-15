@@ -28,6 +28,8 @@
   --second-edge: calc(var(--grow) * var(--shelf-second));
   --tool-narrowing: calc(var(--grow) / 2);
   padding-block-end: max(var(--tools-gap-min), calc(0.5 * var(--row)));
+  /* The section already reserves header clearance when the browser follows #more. */
+  scroll-margin-block-start: calc(-1 * var(--site-anchor-clearance));
   padding-block-start: max(var(--site-anchor-clearance), var(--reading-gap));
 }
 .tools-heading {

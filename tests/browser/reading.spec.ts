@@ -229,6 +229,70 @@ test('four monochrome platform marks keep their position as instructions change'
   }
 });
 
+test('leaving a phone chapter pauses playback without hiding the conversation on return', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#plan');
+  const plan = page.locator('[data-route=plan] .instance');
+  await expect(plan).toHaveAttribute('data-playback', 'playing');
+  const header = plan.locator('.discussion-header');
+  await expect(header).toHaveCSS('opacity', '1');
+  await page.locator('[data-route=build]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await expect(plan).toHaveAttribute('data-playback', 'paused');
+  await expect(plan).not.toBeInViewport();
+  await header.evaluate(async (el) => {
+    await Promise.allSettled(el.getAnimations().map((a) => a.finished));
+  });
+  expect(await header.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  await plan.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect(plan).toHaveAttribute('data-playback', 'playing');
+  expect(await header.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+});
+
+test('browser history restores the tool shelf after skipping the tour on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#review');
+  const review = page.getByRole('heading', { name: copy.features.team.heading });
+  await expect(review).toBeInViewport();
+  const skip = page.getByRole('link', { name: 'Skip the tour' });
+  await skip.focus();
+  await page.keyboard.press('Enter');
+  const tools = page.getByRole('heading', { name: 'Developer tools' });
+  await expect(tools).toBeInViewport();
+  await page.goBack();
+  await expect(review).toBeInViewport();
+  await page.goForward();
+  await expect(page).toHaveURL(/#more$/);
+  await expect(tools).toBeInViewport();
+});
+
+test('the call stays at the document edge when the reading layout changes', async ({ page }) => {
+  await page.goto('/#team-call');
+  const call = page.getByRole('group', { name: 'Team call' });
+  await expect(call).toBeInViewport();
+  for (const [width, height] of [
+    [1440, 920],
+    [1440, 710],
+    [820, 1180],
+    [390, 844],
+    [320, 660],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('.showcase')).toHaveAttribute(
+      'data-layout',
+      width >= 1080 ? 'tour' : 'page',
+    );
+    await expect
+      .poll(() => call.evaluate((el) => Math.abs(el.getBoundingClientRect().bottom - innerHeight)))
+      .toBeLessThan(2);
+  }
+});
+
 test('resizing across the tour boundary keeps the tool shelf at its reading position', async ({
   page,
 }) => {

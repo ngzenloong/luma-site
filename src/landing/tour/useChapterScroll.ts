@@ -3,6 +3,7 @@ import { timeline } from '../../demo/rhythm';
 
 import {
   startTransition,
+  useCallback,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
@@ -19,6 +20,7 @@ import {
   desktopTour,
   followReading,
   readChapter,
+  sectionByHash,
   scrollToSection,
   trackLowerSections,
   type ReadingAnchor,
@@ -68,6 +70,13 @@ export function useChapterScroll() {
   const focusNavigation = useRef(false);
   const current = useRef(-1);
   const destination = useRef<number | null>(null);
+  const restoreFrame = useRef(0);
+  const cancel = useCallback(() => {
+    cancelAnimationFrame(restoreFrame.current);
+    approach.current?.kill();
+    approach.current = null;
+    destination.current = null;
+  }, []);
   const lower = useRef<ReadingAnchor | undefined>(undefined);
   useEffect(() => trackLowerSections(pin.current!, lower), []);
   const [presentation, setPresentation] = useState<{
@@ -151,8 +160,7 @@ export function useChapterScroll() {
     const top = scrollPixel(
       trigger.start + (trigger.end - trigger.start) * chapterStop(next, trackLength),
     );
-    approach.current?.kill();
-    approach.current = null;
+    cancel();
     destination.current = Math.max(0, next);
     const smoother = ScrollSmoother.get();
     if (!animate || !smoother || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -183,9 +191,18 @@ export function useChapterScroll() {
     });
     active.sync(trigger);
   }
-  function go(event: MouseEvent<HTMLAnchorElement>, next: number) {
+  function go(event: MouseEvent<HTMLAnchorElement>, next: number | 'more') {
     if (!layout || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
+    if (next === 'more') {
+      const tools = sectionByHash(next);
+      if (!tools) return;
+      cancel();
+      tools.focus({ preventScroll: true });
+      if (location.hash !== '#more') history.pushState(null, '', '#more');
+      scrollToSection(tools);
+      return;
+    }
     navigate(next);
   }
 
@@ -197,12 +214,7 @@ export function useChapterScroll() {
     const lowerOnEntry = lower.current;
     if (layout === 'page') {
       positionOpening(0);
-      const stop = followReading(panel, prior, syncChapter, lower);
-      if (location.hash === '#more' && !lowerOnEntry) {
-        const tools = document.getElementById('more');
-        if (tools) scrollToSection(tools);
-      }
-      return stop;
+      return followReading(panel, prior, syncChapter, lower);
     }
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -340,36 +352,32 @@ export function useChapterScroll() {
     };
     reduced.addEventListener('change', onMotion);
     window.addEventListener('resize', onResize, { passive: true });
-    let restoreFrame = 0;
-    const cancel = () => {
-      // A reader can scroll away from the tools before the initial anchor settles.
-      cancelAnimationFrame(restoreFrame);
-      approach.current?.kill();
-      approach.current = null;
-      destination.current = null;
-    };
-    const cancelByKey = (event: KeyboardEvent) => {
-      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key))
-        cancel();
-    };
-    const showTools = () => {
+    function interrupt() {
+      const moving = approach.current !== null;
       cancel();
-      const el = panel.closest('main')?.querySelector<HTMLElement>('#more');
-      if (el) scrollToSection(el);
+      // A wheel or touch can stop the tween without producing another scroll event.
+      if (moving) sync(scroll);
+    }
+    const cancelByKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key))
+        interrupt();
     };
     const restore = () => {
       const hash = location.hash.slice(1);
       const target = chapterByHash(hash);
-      if (hash === 'more') showTools();
-      else if (target >= 0 || hash === 'top') followHash(target);
+      const section = sectionByHash(hash);
+      if (section) {
+        cancel();
+        scrollToSection(section);
+      } else if (target >= 0 || hash === 'top') followHash(target);
       else if (!hash) followHash(-1);
     };
-    restoreFrame = requestAnimationFrame(() => {
-      if (prior > 0 || lowerOnEntry || location.hash === '#more') ScrollTrigger.refresh();
-      restoreFrame = requestAnimationFrame(() => {
-        if (location.hash === '#more' && !lowerOnEntry) {
-          showTools();
-        } else if (prior > 0 || lowerOnEntry) {
+    restoreFrame.current = requestAnimationFrame(() => {
+      if (prior > 0 || lowerOnEntry || sectionByHash(location.hash.slice(1)))
+        ScrollTrigger.refresh();
+      restoreFrame.current = requestAnimationFrame(() => {
+        if (prior > 0 || lowerOnEntry) {
           if (lowerOnEntry) restoreAnchor(lowerOnEntry);
           else restorePosition(chapterStop(prior, trackLength));
           ScrollTrigger.update();
@@ -377,8 +385,8 @@ export function useChapterScroll() {
         } else if (location.hash) restore();
       });
     });
-    window.addEventListener('wheel', cancel, { passive: true });
-    window.addEventListener('touchstart', cancel, { passive: true });
+    window.addEventListener('wheel', interrupt, { passive: true });
+    window.addEventListener('touchstart', interrupt, { passive: true });
     window.addEventListener('keydown', cancelByKey);
     window.addEventListener('hashchange', restore);
     return () => {
@@ -392,12 +400,12 @@ export function useChapterScroll() {
       panel.style.removeProperty('translate');
       scene.current = null;
       manualChapter.current = null;
-      window.removeEventListener('wheel', cancel);
-      window.removeEventListener('touchstart', cancel);
+      window.removeEventListener('wheel', interrupt);
+      window.removeEventListener('touchstart', interrupt);
       window.removeEventListener('keydown', cancelByKey);
       window.removeEventListener('hashchange', restore);
     };
-  }, [layout]);
+  }, [layout, cancel]);
 
   return {
     header,
