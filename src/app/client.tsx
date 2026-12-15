@@ -1,4 +1,5 @@
 import '../ui/foundations/globals.css';
+import { useEffect } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import type { LandingCopy } from '../content/schema';
 import { reloadIfUpdated } from './recover-import';
@@ -17,4 +18,13 @@ if (document.readyState === 'loading') {
 const host = document.getElementById('app')!;
 const copy: LandingCopy = JSON.parse(document.getElementById('page-data')!.textContent!);
 const { Landing } = await import('../landing/Landing');
-hydrateRoot(host, <Landing copy={copy} />);
+
+function App() {
+  useEffect(() => {
+    // Let the first client effects apply browser preferences before handling input.
+    queueMicrotask(() => document.dispatchEvent(new Event('luma:hydrated')));
+  }, []);
+  return <Landing copy={copy} />;
+}
+
+hydrateRoot(host, <App />);
