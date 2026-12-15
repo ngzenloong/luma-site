@@ -65,6 +65,45 @@ test('the overview opens first and links to each top-level section', async ({ pa
   await expect(directory).toBeVisible();
 });
 
+for (const updated of [true, false]) {
+  test(
+    updated
+      ? 'an old Storybook tab recovers the requested story after deployment'
+      : 'a missing module in the same build stays visible without a reload loop',
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 1650 });
+      let loads = 0;
+      await page.route('**/storybook/iframe.html*', async (route) => {
+        if (!route.request().isNavigationRequest()) return route.continue();
+        loads++;
+        if (!updated || loads > 1) return route.continue();
+        const response = await route.fetch();
+        // Give the open tab a different module URL without building Storybook twice.
+        const body = (await response.text()).replace(/(src="[^"]+\.js)"/g, '$1?previous"');
+        await route.fulfill({ response, body });
+      });
+      await page.route('**/storybook/assets/Field.stories-*.js', (route) =>
+        loads === 1 ? route.fulfill({ status: 404 }) : route.continue(),
+      );
+      const preview = page.frameLocator('#storybook-preview-iframe');
+      await page.goto('/storybook/?path=/story/overview--overview');
+      await expect(preview.getByRole('navigation', { name: 'Design system' })).toBeVisible();
+      await page.getByRole('row', { name: 'Text field', exact: true }).click();
+      await page.getByRole('row', { name: 'Single line', exact: true }).click();
+      await expect(page).toHaveURL(/components-text-field--labeled/);
+      if (updated) {
+        await expect(preview.getByRole('textbox', { name: 'Button label' })).toBeVisible();
+        expect(loads).toBe(2);
+      } else {
+        await expect(
+          preview.getByText(/Failed to fetch dynamically imported module/).first(),
+        ).toBeVisible();
+        expect(loads).toBe(1);
+      }
+    },
+  );
+}
+
 test('Link stories bind real props to controls, preview, code and press events', async ({
   page,
 }) => {
@@ -92,7 +131,9 @@ test('Link stories bind real props to controls, preview, code and press events',
     }[kind];
     await panel.locator('[name=label]').fill(label);
     await expect(link).toHaveText(label);
-    await panel.locator('[name=href]').fill(href);
+    const destination = panel.locator('[name=href]');
+    await destination.fill(href);
+    await destination.press('Tab');
     await expect(link).toHaveAttribute('href', href);
     await page.getByRole('tab', { name: 'Code', exact: true }).click();
     await expect(panel).toContainText('kind="' + kind + '"');

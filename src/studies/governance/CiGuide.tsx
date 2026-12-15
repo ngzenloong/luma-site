@@ -84,6 +84,14 @@ export function CiGuide() {
             </dd>
           </div>
           <div>
+            <dt>Open tabs</dt>
+            <dd>
+              Switch stories across a deployment. If a requested module disappears, the page checks
+              for a new build and returns to the selected story. A missing file in the same build
+              must surface an error without a reload loop.
+            </dd>
+          </div>
+          <div>
             <dt>System parity</dt>
             <dd>
               Open every story, follow internal links and compare shared controls, typography,
