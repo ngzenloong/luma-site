@@ -96,7 +96,10 @@ jobs:
                 (.stats | "**\(.expected) passed** · \(.unexpected) failed · \(.skipped) skipped · \(.flaky) flaky\n"),
                 (.suites[] |
                   [.. | objects | .specs? // empty | .[]] as $specs |
-                  "<details><summary>\(.title | sub("\\.spec\\.ts$"; "") | gsub("-"; " ") | @html) · \($specs | length) cases</summary><ul>",
+                  (.title | sub("\\.spec\\.ts$"; "") | gsub("-"; " ") | @html) as $suite |
+                  ($specs | length) as $count |
+                  ($specs | map(select(.ok | not)) | length) as $failed |
+                  "<details><summary>\($suite) · \($count) \(if $count == 1 then "case" else "cases" end)\(if $failed > 0 then " · \($failed) failed" else "" end)</summary><ul>",
                   ($specs[] | "<li>\(if .ok then "" else "<strong>Failed</strong> · " end)\(.title | @html)</li>"),
                   "</ul></details>\n")
               ' "$RUNNER_TEMP/browser.json"
