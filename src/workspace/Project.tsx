@@ -193,9 +193,10 @@ export function useProject() {
   if (!project) throw Error('Missing gallery session');
   return project;
 }
-const stay = () => {};
 export function useVisit() {
-  return useContext(Navigation).visit ?? stay;
+  const { visit } = useContext(Navigation);
+  if (!visit) throw Error('A workspace needs chapter navigation');
+  return visit;
 }
 export const demoButtons = {
   header: { variant: 'service', serviceStatus: 'running', size: 'md' },

@@ -16,7 +16,7 @@ export default meta;
 
 const placements = [
   ['header', 'In the header, a green dot signals that the workspace is available.'],
-  ['menu', 'In the phone menu, the same action has a larger touch area.'],
+  ['menu', 'In the phone menu, the label gets more room.'],
   ['reply', 'Inside a reply, the action sits on the text baseline. The message comes first.'],
   ['closing', 'At the end of the tour, the primary action takes the lead.'],
 ] as const;
@@ -39,8 +39,8 @@ export const AcrossSurfaces: StoryObj<typeof meta> = {
       <header className="kit-heading">
         <h1>One action, four contexts</h1>
         <p>
-          The marketing page and the product use the same button and open the same workspace. Start
-          a draft in one, press Escape, then open another. Your draft follows you.
+          Open the demo from the header button and start a draft. Press Escape, then try the button
+          from a reply. Both come from the same component and take you back to your draft.
         </p>
       </header>
       <GuestProject copy={copy}>

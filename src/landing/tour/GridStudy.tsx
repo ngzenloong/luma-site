@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ViewSwitcher } from '../../ui/view-switcher/ViewSwitcher';
 import { Link } from '../../ui/link/Link';
 import { Button } from '../../ui/button/Button';
-import { LandingSpecimen, landingStory } from '../LandingSpecimen';
+import { LandingSpecimen, landingStory, visitSection } from '../LandingSpecimen';
 import './grid-study.css';
 
 const viewports = [
@@ -37,7 +37,6 @@ function useLayoutReadout(doc: Document | undefined) {
     const embedded = view.document;
     let frame = 0;
     const layoutObserver = new MutationObserver(schedule);
-    const mountObserver = new MutationObserver(bind);
     function update() {
       frame = 0;
       const header = embedded.querySelector<HTMLElement>('.site-header');
@@ -71,25 +70,19 @@ function useLayoutReadout(doc: Document | undefined) {
     function schedule() {
       if (!frame && view) frame = view.requestAnimationFrame(update);
     }
-    function bind() {
-      const header = embedded.querySelector('.site-header');
-      const scene = embedded.querySelector('.showcase');
-      if (!header || !scene) return;
-      mountObserver.disconnect();
-      layoutObserver.observe(header, { attributes: true, attributeFilter: ['style'] });
-      layoutObserver.observe(scene, {
-        attributes: true,
-        attributeFilter: ['data-layout', 'data-intro', 'data-chapter'],
-      });
-      schedule();
-    }
-    mountObserver.observe(embedded.body, { childList: true, subtree: true });
-    bind();
+    const header = embedded.querySelector('.site-header');
+    const scene = embedded.querySelector('.showcase');
+    if (!header || !scene) return;
+    layoutObserver.observe(header, { attributes: true, attributeFilter: ['style'] });
+    layoutObserver.observe(scene, {
+      attributes: true,
+      attributeFilter: ['data-layout', 'data-intro', 'data-chapter'],
+    });
+    schedule();
     view.addEventListener('resize', schedule);
     return () => {
       view.cancelAnimationFrame(frame);
       view.removeEventListener('resize', schedule);
-      mountObserver.disconnect();
       layoutObserver.disconnect();
     };
   }, [doc]);
@@ -110,7 +103,7 @@ export function GridStudy() {
   }, [doc, overlay]);
 
   function visit(chapter: 'top' | 'plan') {
-    doc?.querySelector<HTMLAnchorElement>('.site-header a[href="#' + chapter + '"]')?.click();
+    if (doc) visitSection(doc, chapter);
   }
 
   return (
@@ -167,7 +160,7 @@ export function GridStudy() {
         </div>
         <div>
           <dt>Header navigation</dt>
-          <dd>{layout?.navigation ?? '—'}</dd>
+          <dd>{layout?.navigation ?? 'Loading'}</dd>
         </div>
       </dl>
       <p className="grid-caption">
@@ -175,7 +168,7 @@ export function GridStudy() {
           ? layout.firstColumn === 3
             ? 'On wide screens, two outer columns on each side keep the headline and workspace together. Navigation stays on column three.'
             : 'Follow Plan. The navigation moves from column two to three as the guide takes the first two columns.'
-          : 'The five chapters stack vertically. Each introduction stays with its workspace.'}
+          : 'The page scrolls normally. Each caption sits above its example.'}
       </p>
       <Link kind="external" href={landingStory + '&grid=1'} label="Open full-size grid" />
     </section>

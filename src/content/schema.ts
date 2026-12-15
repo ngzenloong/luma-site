@@ -50,9 +50,13 @@ export type FeatureCopy = LandingCopy['features']['desktop'];
 
 export class LandingValidationError extends Error {}
 
+export function describeIssue({ path, message }: { path: PropertyKey[]; message: string }) {
+  return path.length ? path.join('.') + ' · ' + message : message;
+}
+
 export function validateLanding(value: unknown) {
   const result = landingSchema.safeParse(value);
   if (result.success) return result.data;
-  const issues = result.error.issues.map((issue) => issue.path.join('.') + ' — ' + issue.message);
+  const issues = result.error.issues.map(describeIssue);
   throw new LandingValidationError('Check the landing page content.\n' + issues.join('\n'));
 }

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { GuestProject } from '../GuestProject';
-import { Workspace as Workbench } from '../Workspace';
+import { WorkspaceExample } from '../WorkspaceExample';
 import { ToolWindow } from '../tools/ToolWindow';
 import { Button } from '../../ui/button/Button';
-import { useDemoAction } from '../Project';
+import { demoButtons, useDemoAction } from '../Project';
 import copy from '../../content/landing.json';
 import { Specimen } from '../../../.storybook/Specimen';
 
@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>;
 
 function DemoAction() {
   const demo = useDemoAction();
-  return demo && <Button {...demo} variant="service" serviceStatus="running" />;
+  return demo && <Button {...demo} {...demoButtons.header} />;
 }
 
 export const Workspace: Story = {
@@ -28,9 +28,7 @@ export const Workspace: Story = {
       note="The project, current branch and playback controls."
     >
       <div className="kit-workspace">
-        <GuestProject copy={copy}>
-          <Workbench scene="desktop" initialStep={4} autoPlay={false} />
-        </GuestProject>
+        <WorkspaceExample scene="desktop" initialStep={4} />
       </div>
     </Specimen>
   ),
@@ -52,7 +50,11 @@ export const Dialog: Story = {
 
 export const Tool: Story = {
   render: () => (
-    <Specimen section="Patterns" title="Tool toolbar" note="The tool name and playback control.">
+    <Specimen
+      section="Patterns"
+      title="Tool window"
+      note="Pause the example or replay it from the title bar."
+    >
       <div className="kit-mini">
         <ToolWindow scene="search" autoPlay={false} />
       </div>

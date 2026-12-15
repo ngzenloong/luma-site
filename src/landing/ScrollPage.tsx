@@ -2,7 +2,7 @@ import { timeline } from '../demo/rhythm';
 
 import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
 import gsap from 'gsap';
-import { desktopTour } from './tour/reading';
+import { desktopTour, scrollToSection } from './tour/reading';
 import { watchFades } from './tour/chapterMotion';
 import { chapters } from '../demo/chapters';
 
@@ -129,21 +129,19 @@ export function ScrollPage({ children, onHome }: { children: ReactNode; onHome: 
         return;
       }
       if (location.hash !== hash) history.pushState(null, '', hash);
-      const smoother = ScrollSmoother.get();
-      if (smoother) {
-        smoother.scrollTo(el, true, 'top 5%');
-        return;
-      }
       const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches
         ? 'instant'
         : 'smooth';
-      el.scrollIntoView({ behavior });
+      scrollToSection(el, behavior);
     };
+    const skip = document.querySelector<HTMLAnchorElement>('.site-header .skip');
+    skip?.addEventListener('click', links);
     host.addEventListener('click', links);
     return () => {
       cancelAnimationFrame(ready);
       clearTimeout(setup);
       stopFades();
+      skip?.removeEventListener('click', links);
       host.removeEventListener('click', links);
       document.documentElement.removeAttribute('data-grid');
       media.removeEventListener('change', changeLayout);

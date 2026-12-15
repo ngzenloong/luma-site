@@ -7,6 +7,14 @@ description: "Generate a new agent identity in luma’s visual language. Use det
 
 Give each role a recognizable silhouette. A shared spectrum, soft edges and one bright focal point keep it in the luma family.
 
+## Design influences
+
+**Thomas Wilfred** composed with light over time. In the [Yale film of Lumia Suite, Opus 158](https://youtu.be/h4PxDv_CFS4), follow one patch of light. Notice when you begin to anticipate its next turn. For an interactive form, test approach and release separately. In luma, Halo follows the pointer promptly and takes longer to settle after it leaves. The figure must also read when motion is reduced. [Getty documents how the work was built and filmed](https://www.getty.edu/publications/keepitmoving/case-studies/4-snow/).
+
+**Vera Molnár** used gaps in a field of lines in her [Interruptions series](https://dam.org/museum/artists_ui/artists/molnar-vera/interruptions/). Look for a shape made by missing marks. Try keeping the spacing and palette fixed while changing where each band stops. In Prism, the opening needs to stay clear when the drawing shrinks to an icon. Check it before adding any glow.
+
+These are two ways to study a new drawing. The examples below are starting points for other silhouettes.
+
 ## Design a new agent
 
 1. Define the role and one quality to express. Translate that quality into a shape decision, such as an open center, a compact fold or a wider reach.

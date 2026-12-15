@@ -12,7 +12,7 @@ export default meta;
 const sections = [
   {
     name: 'Brand',
-    description: 'Shape, color and timing let a voice feel familiar before you read its name.',
+    description: 'A silhouette identifies a speaker. How it moves tells you it’s listening.',
     links: [
       ['Design intent', 'foundations-brand--identity'],
       ['Drawing with light', 'foundations-brand--agent-signatures'],
@@ -20,15 +20,16 @@ const sections = [
   },
   {
     name: 'Experiences',
-    description: 'Follow a brief into the workspace. Change a decision and inspect the result.',
+    description: 'Compare the chapter gallery with the tools further down the landing page.',
     links: [
-      ['Team chat', 'product-workbench--team-chat'],
-      ['Review a change', 'product-workbench--pull-request'],
+      ['One thing at a time', 'foundations-brand--experience-design'],
+      ['Reading rhythm', 'foundations-brand--rhythm'],
+      ['Inside the demo', 'product-workbench--team-chat'],
     ],
   },
   {
     name: 'Agent workflow',
-    description: 'Give an agent repeatable design instructions, then try an edit.',
+    description: 'Read the instructions I give a coding agent for layout and light.',
     links: [
       ['Spatial composition', 'skills--spatial-composition'],
       ['Light forms', 'skills--luma-light-forms'],
@@ -37,8 +38,7 @@ const sections = [
   },
   {
     name: 'Governance',
-    description:
-      'Try a change that looks right but fails a rule. See what still needs human review.',
+    description: 'Two gaps can look identical. Change the icon size to find out which one holds.',
     links: [
       ['Guardrails', 'governance--review'],
       ['CI and merge checks', 'governance--ci'],
@@ -55,8 +55,7 @@ const sections = [
   },
   {
     name: 'Components',
-    description:
-      'Compare how the site and the product use the same controls at different densities.',
+    description: 'See how Try luma fits into a header, a conversation and the final invitation.',
     links: [
       ['Across surfaces', 'brand-surfaces--across-surfaces'],
       ['Button', 'components-button--primary'],
@@ -65,7 +64,7 @@ const sections = [
   },
   {
     name: 'Patterns',
-    description: 'Trace a choice through the plan, the files and the drawing.',
+    description: 'Choose a gesture and watch the plan, the hint and the light change together.',
     links: [
       ['Agent handoff', 'components-field--plan-answers'],
       ['Command line', 'components-field--terminal'],
@@ -81,16 +80,16 @@ export const Overview: StoryObj<typeof meta> = {
           <BrandText animate /> Design system
         </h1>
         <div className="kit-line">
-          <Link {...storyLink('governance--review')} label="Guardrails" />
-          <Link {...storyLink('site--tour')} label="Try the demo" />
+          <Link {...storyLink('foundations-brand--experience-design')} label="Why this layout?" />
+          <Link {...storyLink('site--tour')} label="View landing page" />
         </div>
       </header>
       <div className="system-intro">
         <h2>Can light show attention?</h2>
         <p>
-          I wanted intelligence to feel present without giving it a face. A light leans toward your
-          pointer, then takes a moment to settle. That response became the starting point for luma’s
-          identity, its website and the interface inside it.
+          When a light leans toward my pointer, I get the feeling something has noticed me. On
+          luma’s landing page, I also had to decide when that light should recede so I could follow
+          the demo.
         </p>
       </div>
       <div className="system-lights">

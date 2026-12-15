@@ -13,6 +13,7 @@ export const sources = {
   skyspace: 'https://www.pomona.edu/museum/collections/james-turrell-skyspace',
   film: 'https://youtu.be/h4PxDv_CFS4',
   wilfred: 'https://www.getty.edu/publications/keepitmoving/case-studies/4-snow/',
+  interruptions: 'https://dam.org/museum/artists_ui/artists/molnar-vera/interruptions/',
   molnar:
     'https://commons.wikimedia.org/wiki/File:Vera_Molnar._Interruptions_%C3%A0_recouvrements_from_1969.jpg',
   publicDomain: 'https://creativecommons.org/publicdomain/zero/1.0/',

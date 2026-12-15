@@ -21,6 +21,22 @@
   color: var(--silver);
   max-inline-size: var(--measure-detail);
 }
+.experience-study {
+  display: grid;
+  gap: var(--space-5);
+  margin-block: var(--space-8) var(--space-12);
+}
+.experience-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.experience-study > p {
+  max-inline-size: var(--measure-editor);
+  text-wrap: pretty;
+}
 .folio-section,
 .folio-pair {
   display: grid;

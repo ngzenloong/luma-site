@@ -1,20 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../../ui/button/Button';
-import { LandingSpecimen } from '../LandingSpecimen';
+import { LandingSpecimen, visitSection } from '../LandingSpecimen';
 const openingPhases = ['text', 'light', 'workspace'];
 
 export function OpeningStudy() {
   const [revision, setRevision] = useState(0);
   const [doc, setDocument] = useState<Document>();
   const [phase, setPhase] = useState('text');
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    const viewport = matchMedia('(max-width: 720px)');
-    const update = () => setCompact(viewport.matches);
-    update();
-    viewport.addEventListener('change', update);
-    return () => viewport.removeEventListener('change', update);
-  }, []);
   useEffect(() => {
     if (!doc) return;
     function read() {
@@ -22,12 +14,9 @@ export function OpeningStudy() {
       if (next) setPhase(next);
     }
     const observer = new MutationObserver(read);
-    observer.observe(doc.body, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: ['data-opening', 'data-layout'],
-    });
+    const showcase = doc.querySelector('.showcase');
+    if (!showcase) return;
+    observer.observe(showcase, { attributes: true, attributeFilter: ['data-opening'] });
     read();
     return () => observer.disconnect();
   }, [doc]);
@@ -52,7 +41,7 @@ export function OpeningStudy() {
             variant="ghost"
             isDisabled={!doc}
             onPress={() => {
-              doc?.querySelector<HTMLAnchorElement>('.site-header a[href="#plan"]')?.click();
+              if (doc) visitSection(doc, 'plan');
             }}
           />
         </div>
@@ -64,12 +53,7 @@ export function OpeningStudy() {
           ))}
         </ol>
       </div>
-      <LandingSpecimen
-        width={compact ? 390 : 1440}
-        height={compact ? 844 : 900}
-        revision={revision}
-        onDocument={setDocument}
-      />
+      <LandingSpecimen revision={revision} onDocument={setDocument} />
     </section>
   );
 }

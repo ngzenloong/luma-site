@@ -1,25 +1,53 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Chapter } from '../demo/chapters';
 import './landing-specimen.css';
 
 export const landingStory = './iframe.html?id=site--tour&viewMode=story';
 
+export function visitSection(doc: Document, target: Chapter['link'] | 'top' | 'more') {
+  doc.querySelector<HTMLAnchorElement>('.site-header a[href="#' + target + '"]')?.click();
+}
+
 type Props = {
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
+  start?: Chapter['link'];
   revision?: number;
-  onDocument: (document: Document) => void;
+  onDocument?: (document: Document) => void;
 };
 
-export function LandingSpecimen({ width, height, revision, onDocument }: Props) {
+export function LandingSpecimen({ width, height, start, revision, onDocument }: Props) {
   const slot = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
+  const [page, setPage] = useState<Document>();
+  // Storybook mounts the story after the iframe load event.
+  useEffect(() => {
+    if (!page || !onDocument) return;
+    const ready = () => {
+      if (!page.querySelector('.showcase[data-layout]')) return;
+      observer.disconnect();
+      onDocument(page);
+    };
+    const observer = new MutationObserver(ready);
+    observer.observe(page.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-layout'],
+    });
+    ready();
+    return () => observer.disconnect();
+  }, [page, onDocument]);
+  const [size, setSize] = useState({ width: 0, height: 0, scale: 0 });
 
   useLayoutEffect(() => {
     const element = slot.current!;
     const style = getComputedStyle(element);
     const maxHeight = parseFloat(style.getPropertyValue('--specimen-panel'));
     function fit(inlineSize: number) {
-      setScale(Math.min(1, inlineSize / width, maxHeight / height));
+      const compact = inlineSize <= 720;
+      const w = width ?? (compact ? 390 : 1440);
+      const h = height ?? (compact ? 844 : 900);
+      setSize({ width: w, height: h, scale: Math.min(1, inlineSize / w, maxHeight / h) });
     }
     fit(element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
     const resize = new ResizeObserver(([entry]) => fit(entry.contentRect.width));
@@ -29,21 +57,21 @@ export function LandingSpecimen({ width, height, revision, onDocument }: Props) 
 
   return (
     <div className="landing-specimen" ref={slot}>
-      {scale > 0 && (
+      {size.scale > 0 && (
         <div
           className="landing-specimen-viewport"
-          style={{ width: width * scale, height: height * scale }}
+          style={{ width: size.width * size.scale, height: size.height * size.scale }}
         >
           <iframe
             key={revision}
-            src={landingStory + '&globals=a11y.manual:!true'}
+            src={landingStory + '&globals=a11y.manual:!true' + (start ? '#' + start : '')}
             title="Luma landing page"
-            width={width}
-            height={height}
-            style={{ transform: 'scale(' + scale + ')' }}
+            width={size.width}
+            height={size.height}
+            style={{ transform: 'scale(' + size.scale + ')' }}
             onLoad={(event) => {
               const doc = event.currentTarget.contentDocument;
-              if (doc) onDocument(doc);
+              if (doc) setPage(doc);
             }}
           />
         </div>

@@ -19,6 +19,7 @@ import {
   desktopTour,
   followReading,
   readChapter,
+  scrollToSection,
   trackLowerSections,
   type ReadingAnchor,
 } from './reading';
@@ -197,8 +198,10 @@ export function useChapterScroll() {
     if (layout === 'page') {
       positionOpening(0);
       const stop = followReading(panel, prior, syncChapter, lower);
-      if (location.hash === '#more' && !lowerOnEntry)
-        panel.closest('main')?.querySelector('#more')?.scrollIntoView({ behavior: 'instant' });
+      if (location.hash === '#more' && !lowerOnEntry) {
+        const tools = document.getElementById('more');
+        if (tools) scrollToSection(tools);
+      }
       return stop;
     }
 
@@ -352,9 +355,7 @@ export function useChapterScroll() {
     const showTools = () => {
       cancel();
       const el = panel.closest('main')?.querySelector<HTMLElement>('#more');
-      const smoother = ScrollSmoother.get();
-      if (el && smoother) smoother.scrollTo(el, false, 'top 4%');
-      else el?.scrollIntoView({ behavior: 'instant' });
+      if (el) scrollToSection(el);
     };
     const restore = () => {
       const hash = location.hash.slice(1);
