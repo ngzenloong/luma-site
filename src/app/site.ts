@@ -1,7 +1,11 @@
 // One public origin for prerendered pages, share cards and the crawler files.
 export const homeUrl = 'https://luma.zhenlong.design/';
 export const repositoryUrl = 'https://github.com/ngzenloong/luma-site';
-export const linkedInUrl = 'https://www.linkedin.com/in/zhenlongwu/';
+export const author = { label: 'Zhenlong', href: 'https://zhenlong.design/' };
+export const linkedInProfile = {
+  label: 'Zhenlong on LinkedIn',
+  href: 'https://www.linkedin.com/in/zhenlongwu/',
+};
 export const installCommand = 'npm install -g @luma/cli';
 export const systemUrl = homeUrl + 'storybook/';
 export const sharePath = 'brand/luma-share.png';

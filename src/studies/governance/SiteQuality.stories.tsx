@@ -16,10 +16,10 @@ export const SiteQuality: StoryObj<typeof meta> = {
   render: () => (
     <main className="kit governance">
       <header className="kit-heading">
-        <h1>Before the first click</h1>
+        <h1>SEO, accessibility and page size</h1>
         <p>
-          This is the image and copy a shared link can show. CI checks what reaches the browser
-          before the interactive demo loads.
+          This preview uses the landing page’s Open Graph image, title and description. CI reads
+          them from the initial HTML with JavaScript disabled.
         </p>
       </header>
       <section className="review-pair">
@@ -29,41 +29,45 @@ export const SiteQuality: StoryObj<typeof meta> = {
           <p>{copy.description}</p>
           <div className="kit-line">
             <Link kind="external" href={homeUrl + 'sitemap.xml'} label="Sitemap" />
-            <Link kind="external" href={homeUrl + 'robots.txt'} label="Crawler rules" />
+            <Link kind="external" href={homeUrl + 'robots.txt'} label="robots.txt" />
           </div>
         </div>
       </section>
       <section className="review-checks">
-        <h2>What a reviewer can verify</h2>
+        <h2>What CI checks</h2>
         <dl>
           <div>
-            <dt>Search and sharing</dt>
+            <dt>Search</dt>
             <dd>
-              Both the landing page and design system have public URLs. The story frames stay out of
-              search. CI reads the HTML before JavaScript runs and checks the canonical links,
-              structured data and share image. The final crop depends on the social app.
+              The sitemap lists the landing page and Storybook. Playwright checks their canonical
+              URLs, the landing page’s JSON-LD and the <code>noindex</code> tag on Storybook’s
+              iframe.
             </dd>
           </div>
           <div>
-            <dt>Keyboard and touch</dt>
+            <dt>Link previews</dt>
             <dd>
-              Press Tab, then Enter to skip the tour. Open the workspace and press Escape to check
-              where focus returns. CI checks target sizes, landmarks and reduced motion. Listen to
-              the conversation with a screen reader to judge the reading order.
+              Both pages must reference the same 1200 × 630 PNG. The test checks Open Graph tags,
+              image alt text and the Twitter card type. Check the crop in the app where you share
+              the link.
             </dd>
           </div>
           <div>
-            <dt>First load</dt>
+            <dt>Accessibility</dt>
             <dd>
-              The heading arrives in HTML. The browser loads its fonts alongside the workspace. CI
-              enforces the download limits below. A real device still tells you how quickly the page
-              responds.
+              Playwright tests keyboard navigation, touch targets and reduced motion. Axe checks
+              selected screens. In the preview, press Escape to close the workspace and check where
+              focus returns. Use a screen reader to check the order of chat messages.
             </dd>
           </div>
         </dl>
       </section>
       <section className="review-inputs">
-        <h2>First load limits</h2>
+        <h2>First load size limits</h2>
+        <p>
+          Playwright records scripts and styles until the chat input appears. CI measures their gzip
+          sizes and counts preloaded font bytes separately. Exceeding any limit fails the test.
+        </p>
         <dl className="budget-values">
           <div>
             <dt>Scripts, gzip</dt>
@@ -80,7 +84,7 @@ export const SiteQuality: StoryObj<typeof meta> = {
         </dl>
         <div className="kit-line">
           <Link {...storyLink('site--tour')} label="Try the landing page" />
-          <Link kind="external" href={sources.verification} label="Check the latest run" />
+          <Link kind="external" href={sources.verification} label="GitHub Actions" />
         </div>
       </section>
     </main>

@@ -32,3 +32,18 @@ export type NoInjectedButtonChildren = MustBeNever<
 export type OnlyInternalLinksHaveDirection = MustBeNever<
   NonNullable<Exclude<ComponentProps<typeof Link>, { kind: 'internal' }>['direction']>
 >;
+
+export type OnlyIconLinksAcceptGlyphs = MustBeNever<
+  NonNullable<Exclude<ComponentProps<typeof Link>, { variant: 'icon' }>['icon']>
+>;
+
+export type MenuOwnsItsGlyphSize = MustBeNever<
+  Extract<
+    { size: 'menu'; iconSize: 'lg'; 'aria-label': string; children: string },
+    ComponentProps<typeof IconButton>
+  >
+>;
+
+export type OnlyParticipantsAndSpeakersCanBeActive = MustBeNever<
+  NonNullable<Exclude<ComponentProps<typeof Bot>, { size: 'participant' | 'speaker' }>['active']>
+>;

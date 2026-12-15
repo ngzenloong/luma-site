@@ -64,6 +64,7 @@ const config = {
         'Governance',
         [
           'How changes ship',
+          'Component governance',
           'CI and merge checks',
           'Site quality',
           'Spacing rules',

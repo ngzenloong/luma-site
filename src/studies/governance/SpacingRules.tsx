@@ -32,10 +32,10 @@ export function SpacingRules() {
   return (
     <main className="kit governance">
       <header className="kit-heading">
-        <h1>What sets the gap?</h1>
+        <h1>Spacing tokens</h1>
         <p>
-          All three choices start with the same gap. Enlarge the icons, then change the rule. Only
-          one keeps the gap independent and follows the spacing scale.
+          Drag the slider to enlarge the icons. Switch between the three CSS values for{' '}
+          <code>gap</code> and watch the distance between them.
         </p>
       </header>
       <div className="review-pair">
@@ -54,10 +54,10 @@ export function SpacingRules() {
           />
           <p>
             {fixed
-              ? 'A fixed length bypasses the shared scale. Use a spacing token so the gap follows future changes to that scale.'
+              ? 'The gap stays fixed, but a change to the spacing token would have no effect. CI rejects the hardcoded length.'
               : coupled
-                ? 'The gap follows the icon. Enlarging a glyph would also move its neighbor. Give the gap a spacing token.'
-                : 'The gap follows the spacing scale. The icons can grow independently.'}
+                ? 'The gap grows with the icon. CI rejects icon size tokens in spacing properties.'
+                : 'The gap uses the spacing token. Resizing the icons leaves it unchanged.'}
           </p>
         </div>
         <figure className="spacing-study">
@@ -81,8 +81,8 @@ export function SpacingRules() {
         </figure>
       </div>
       <p>
-        The illustration uses a magnified scale. The numbers show the CSS sizes, and the verdict
-        uses the same two rules as CI.
+        The diagram is enlarged. The labels show CSS pixels. This example and <code>npm test</code>{' '}
+        run the same two checks on the declaration above.
       </p>
       <Link {...storyLink('foundations--space-and-shape')} label="Explore space and shape" />
     </main>

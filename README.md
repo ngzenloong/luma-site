@@ -39,7 +39,7 @@ In [Across surfaces](https://luma.zhenlong.design/storybook/?path=/story/brand-s
 - **Appearance** belongs to the component. Reuse an existing prop first. If the job stays the same but the presentation changes, add a typed variant. Keep a pattern local when it only applies to one feature, like the file, checkpoint and task rows.
 - **Behavior** determines the element. A profile is still a link when only its icon is visible. Opening a dialog is a button action.
 
-Try the [external link](https://luma.zhenlong.design/storybook/?path=/story/components-link--external). Switch between text, icon and the two button styles. The name and URL stay put. Only the relevant props should appear in Controls and Code.
+[Component governance](https://luma.zhenlong.design/storybook/?path=/story/governance--components) traces three fixes from the original mistake to the check that protects it. Switch a profile link back to text, resize a menu icon and move a speaker into the agent list.
 
 ## Review a change
 
@@ -51,7 +51,7 @@ I keep two kinds of guidance in [Storybook](https://luma.zhenlong.design/storybo
 
 [CI and merge checks](https://luma.zhenlong.design/storybook/?path=/story/governance--ci) explains the four required jobs. Each checks the repository and downloads, runs lint, formatting and system tests, then type-checks and builds both surfaces. Only the Chrome tests are split. Expand a suite in the [run summary](https://github.com/ngzenloong/luma-site/actions/workflows/verify.yml) to see individual cases. Review the screenshots and Vercel preview for visual balance and motion.
 
-[Design system checks](tests/design-system.test.mjs) run in `npm test` and flag private style hooks used outside their owner, direct appearance overrides and radio controls with only one literal option. TypeScript checks prop combinations at build time. [Browser tests](tests/browser/design-system.spec.ts) switch variants in the same story and check the rendered result. Reviewers decide whether a new variant belongs in the shared component.
+[System tests](tests/design-system.test.mjs) flag private CSS overrides and single-option radio controls. [TypeScript checks](tests/controls.types.ts) fail if a component accepts invalid props. [Playwright](tests/browser/design-system.spec.ts) switches variants in the same story and checks the DOM and generated JSX.
 
 ## Run locally
 

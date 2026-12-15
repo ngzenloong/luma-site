@@ -192,12 +192,73 @@ test('Link examples navigate and download without changing the control type', as
   await link.press('Enter');
   await expect(page).toHaveURL(/path=\/story\/foundations-brand--identity/);
 });
+test('Component governance connects each decision to its live control and verification', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(story('governance--components'));
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const testLink = page.getByRole('link', { name: 'View the test' });
+  const profile = page.getByRole('link', { name: 'Zhenlong on LinkedIn' });
+  await page.evaluate(() => document.fonts.ready);
+  const credit = page.getByRole('link', { name: 'Zhenlong', exact: true });
+  // Keyboard focus can scroll the frame. Compare positions in the document.
+  const centerY = (element: Element) => {
+    const box = element.getBoundingClientRect();
+    return box.top + window.scrollY + box.height / 2;
+  };
+  const initialCredit = await credit.evaluate(centerY);
+  const url = await profile.getAttribute('href');
+  expect(url).toBeTruthy();
+  await button('Text').press('Enter');
+  await expect(profile).toHaveText('Zhenlong on LinkedIn');
+  const textCredit = await credit.evaluate(centerY);
+  expect(textCredit).toBeCloseTo(initialCredit, 0);
+  expect(Math.abs((await profile.evaluate(centerY)) - textCredit)).toBeLessThanOrEqual(1);
+  await button('Icon').click();
+  await expect(profile.locator('svg')).toHaveAttribute('data-icon', 'linkedin');
+  await expect(profile).toHaveAttribute('href', url!);
+  await button('Show code').click();
+  const diff = page.locator('#case-diff');
+  await expect(diff).toContainText('inline-radio');
+  const profileTest = await testLink.getAttribute('href');
+  expect(profileTest).toContain('design-system.spec.ts#L');
+  await button('Mobile menu').click();
+  await expect(diff).toContainText('size="menu"');
+  await expect(testLink).not.toHaveAttribute('href', profileTest!);
+  const menu = button('Menu');
+  await expect(menu).toBeVisible();
+  const bounds = await menu.boundingBox();
+  const mark = menu.locator('svg');
+  const phoneSize = await mark.evaluate((el) => getComputedStyle(el).width);
+  await button('Tablet').click();
+  await expect(mark).not.toHaveCSS('width', phoneSize);
+  const tabletSize = await mark.evaluate((el) => getComputedStyle(el).width);
+  await expect(page.getByRole('status')).toContainText(tabletSize);
+  await expect(menu).toHaveCSS('width', bounds!.width + 'px');
+  await expect(menu).toHaveCSS('height', bounds!.height + 'px');
+  await menu.click();
+  await button('Plan').click();
+  await expect(page.getByRole('figure')).toContainText('Plan');
+  await button('Agent avatar').click();
+  await expect(diff).toContainText('size="rail"');
+  await button('Start speaking').click();
+  await expect(button('Stop speaking')).toBeVisible();
+  await button('Agent list').click();
+  await expect(page.getByRole('button', { name: /speaking/ })).toHaveCount(0);
+  await button('Speaker').click();
+  await expect(button('Start speaking')).toBeVisible();
+  await button('Hide code').click();
+  await expect(diff).toBeHidden();
+  await button('Profile link').click();
+  await expect(testLink).toHaveAttribute('href', profileTest!);
+});
+
 test('Governance connects a spacing proposal to the enforced token rule', async ({ page }) => {
   await page.goto(story('governance--review'));
-  await page.getByRole('button', { name: 'Variants', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'Switch link variants' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Try the link and see the test' })).toHaveAttribute(
     'href',
-    /components-link--external$/,
+    /governance--components$/,
   );
   await page.getByRole('button', { name: 'Lint', exact: true }).click();
   await expect(page.getByText(/Oxlint catches/)).toBeVisible();
@@ -273,7 +334,9 @@ test('New stories fit narrow and wide screens', async ({ page }) => {
       'skills--spatial-composition',
       'skills--luma-light-forms',
       'governance--review',
+      'governance--components',
       'governance--ci',
+      'governance-site-quality--site-quality',
       'governance--spacing',
       'governance--copy',
       'governance--chat',

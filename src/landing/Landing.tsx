@@ -1,4 +1,4 @@
-import { linkedInUrl } from '../app/site';
+import { author, linkedInProfile } from '../app/site';
 import { GuestProject } from '../workspace/GuestProject';
 import { chapterIndex, tourScreens } from '../demo/chapters';
 import { Link } from '../ui/link/Link';
@@ -49,13 +49,12 @@ function Closing({ heading, systemHref }: { heading: string; systemHref: string 
         </div>
         <div className="footer-credits" data-fade-group>
           <span data-fade>
-            Made by <Link kind="external" href="https://zhenlong.design/" label="Zhenlong" />
+            Made by <Link kind="external" {...author} />
           </span>
           <Link
             data-fade
             kind="external"
-            href={linkedInUrl}
-            label="Zhenlong on LinkedIn"
+            {...linkedInProfile}
             variant="icon"
             icon="linkedin"
             align="end"

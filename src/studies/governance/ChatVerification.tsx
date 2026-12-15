@@ -31,10 +31,10 @@ export function ChatVerification() {
   return (
     <main className="kit governance">
       <header className="kit-heading">
-        <h1>Can I keep typing?</h1>
+        <h1>Does replay erase a draft?</h1>
         <p>
-          Load the sample and send it. Start a second message and leave it unsent. Watch for one
-          reply and check that your draft survives a replay.
+          Load the sample, press Enter to send it, then type a second message without sending it.
+          You should see one reply and your draft should stay in the input.
         </p>
       </header>
       <GuestProject copy={copy} visit={setScene}>
@@ -44,9 +44,9 @@ export function ChatVerification() {
         </div>
       </GuestProject>
       <p>
-        The counts read the demo’s local session. CI repeats the sequence in Chrome and checks the
-        draft after a full loop. During review, watch for a jump in focus or a lost reading
-        position.
+        Playwright repeats this on the landing page. After one full loop, it checks that the sent
+        message appears once and the draft is unchanged. Check for focus or scroll jumps in the
+        preview.
       </p>
     </main>
   );

@@ -40,10 +40,10 @@ const sections = [
   },
   {
     name: 'Governance',
-    description:
-      'Try a change that fails a design rule, then see what CI checks and what needs a human eye.',
+    description: 'Try a component fix, read the regression test and see what can block a merge.',
     links: [
-      ['Guardrails', 'governance--review'],
+      ['Component governance', 'governance--components'],
+      ['How changes ship', 'governance--review'],
       ['Test a spacing rule', 'governance--spacing'],
       ['CI and merge checks', 'governance--ci'],
       ['Site quality', 'governance-site-quality--site-quality'],
