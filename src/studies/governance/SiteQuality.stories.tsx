@@ -18,8 +18,8 @@ export const SiteQuality: StoryObj<typeof meta> = {
       <header className="kit-heading">
         <h1>Before the first click</h1>
         <p>
-          A visitor might start with a shared link, a keyboard or a slow connection. Each path has a
-          check on the built site.
+          This is the image and copy a shared link can show. CI checks what reaches the browser
+          before the interactive demo loads.
         </p>
       </header>
       <section className="review-pair">
@@ -47,20 +47,35 @@ export const SiteQuality: StoryObj<typeof meta> = {
           <div>
             <dt>Keyboard and touch</dt>
             <dd>
-              Press Tab on the landing page to skip the tour. Open a workspace, press Escape and
-              check where focus returns. CI also checks target sizes, landmarks and reduced motion.
-              Listen to the conversation with a screen reader to judge the reading order.
+              Press Tab, then Enter to skip the tour. Open the workspace and press Escape to check
+              where focus returns. CI checks target sizes, landmarks and reduced motion. Listen to
+              the conversation with a screen reader to judge the reading order.
             </dd>
           </div>
           <div>
             <dt>First load</dt>
             <dd>
-              The heading arrives in HTML. The browser prioritizes its fonts and loads the
-              interactive workspace in parallel. CI limits compressed scripts to{' '}
-              {openingBudget.scripts} KiB, styles to {openingBudget.styles} KiB and font preloads to{' '}
-              {openingBudget.priorityFonts} KiB. These are download limits. Test responsiveness on a
-              real device too.
+              The heading arrives in HTML. The browser loads its fonts alongside the workspace. CI
+              enforces the download limits below. A real device still tells you how quickly the page
+              responds.
             </dd>
+          </div>
+        </dl>
+      </section>
+      <section className="review-inputs">
+        <h2>First load limits</h2>
+        <dl className="budget-values">
+          <div>
+            <dt>Scripts, gzip</dt>
+            <dd>{openingBudget.scripts} KiB</dd>
+          </div>
+          <div>
+            <dt>Styles, gzip</dt>
+            <dd>{openingBudget.styles} KiB</dd>
+          </div>
+          <div>
+            <dt>Preloaded fonts</dt>
+            <dd>{openingBudget.priorityFonts} KiB</dd>
           </div>
         </dl>
         <div className="kit-line">

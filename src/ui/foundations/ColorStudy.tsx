@@ -44,7 +44,10 @@ export function ColorStudy() {
             <Status {...checkStatuses.passed} />
           </div>
         </div>
-        <p>Red marks the removed line. Green shows the replacement and confirms the test passed.</p>
+        <p>
+          Minus and plus mark the old and new lines. The checkmark and label tell you the result
+          even without color.
+        </p>
       </section>
       {palette.map(({ title, colors }) => (
         <section className="study-section" key={title}>

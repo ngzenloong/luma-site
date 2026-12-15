@@ -53,38 +53,6 @@ export function Checks({
   const trace = s.trace;
   const maximum = trace ? Math.max(1, ...trace.before, ...trace.after) : 1;
   const before = baseline || past;
-  const rendererMatches = trace?.engine === plan.engine;
-  const rows = [
-    {
-      label: 'Stops at rest',
-      ok: !before && trace?.idle === 0,
-      hint: 'One second after settling, expect zero additional artwork draws.',
-    },
-    {
-      label: 'Wakes on input',
-      ok: trace?.wake,
-      hint: 'Move again after the light settles. The first input must wake the renderer.',
-    },
-    {
-      label: 'Opening study',
-      ok: files.gallery.after.some((line) => line.includes(plan.art)),
-      hint: plan.art + ' opens first.',
-    },
-    {
-      label: 'Input mapping',
-      ok: files.motion.after.some((line) => line.includes(plan.motion)),
-      hint: plan.motion + ' · pointer and touch',
-    },
-    {
-      label: 'Renderer',
-      ok: rendererMatches,
-      hint: rendererMatches
-        ? plan.engine
-        : 'Using ' + (trace?.engine ?? 'a fallback') + ' on this device.',
-      fallback: true,
-    },
-  ];
-  const passed = s.checkStatus === 'passed' && rows.every((row) => row.ok);
   return (
     <div className="test-run">
       <small>{pr ? 'Pull request · Demo' : 'Tests · ' + (trace?.engine || plan.engine)}</small>
@@ -145,6 +113,78 @@ export function Checks({
           />
         )}
       </div>
+      <CheckList
+        plan={plan}
+        files={files}
+        before={before}
+        pr={pr}
+        onRun={() => {
+          history(false);
+          s.rerun();
+        }}
+      />
+      {pr && (
+        <Action
+          variant="ghost"
+          size="inline"
+          label="Open preview"
+          data-open-preview
+          onPress={preview}
+        />
+      )}
+    </div>
+  );
+}
+
+export function CheckList({
+  plan,
+  files,
+  before = false,
+  pr,
+  onRun,
+}: {
+  plan: Gallery;
+  files: GalleryFiles;
+  before?: boolean;
+  pr: boolean;
+  onRun: () => void;
+}) {
+  const s = useProject();
+  const trace = s.trace;
+  const rendererMatches = trace?.engine === plan.engine;
+  const rows = [
+    {
+      label: 'Stops at rest',
+      ok: !before && trace?.idle === 0,
+      hint: 'One second after settling, expect zero additional artwork draws.',
+    },
+    {
+      label: 'Wakes on input',
+      ok: trace?.wake,
+      hint: 'Move again after the light settles. The first input must wake the renderer.',
+    },
+    {
+      label: 'Opening study',
+      ok: files.gallery.after.some((line) => line.includes(plan.art)),
+      hint: plan.art + ' opens first.',
+    },
+    {
+      label: 'Input mapping',
+      ok: files.motion.after.some((line) => line.includes(plan.motion)),
+      hint: plan.motion + ' · pointer and touch',
+    },
+    {
+      label: 'Renderer',
+      ok: rendererMatches,
+      hint: rendererMatches
+        ? plan.engine
+        : 'Using ' + (trace?.engine ?? 'a fallback') + ' on this device.',
+      fallback: true,
+    },
+  ];
+  const passed = s.checkStatus === 'passed' && rows.every((row) => row.ok);
+  return (
+    <>
       <ul className="test-list">
         {rows.map(({ label, ok, hint, fallback }) => {
           let result: keyof typeof resultText;
@@ -171,15 +211,7 @@ export function Checks({
         })}
       </ul>
       <div className="test-actions">
-        <Action
-          label="Run checks"
-          variant="secondary"
-          size="sm"
-          onPress={() => {
-            history(false);
-            s.rerun();
-          }}
-        />
+        <Action label="Run checks" variant="secondary" size="sm" onPress={onRun} />
         {pr && (
           <Action
             label={s.approved ? 'Approved' : 'Approve changes'}
@@ -189,15 +221,6 @@ export function Checks({
           />
         )}
       </div>
-      {pr && (
-        <Action
-          variant="ghost"
-          size="inline"
-          label="Open preview"
-          data-open-preview
-          onPress={preview}
-        />
-      )}
-    </div>
+    </>
   );
 }

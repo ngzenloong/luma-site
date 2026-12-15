@@ -29,7 +29,7 @@
   gap: var(--control-icon-gap);
   inline-size: 100%;
   padding: var(--check-row-inset) 0;
-  border-bottom: var(--stroke);
+  border-bottom: var(--stroke-ui);
   font-size: var(--type-caption);
   line-height: var(--check-line);
   text-align: left;

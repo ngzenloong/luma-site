@@ -19,7 +19,7 @@ const sections = [
   ...chapters.map((c) => ['features.' + c.key, c.title]),
   ...toolKeys.map((key) => [
     'tools.' + key,
-    { search: 'File search', history: 'Checkpoints', mobile: 'Mobile' }[key],
+    { search: 'File search', history: 'Checkpoints', mobile: 'Task queue' }[key],
   ]),
   ['dialogue', 'Agent dialogue'],
   ['access', 'Workspace entry'],
@@ -311,7 +311,7 @@ export function ContentEditor() {
                 ? 'Unsaved changes'
                 : base.revision
                   ? 'Editing src/content/landing.json'
-                  : 'Preview and download a draft. Run npm run edit to save directly to the project.')}
+                  : 'Edit a line, preview the page and download your draft. Only the local editor (npm run edit) can save to the project.')}
       </output>
       {(conflict || unavailable || base.problem) && (
         <div className="editor-warning" role="alert">

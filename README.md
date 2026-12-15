@@ -31,7 +31,7 @@ The coding session runs in your browser. The project, customer logos and downloa
 | Consistent interactions | The site, [demo](src/workspace) and Storybook share [tokens and controls](src/ui). | [Component parity](tests/browser/design-system.spec.ts) |
 | A usable first visit | The [document](src/app/document.tsx) ships readable HTML and a share card. Keyboard users can skip the tour. | [Search, accessibility and loading](https://luma.zhenlong.design/storybook/?path=/story/governance-site-quality--site-quality) |
 
-Try the same action in two places. In [Across surfaces](https://luma.zhenlong.design/storybook/?path=/story/brand-surfaces--across-surfaces), start a draft from the header. Close the window and open it again from a reply. Your draft should still be there.
+In [Across surfaces](https://luma.zhenlong.design/storybook/?path=/story/brand-surfaces--across-surfaces), switch from desktop to phone to compare the page links and the review buttons. Then start a message from the header and reopen it from a reply. Both entry points share one draft.
 
 ## Review a change
 

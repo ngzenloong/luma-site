@@ -19,8 +19,8 @@ export function CopyValidation() {
       <header className="kit-heading">
         <h1>Does the headline fit?</h1>
         <p>
-          An agent suggested a longer opening. Edit the first line, then preview it alongside the
-          existing copy.
+          The suggested first line is too long. Shorten it to {limits.heroLine} characters or fewer
+          to unlock the preview. The last valid heading stays visible while you edit.
         </p>
       </header>
       <div className="review-pair">

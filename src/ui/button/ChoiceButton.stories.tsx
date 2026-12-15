@@ -12,30 +12,28 @@ const meta = {
   parameters: { controls: { include: ['label', 'selected'] } },
   argTypes: { label: { control: 'text' }, selected: { control: 'boolean' } },
   decorators: [
-    (Story, { name }) => (
-      <Specimen
-        section="Components"
-        title={name}
-        note="Press the choice to change its selected state."
-      >
-        <div className="kit-example">
-          <Story />
-        </div>
-      </Specimen>
-    ),
+    function ControlledExample(Story, { args }) {
+      const [, update] = useArgs();
+      const onPress = () => {
+        args.onPress();
+        update({ selected: !args.selected });
+      };
+      return (
+        <Specimen
+          section="Components"
+          title={args.preview ? 'Choice with preview' : 'Text choice'}
+          note={
+            args.preview
+              ? 'A thumbnail lets you choose a shape before you know its name. Press Halo to compare its selected and unselected states.'
+              : 'A short verb is enough when the options describe gestures. Press Follow to toggle its selection.'
+          }
+          related={['See how a choice changes the plan', 'components-field--plan-answers']}
+        >
+          <div className="kit-example">{Story({ args: { ...args, onPress } })}</div>
+        </Specimen>
+      );
+    },
   ],
-  render: function Render(args) {
-    const [, update] = useArgs();
-    return (
-      <ChoiceButton
-        {...args}
-        onPress={() => {
-          args.onPress();
-          update({ selected: !args.selected });
-        }}
-      />
-    );
-  },
 } satisfies Meta<typeof ChoiceButton>;
 export default meta;
 type Story = StoryObj<typeof meta>;

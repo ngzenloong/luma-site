@@ -68,19 +68,19 @@ I kept the same spectrum in Prism and changed where the middle stripes stop. The
 
 ### One thing at a time
 
-When three demos play side by side, I can miss the result of a click just by glancing at the next one. I kept the grid for moments when looking around is the point.
+A coding demo asks for a few minutes of attention. If three windows are playing at once, where do you start? I kept the walkthrough in one window and saved the grid for tools you can try in any order.
 
 ### Walkthrough
 
-Go back from Build to Plan. On desktop the window stays put. On a phone the plan is one scroll up.
+Go back from Build to Plan. The desktop window stays in place while the work changes. On a phone, scroll up to the previous chapter.
 
 ### Tools
 
-File search and checkpoints work independently. Pick either one and the others hold their place.
+Try a search, then restore a checkpoint. Each tool makes sense on its own, so you can start anywhere.
 
 ### Team call
 
-Pick a listener. Only two seats change hands, so you can follow the conversation by shape alone.
+Choose a listener to speak. Only two lights trade places, so you can keep track of everyone else.
 
 ### A way back in
 

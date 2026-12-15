@@ -26,7 +26,7 @@ export const Message: Story = {
     <Specimen
       section="Patterns"
       title="Team message"
-      note="Click the field to type. Enter sends a message. Shift+Enter starts a new line."
+      note="Type a request. Shift+Enter adds a line and Enter sends it. The reply stays in the same conversation."
     >
       <div className="kit-workspace">
         <WorkspaceExample scene="desktop" />
@@ -40,7 +40,7 @@ export const Terminal: Story = {
     <Specimen
       section="Patterns"
       title="CLI command"
-      note="Type luma status and press Enter to see the active project configuration."
+      note="Run luma status to see the project settings, then luma diff to open the changes. These commands run inside the demo."
     >
       <div className="kit-workspace">
         <WorkspaceExample scene="cloud" initialStep={3} />
@@ -55,7 +55,7 @@ export const FileSearch: Story = {
     <Specimen
       section="Patterns"
       title="File search"
-      note="Open Search files, then enter a filename."
+      note="Open Search files and type “gall”. Enter opens the first match. Escape closes the search and returns focus to the trigger."
     >
       <div className="kit-mini">
         <ToolWindow scene="search" autoPlay={false} />
@@ -73,7 +73,7 @@ export const PlanAnswers: Story = {
       <Specimen
         section="Patterns"
         title="From a choice to a preview"
-        note="Choose a light and a gesture. Check the plan, then move your pointer over the preview. The hint changes with your choice."
+        note="Choose a light, then switch from Follow to Refract. Watch the instruction change in both the plan and the preview. Try the new gesture."
       >
         <div className="plan-handoff">
           <div className="plan-decisions">

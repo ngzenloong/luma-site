@@ -530,7 +530,9 @@ test('each guide choice reaches its scroll stop while the aperture stays pinned'
   await buttons.first().click();
   await buttons.first().click();
   await settled(page, 'plan');
-  expect(await titlePositions()).toEqual(before);
+  await expect(buttons.first()).toHaveAttribute('aria-expanded', 'false');
+  // The workspace can settle while the last caption is still folding.
+  await expect.poll(titlePositions).toEqual(before);
   await expect
     .poll(() => page.evaluate(() => scrollY))
     .toBe(Math.round(distance * chapterStop(1, trackLength)));

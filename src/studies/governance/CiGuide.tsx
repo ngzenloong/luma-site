@@ -7,23 +7,23 @@ export function CiGuide() {
       <header className="kit-heading">
         <h1>What has to pass?</h1>
         <p>
-          Every pull request runs Luma verification. New commits replace an older run in progress.
-          GitHub runs the checks again on pushes to main. Maintainers can also start a run by hand.
+          GitHub requires all four jobs to pass on the latest commit. The branch must be up to date
+          with main and every review thread must be resolved.
         </p>
         <Link kind="external" href={sources.verification} label="Open GitHub Actions" />
       </header>
       <section className="review-checks">
         <h2>Four jobs, one workflow</h2>
         <p>
-          Read “Chrome tests (2/4)” as the second group of browser cases. All four jobs run the
-          steps below before starting their group. A failure in one job leaves the others running.
+          Each job runs the same checks below. Only the browser tests split into groups. “Chrome
+          tests (2/4)” means the second group. If one fails, the others keep running.
         </p>
         <dl>
           <div>
             <dt>Repository and downloads</dt>
             <dd>
-              CI flags tracked files that match the project’s ignore rules. It unpacks each skill
-              download and compares it with its source so readers get the version they reviewed.
+              CI flags ignored files committed by mistake and compares each downloadable skill with
+              its source.
             </dd>
           </div>
           <div>
@@ -31,8 +31,8 @@ export function CiGuide() {
               Clean install <code>npm ci</code>
             </dt>
             <dd>
-              Each job starts on Ubuntu with Node 22 and installs the versions in the lockfile. The
-              workflow has read-only access to repository contents.
+              Each job installs the locked versions on Ubuntu with Node 22. The workflow only needs
+              read access to the repository.
             </dd>
           </div>
           <div>
@@ -50,9 +50,8 @@ export function CiGuide() {
               System tests <code>npm test</code>
             </dt>
             <dd>
-              Tests check token usage, control ownership and touch targets. They also exercise copy
-              validation, recovery from conflicting edits, conversation timing, chapter positions
-              and the light renderer’s motion and idle behavior.
+              Tests cover design tokens, shared controls, touch targets, copy limits, conflicting
+              edits, conversation timing, scroll positions and rendering at rest.
             </dd>
           </div>
           <div>
@@ -67,7 +66,7 @@ export function CiGuide() {
         </dl>
       </section>
       <section className="review-checks">
-        <h2>What Chrome exercises</h2>
+        <h2>What Chrome checks</h2>
         <p>
           Each job checks that Chrome is available and runs its share of Playwright cases with one
           worker. Run the whole browser suite locally with <code>npm run test:browser</code> after
@@ -84,7 +83,7 @@ export function CiGuide() {
             </dd>
           </div>
           <div>
-            <dt>Open tabs</dt>
+            <dt>After a deployment</dt>
             <dd>
               Switch stories across a deployment. If a requested module disappears, the page checks
               for a new build and returns to the selected story. A missing file in the same build
@@ -102,7 +101,7 @@ export function CiGuide() {
             <dt>Reading and motion</dt>
             <dd>
               Reload, follow a deep link, reverse a scroll and resize mid-transition. Check the
-              actual scroll position, menu, chapter labels and workspace stay together.
+              menu, selected chapter and workspace against the actual scroll position.
             </dd>
           </div>
           <div>
@@ -128,7 +127,10 @@ export function CiGuide() {
             </dd>
           </div>
         </dl>
-        <Link {...storyLink('governance--chat')} label="Try the draft retention check" />
+        <div className="kit-line">
+          <Link {...storyLink('governance--chat')} label="Test draft retention" />
+          <Link {...storyLink('brand-surfaces--across-surfaces')} label="Compare shared controls" />
+        </div>
       </section>
       <section className="review-checks">
         <h2>From results to merge</h2>
@@ -142,9 +144,8 @@ export function CiGuide() {
           during an interruption.
         </p>
         <p>
-          The pull request must be up to date with main, all four GitHub checks must pass and review
-          threads must be resolved. These rules also apply to admins. Main blocks force pushes and
-          deletion.
+          A new commit supersedes a run in progress. GitHub checks main again after merge. The same
+          rules apply to admins, and main blocks force pushes and deletion.
         </p>
       </section>
     </main>

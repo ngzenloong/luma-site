@@ -25,7 +25,7 @@ export const Workspace: Story = {
     <Specimen
       section="Patterns"
       title="Workspace toolbar"
-      note="The project, current branch and playback controls."
+      note="Play the conversation. The thin track under the pause button shows progress. On narrow screens the branch name gives way to the controls."
     >
       <div className="kit-workspace">
         <WorkspaceExample scene="desktop" initialStep={4} />
@@ -39,7 +39,7 @@ export const Dialog: Story = {
     <Specimen
       section="Patterns"
       title="Dialog toolbar"
-      note="Open the workspace to see its playback and close controls."
+      note="Open the workspace. Playback and Close sit together in the title bar. Press Escape to return to the opening button."
     >
       <GuestProject copy={copy}>
         <DemoAction />
@@ -52,8 +52,8 @@ export const Tool: Story = {
   render: () => (
     <Specimen
       section="Patterns"
-      title="Tool window"
-      note="Pause the example or replay it from the title bar."
+      title="Single tool"
+      note="A single tool needs just its name and playback control. Start the search demo and let it finish to see the replay action."
     >
       <div className="kit-mini">
         <ToolWindow scene="search" autoPlay={false} />

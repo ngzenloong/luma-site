@@ -18,43 +18,54 @@ const meta = {
   },
   parameters: { controls: { include: ['label', 'value', 'multiline', 'error', 'isDisabled'] } },
   decorators: [
-    (Story, { name }) => (
-      <Specimen section="Components" title={name}>
-        <div className="kit-example">
-          <Story />
-        </div>
-      </Specimen>
-    ),
+    function ControlledExample(Story, { args, name, parameters }) {
+      const [, update] = useArgs();
+      const onChange = (value: string) => {
+        args.onChange(value);
+        if (parameters.requiredMessage)
+          update({ value, error: value.trim() ? '' : parameters.requiredMessage });
+        else update({ value });
+      };
+      return (
+        <Specimen
+          section="Components"
+          title={name + ' field'}
+          note={parameters.note}
+          related={['Try the copy editor', 'content--editor']}
+        >
+          <div className="kit-example">{Story({ args: { ...args, onChange } })}</div>
+        </Specimen>
+      );
+    },
   ],
-  render: function Render(args) {
-    const [, update] = useArgs();
-    return (
-      <Field
-        {...args}
-        onChange={(value) => {
-          args.onChange(value);
-          update({ value });
-        }}
-      />
-    );
-  },
 } satisfies Meta<typeof Field>;
 export default meta;
 type Story = StoryObj<typeof Field>;
 
 export const Labeled: Story = {
+  parameters: {
+    note: 'Keep short labels on one line. Edit the call to action here and see the value update in Controls.',
+  },
   name: 'Single line',
   args: { variant: 'labeled', label: 'Button label', value: copy.access.action, multiline: false },
 };
 export const Multiline: Story = {
+  parameters: {
+    note: 'Use a larger field for the supporting sentence. Press Enter to add a line while drafting.',
+  },
   args: { variant: 'labeled', label: 'Description', value: copy.hero.description, multiline: true },
 };
+const requiredMessage = 'Enter a button label.';
 export const Invalid: Story = {
+  parameters: {
+    requiredMessage,
+    note: 'The missing label needs a specific instruction. Type a label to clear the error, then delete it to see the message return.',
+  },
   args: {
     variant: 'labeled',
     label: 'Button label',
     value: '',
     multiline: false,
-    error: 'Enter a button label.',
+    error: requiredMessage,
   },
 };

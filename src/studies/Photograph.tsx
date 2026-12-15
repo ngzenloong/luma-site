@@ -32,8 +32,6 @@ export function Photograph({ turrell }: { turrell: boolean }) {
         />
       )}
       <figcaption className="kit-meta">
-        {turrell ? 'Dividing the Light · Pomona College' : 'Church of the Light · Ibaraki, Japan'}
-        <br />
         <Link
           kind="external"
           href={source}

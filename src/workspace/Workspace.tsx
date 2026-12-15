@@ -6,8 +6,7 @@ import { PreviewTerminal } from './output/PreviewTerminal';
 import { Conversation, ThreadSummary } from './conversation/Conversation';
 import { Output } from './output/Output';
 import { useJourney, type TourProps } from './playback/useJourney';
-import { useProject, useVisit } from './Project';
-import { sampleDraws } from '../rendering/light-forms/draw-trace';
+import { useDrawCheck, useProject, useVisit } from './Project';
 import { progressAt, script, branch, type Panel } from '../demo/gallery';
 import { type Plan, type Decision } from '../demo/plan';
 import { galleryFiles, type FileId } from '../demo/gallery-files';
@@ -137,15 +136,12 @@ export function Workspace({
     if (player.playing && beat.question === 'art' && s.chosen.art && !activeQuestion)
       seek(step + 1);
   }, [player.playing, beat.question, step, s.chosen.art, activeQuestion, seek]);
-  const probe =
+  useDrawCheck(
+    plan,
     player.active &&
-    !hero &&
-    s.trace === undefined &&
-    (scene === 'team' || panel === 'Tests' || panel === 'PR' || s.run > 0);
-  const { verify, revision, run } = s;
-  useEffect(() => {
-    if (probe) return sampleDraws(plan, (result) => verify(result, revision, run));
-  }, [probe, plan, revision, run, verify]);
+      !hero &&
+      (scene === 'team' || panel === 'Tests' || panel === 'PR' || s.run > 0),
+  );
   const surface: ToolbarSurface = onClose
     ? { surface: 'dialog', workspace: 'Living Light', onClose }
     : { surface: 'workspace', workspace: 'Living Light', branch };

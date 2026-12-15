@@ -47,12 +47,16 @@ const meta = {
     (Story, { args }) => (
       <Specimen
         section="Components"
-        title="Link"
+        title={
+          { external: 'External link', internal: 'Internal link', download: 'Download link' }[
+            args.kind
+          ]
+        }
         note={
           args.kind === 'external'
-            ? 'References are underlined. Choose a button style or an icon in Controls. Reset to return to plain text.'
+            ? 'External links open a new tab. In Controls, choose a button style for a prominent destination or an icon for a familiar service.'
             : args.kind === 'internal'
-              ? 'The arrow points right for onward navigation and up for a return to the top. The href sets the destination.'
+              ? 'This link opens another story in the same tab. Pair the up arrow with a destination at the top of the page.'
               : 'A download saves an existing file. Use a button when the file has to be generated first.'
         }
       >

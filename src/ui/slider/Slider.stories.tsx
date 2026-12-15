@@ -13,27 +13,26 @@ const meta = {
     controls: { include: ['value', 'label'] },
   },
   decorators: [
-    (Story, { args }) => (
-      <Specimen section="Components" title="Slider">
-        <label>
-          {args.label} · {args.value}%<Story />
-        </label>
-      </Specimen>
-    ),
+    function ControlledExample(Story, { args }) {
+      const [, update] = useArgs();
+      const onChange = (value: number) => {
+        args.onChange(value);
+        update({ value });
+      };
+      return (
+        <Specimen
+          section="Components"
+          title="Percentage slider"
+          note="Drag to set a percentage, or use the arrow keys to move one percentage point at a time."
+          related={['Scrub an easing curve', 'foundations-motion--easing-curves']}
+        >
+          <label>
+            {args.label} · {args.value}%{Story({ args: { ...args, onChange } })}
+          </label>
+        </Specimen>
+      );
+    },
   ],
 } satisfies Meta<typeof Slider>;
 export default meta;
-export const Percentage: StoryObj<typeof meta> = {
-  render: function Percentage(args) {
-    const [, update] = useArgs();
-    return (
-      <Slider
-        {...args}
-        onChange={(value) => {
-          args.onChange(value);
-          update({ value });
-        }}
-      />
-    );
-  },
-};
+export const Percentage: StoryObj<typeof meta> = {};

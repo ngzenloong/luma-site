@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { milliseconds } from '../../src/ui/foundations/css-values';
 
 test('tools light up once, then reveal the windows and titles left to right', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -49,15 +50,11 @@ test('tools light up once, then reveal the windows and titles left to right', as
   await page.evaluate(() => scrollBy(0, innerHeight / 2));
   const titles = shelf.locator('h3 .reveal-source');
   await expect(titles).toHaveCount(3);
-  await page.waitForFunction(() => {
-    const [first, second, third] = Array.from(
-      document.querySelectorAll('#more h3 .type-caret[data-moving]'),
-      (el) => parseFloat(getComputedStyle(el).getPropertyValue('--cursor-x')) / el.clientWidth,
-    );
-    return first > second && second > third && third > 0;
-  });
+  for (const title of await titles.all()) {
+    await expect(title).toHaveAttribute('data-ready', '');
+    await expect(title).toHaveCSS('clip-path', 'none');
+  }
   await expect(shelf.locator('h3 [data-moving]')).toHaveCount(0);
-  for (const title of await titles.all()) await expect(title).toHaveCSS('clip-path', 'none');
 
   const y = await page.evaluate(() => scrollY);
   await page.evaluate(() => scrollTo(0, 0));
@@ -68,6 +65,33 @@ test('tools light up once, then reveal the windows and titles left to right', as
   expect(
     await layers.evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).opacity)),
   ).toEqual(Array(6).fill('1'));
+});
+
+test('tool titles start one motion step apart from left to right', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install({ time: new Date(0) });
+  await page.goto('/#review');
+  await expect(page.locator('.showcase')).toHaveAttribute('data-layout', 'tour');
+  const step = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--entry-step'),
+  );
+  // A slow renderer can paint two adjacent starts in one frame. Sample halfway
+  // between starts on the animation clock, independent of the runner's frame rate.
+  await page.clock.pauseAt(new Date(60_000));
+  await page.getByRole('link', { name: 'Skip the tour' }).press('Enter');
+  const titles = page.locator('#more h3 .type-caret');
+  await expect(page.locator('#more h3 [data-moving]')).toHaveCount(3);
+  const visible = () =>
+    titles.evaluateAll((nodes) =>
+      nodes.map((node) => Number(getComputedStyle(node, '::after').opacity) > 0),
+    );
+  await page.clock.runFor(milliseconds(step) / 2);
+  expect(await visible()).toEqual([true, false, false]);
+  await page.clock.runFor(milliseconds(step));
+  expect(await visible()).toEqual([true, true, false]);
+  await page.clock.runFor(milliseconds(step));
+  expect(await visible()).toEqual([true, true, true]);
 });
 
 test('a phone deep link leaves the next tool title ready for its first entrance', async ({

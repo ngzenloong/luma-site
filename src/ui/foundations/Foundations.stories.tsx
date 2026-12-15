@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Wordmark } from '../Wordmark';
 import { Specimen } from '../../../.storybook/Specimen';
 import { GridStudy } from '../../landing/tour/GridStudy';
+import { SpaceStudy } from './SpaceStudy';
 import { ColorStudy } from './ColorStudy';
 import { TypographyStudy } from './TypographyStudy';
 
@@ -15,25 +16,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Token({ name }: { name: string }) {
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue('--' + name)
-    .trim();
-  return (
-    <div className="kit-token">
-      <code>--{name}</code>
-      <span>{value}</span>
-    </div>
-  );
-}
-
 const guides = [
-  ['Grid', 'Place the workspace and its caption on a shared grid.', 'foundations--grid'],
+  ['Grid', 'Switch between the opening and Plan on a nine-column grid.', 'foundations--grid'],
   ['Color', 'Choose a surface, text color or status signal.', 'foundations--color'],
   ['Typography', 'Compare headlines, conversation text and code.', 'foundations--typography'],
   [
     'Space and shape',
-    'Look up spacing, corner radii and target sizes.',
+    'Measure the gaps, corners and touch targets at this screen size.',
     'foundations--space-and-shape',
   ],
   [
@@ -43,7 +32,7 @@ const guides = [
   ],
   [
     'Motion',
-    'Inspect easing, timing and transition behavior.',
+    'Scrub the timing curves and replay the page entrance.',
     'foundations-motion--easing-curves',
   ],
 ] as const;
@@ -55,7 +44,10 @@ export const Overview: Story = {
       <header className="kit-heading">
         <Wordmark />
         <h1>Foundations</h1>
-        <p>The design rules shared by the landing page and workspace.</p>
+        <p>
+          Start with the grid to see where the workspace sits. The remaining studies show what
+          changes inside it as space gets tighter.
+        </p>
       </header>
       <nav className="kit-index" aria-label="Foundations">
         {guides.map(([title, description, id]) => (
@@ -71,7 +63,11 @@ export const Overview: Story = {
 
 export const Grid: Story = {
   render: () => (
-    <Specimen section="Foundations" title="Grid">
+    <Specimen
+      section="Foundations"
+      title="Grid"
+      note="Nine columns and six rows frame the page. Compare Opening and Plan on desktop, then try Phone to see where the navigation goes."
+    >
       <GridStudy />
     </Specimen>
   ),
@@ -79,7 +75,11 @@ export const Grid: Story = {
 
 export const Color: Story = {
   render: () => (
-    <Specimen section="Foundations" title="Color">
+    <Specimen
+      section="Foundations"
+      title="Color"
+      note="The page uses light to mark a chapter. Inside a review, color has to tell you exactly what changed."
+    >
       <ColorStudy />
     </Specimen>
   ),
@@ -87,7 +87,11 @@ export const Color: Story = {
 
 export const Typography: Story = {
   render: () => (
-    <Specimen section="Foundations" title="Typography">
+    <Specimen
+      section="Foundations"
+      title="Typography"
+      related={['See the headline in motion', 'foundations-motion--scramble-entry']}
+    >
       <TypographyStudy />
     </Specimen>
   ),
@@ -96,34 +100,12 @@ export const Typography: Story = {
 export const SpaceAndShape: Story = {
   name: 'Space and shape',
   render: () => (
-    <Specimen section="Foundations" title="Space and shape">
-      <div className="kit-space">
-        {[1, 2, 3, 4, 6, 8, 12, 16].map((step) => (
-          <div key={step}>
-            <Token name={'space-' + step} />
-            <span style={{ width: 'var(--space-' + step + ')' }} />
-          </div>
-        ))}
-      </div>
-      <div className="kit-radii">
-        <div>
-          <div />
-          <Token name="columns" />
-          <Token name="rows" />
-          <Token name="frame-radius" />
-          <Token name="window-radius" />
-          <Token name="panel-radius" />
-          <Token name="input-radius" />
-          <Token name="radius" />
-        </div>
-        <Token name="light-rim" />
-        <Token name="toolbar-edge" />
-        <Token name="toolbar-edge-small" />
-        <Token name="toolbar-edge-compact" />
-        <Token name="target-pointer" />
-        <Token name="target-touch" />
-        <Token name="toolbar-track" />
-      </div>
+    <Specimen
+      section="Foundations"
+      title="Space and shape"
+      related={['Try the spacing rule', 'governance--spacing']}
+    >
+      <SpaceStudy />
     </Specimen>
   ),
 };

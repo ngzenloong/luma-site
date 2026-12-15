@@ -232,9 +232,8 @@ export function Signatures() {
       <header className="kit-heading">
         <h1>Drawing with light</h1>
         <p>
-          A new voice needs a shape you can recognize in a busy conversation. I keep the spectrum
-          and change the geometry. These studies show how a cut, a reflection or a repeated curve
-          gives the light a different character.
+          Pick a shape from the demo. Print shows its color, Paths reveals the geometry, and Motion
+          lets you see how it responds to your hand.
         </p>
       </header>
       <div role="group" aria-label="Light form" className="folio-roster">
@@ -273,8 +272,8 @@ export function Signatures() {
           />
           {view === 'Print' && (
             <div className="folio-speaker">
-              <Bot agent={form.agent} size="summary" />
-              <span>Does the silhouette still read at message size?</span>
+              <Bot agent={form.agent} size="message" />
+              <span>The same shape beside a message.</span>
             </div>
           )}
           {view === 'Paths' && (
