@@ -4,23 +4,51 @@ import { runInNewContext } from 'node:vm';
 import { homeUrl } from './site.ts';
 import { vercelTelemetryScript } from './vercel-telemetry.ts';
 
-test('Vercel telemetry only counts visits to the public site outside an iframe', () => {
+test('Vercel telemetry only checks visits to the public site outside an iframe', async () => {
   const env = { VERCEL_ENV: 'production' };
   const origin = new URL(homeUrl).origin;
   const collectors = vercelTelemetryScript(env);
   assert.equal(vercelTelemetryScript({ VERCEL_ENV: 'preview' }), '');
   assert.equal(vercelTelemetryScript({}), '');
-  assert.doesNotThrow(() =>
-    runInNewContext(collectors, { window: { top: {} }, location: { origin } }),
-  );
+  let requests = 0;
+  const fetch = () => (requests += 1);
+  await runInNewContext(collectors, {
+    window: { top: {} },
+    location: { origin },
+    fetch,
+    AbortSignal,
+  });
   const window = {};
   window.top = window;
-  assert.doesNotThrow(() =>
-    runInNewContext(collectors, { window, location: { origin: 'https://example.com' } }),
-  );
+  await runInNewContext(collectors, {
+    window,
+    location: { origin: 'https://example.com' },
+    fetch,
+    AbortSignal,
+  });
+  assert.equal(requests, 0);
 });
 
-test('public telemetry forwards Vercel intake endpoints and sends page URLs without query or fragment', () => {
+test('excluded or unavailable policies leave both Vercel collectors unloaded', async () => {
+  const collectors = vercelTelemetryScript({ VERCEL_ENV: 'production' });
+  for (const enabled of [false, undefined]) {
+    const window = {};
+    window.top = window;
+    await runInNewContext(collectors, {
+      window,
+      location: { origin: new URL(homeUrl).origin },
+      AbortSignal,
+      fetch: async () => {
+        if (enabled === undefined) throw Error('Policy unavailable');
+        return { ok: true, json: async () => ({ enabled }) };
+      },
+    });
+    assert.equal(window.va, undefined);
+    assert.equal(window.si, undefined);
+  }
+});
+
+test('allowed visits forward Vercel intake endpoints and send page URLs without query or fragment', async () => {
   const collectors = vercelTelemetryScript({
     VERCEL_ENV: 'production',
     VERCEL_OBSERVABILITY_CLIENT_CONFIG: JSON.stringify({
@@ -36,9 +64,16 @@ test('public telemetry forwards Vercel intake endpoints and sends page URLs with
   const window = {};
   window.top = window;
   const scripts = [];
-  runInNewContext(collectors, {
+  await runInNewContext(collectors, {
     window,
     location: { origin: new URL(homeUrl).origin },
+    AbortSignal,
+    fetch: async (url, options) => {
+      assert.equal(url, '/api/analytics-policy');
+      assert.equal(options.cache, 'no-store');
+      assert.equal(scripts.length, 0);
+      return { ok: true, json: async () => ({ enabled: true }) };
+    },
     document: {
       createElement: () => ({ dataset: {} }),
       head: { append: (script) => scripts.push(script) },

@@ -1,5 +1,6 @@
 import { access, cp, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
+import manifest from '../package.json' with { type: 'json' };
 import vercel from '../vercel.json' with { type: 'json' };
 
 const { outputDirectory: staticRoot, routes } = vercel;
@@ -18,6 +19,17 @@ try {
       return !name.startsWith('.') && name !== 'node_modules' && !name.endsWith('.map');
     },
   });
+  const policy = join(staging, 'functions', 'api', 'analytics-policy.func');
+  await mkdir(policy, { recursive: true });
+  await cp('api/analytics-policy.mjs', join(policy, 'index.mjs'));
+  await writeFile(
+    join(policy, '.vc-config.json'),
+    JSON.stringify(
+      { runtime: 'nodejs' + manifest.engines.node, handler: 'index.mjs', launcherType: 'Nodejs' },
+      null,
+      2,
+    ) + '\n',
+  );
   await writeFile(
     join(staging, 'config.json'),
     JSON.stringify({ version: 3, routes }, null, 2) + '\n',
