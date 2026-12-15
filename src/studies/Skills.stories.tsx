@@ -182,7 +182,8 @@ function LightStudy() {
         <div className="folio-prose">
           <p>
             Start with a role and the smallest size the mark needs to work at. The download includes
-            three reference prints and the Canvas code for drawing variations.
+            three reference prints and the Canvas recipes for Prism, Halo, Flare, Flux and Bloom.
+            Use the Signature recipe to try a new silhouette.
           </p>
           <blockquote>
             Use $luma-light-forms to design an identity for a code reviewer. Keep the focal point

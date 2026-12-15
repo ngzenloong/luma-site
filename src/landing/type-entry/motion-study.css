@@ -111,6 +111,7 @@
   background: var(--line);
 }
 .curve-orbit canvas {
+  border-radius: 50%;
   inline-size: var(--halo-size);
   aspect-ratio: 1;
 }
@@ -176,6 +177,7 @@
   overflow-wrap: anywhere;
 }
 .motion-signals {
+  max-inline-size: var(--workspace-sample-width);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--measure-column)), 1fr));
   gap: var(--space-5);
@@ -203,15 +205,9 @@
   min-block-size: var(--target-touch);
   margin-top: var(--space-4);
 }
-.motion-signals {
-  max-inline-size: var(--workspace-sample-width);
-}
 
 .signal-reel {
   width: fit-content;
-}
-.curve-orbit canvas {
-  border-radius: 50%;
 }
 
 .curve-figure figcaption span {

@@ -10,7 +10,7 @@ A slight turn of the head can tell you someone is listening. I wondered how much
 
 [![Light studies for luma.](.github/living-light.png)](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--agent-signatures)
 
-Bring your pointer close to [Halo](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--identity). It leans in. Pull away and it takes a little longer to settle. That small delay is where luma began.
+Bring your pointer close to [Halo](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--identity). It leans in. Pull away and it takes a little longer to settle. That small delay is where luma began. [Read the design rationale](src/studies/identity.md).
 
 ## How long does a demo need?
 
@@ -43,7 +43,7 @@ In [Across surfaces](https://luma.zhenlong.design/storybook/?path=/story/brand-s
 
 ## Review a change
 
-I keep two kinds of guidance in [Storybook](https://luma.zhenlong.design/storybook/). The [spatial composition skill](https://luma.zhenlong.design/storybook/?path=/story/skills--spatial-composition) gives an agent questions to ask about a layout. [Governance](https://luma.zhenlong.design/storybook/?path=/story/governance--review) shows which decisions the code can check.
+[Spatial composition](https://luma.zhenlong.design/storybook/?path=/story/skills--spatial-composition) guides a layout review. [Light forms](https://luma.zhenlong.design/storybook/?path=/story/skills--luma-light-forms) includes the Canvas recipes for the demo artwork. [Governance](https://luma.zhenlong.design/storybook/?path=/story/governance--review) shows what CI can check.
 
 - [Enlarge an icon](https://luma.zhenlong.design/storybook/?path=/story/governance--spacing). See why two identical gaps get different verdicts.
 - [Edit a headline](https://luma.zhenlong.design/storybook/?path=/story/governance--copy). Try the content rule that runs before the page is built.

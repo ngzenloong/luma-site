@@ -48,6 +48,7 @@
     max-inline-size: var(--measure-lead);
   }
   .deck-slide .guide-copy p {
+    grid-column: 5 / -1;
     font: var(--weight-regular)
       clamp(var(--type-body), 2.05vw, var(--type-lead-lg))/var(--leading-reading) var(--sans);
     max-inline-size: var(--measure-lead);
@@ -76,9 +77,6 @@
     width: auto;
     z-index: 1;
     overflow: visible;
-  }
-  .deck-slide .guide-copy p {
-    grid-column: 5 / -1;
   }
   .deck-slide .guide-copy h2 {
     grid-column: 1 / 5;

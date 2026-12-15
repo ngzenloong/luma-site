@@ -41,7 +41,6 @@
   --faint: #a4a5ac;
   --file-active: #1d1d21;
   --focus-glow: #bddbff;
-  --specimen-border: color-mix(in srgb, var(--ink) 10%, transparent);
   --footer-bg: #020305;
   --ghost-hover: #ffffff0f;
   --graph-grid: #ffffff08;

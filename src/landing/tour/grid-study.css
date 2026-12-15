@@ -13,18 +13,13 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--measure-readout)), 1fr));
   gap: var(--space-5);
-  padding-block: var(--space-5);
-
+  padding-block: var(--space-3);
   margin: 0;
 }
 .grid-study-readout dt,
 .grid-study-readout dd {
   margin: 0;
   font: var(--weight-regular) var(--type-body-sm)/var(--leading-terminal) var(--mono);
-}
-.grid-study-readout {
-  padding-block: var(--space-3);
-  border: 0;
 }
 .grid-study-readout dt {
   color: var(--muted);

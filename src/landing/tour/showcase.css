@@ -185,9 +185,6 @@ html:has(.site-header) {
   position: relative;
   pointer-events: auto;
 }
-.site-header > nav {
-  color: var(--white);
-}
 .site-header nav,
 .site-header nav a {
   display: flex;
@@ -198,6 +195,7 @@ html:has(.site-header) {
   justify-self: start;
 }
 .site-header > nav {
+  color: var(--white);
   grid-area: 1 / 2 / 2 / 9;
   pointer-events: none;
   translate: calc((100% + var(--gx)) * var(--fold, 0) / 7) 0;

@@ -142,6 +142,26 @@ test('Skills explain the design and include their source and download', async ({
       ).toBeVisible();
     } else {
       await expect(page.locator('.light-specimens figure')).toHaveCount(3);
+      await page.addScriptTag({ url: '/storybook/skills/luma-light-forms/scripts/forms.js' });
+      const recipes = await page.evaluate(() => {
+        const api = (
+          window as typeof window & {
+            LumaForms: {
+              forms: string[];
+              paint: (canvas: HTMLCanvasElement, recipe: { form: number }) => void;
+            };
+          }
+        ).LumaForms;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 44;
+        const prints = api.forms.map((_, form) => {
+          api.paint(canvas, { form });
+          return canvas.toDataURL();
+        });
+        return { names: api.forms, unique: new Set(prints).size };
+      });
+      expect(recipes.names.sort()).toEqual(forms.map((item) => item.name).sort());
+      expect(recipes.unique).toBe(forms.length);
       await expect(page.locator('iframe, input[type=file]')).toHaveCount(0);
       const reference = page.getByRole('region', { name: 'Design influences' });
       await expect(reference.getByRole('link', { name: 'Lumia Suite, Opus 158' })).toHaveAttribute(
