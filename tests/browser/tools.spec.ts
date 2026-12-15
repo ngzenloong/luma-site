@@ -64,7 +64,7 @@ test('the team call meets the bottom edge and leaves the credits clear', async (
   await page.goto('/#more');
   const footer = page.getByRole('contentinfo');
   const meeting = footer.getByRole('group', { name: 'Team call' });
-  for (const width of [1440, 1024, 820, 390, 320]) {
+  for (const width of [1440, 1024, 820, 600, 390, 320]) {
     await page.setViewportSize({ width, height: 820 });
     await footer.scrollIntoViewIfNeeded();
     await expect(meeting).toBeVisible();
@@ -73,13 +73,25 @@ test('the team call meets the bottom edge and leaves the credits clear', async (
     const [lead, one, two, three, four] = await feeds.evaluateAll((nodes) =>
       nodes.map((n) => n.getBoundingClientRect().toJSON()),
     );
-    expect(lead.right).toBeLessThan(one.left);
-    expect(lead.top).toBeCloseTo(one.top, 0);
-    expect(lead.bottom).toBeCloseTo(four.bottom, 0);
-    expect(one.left).toBeCloseTo(three.left, 0);
-    expect(two.left).toBeCloseTo(four.left, 0);
-    expect(one.bottom).toBeLessThan(three.top);
+    if (width <= 600) {
+      expect(lead.top).toBeGreaterThan(one.bottom);
+      expect(lead.left).toBeCloseTo(one.left, 0);
+      expect(lead.right).toBeCloseTo(four.right, 0);
+      for (const tile of [two, three, four]) expect(tile.top).toBeCloseTo(one.top, 0);
+      expect(two.right).toBeLessThan(three.left);
+    } else {
+      expect(lead.right).toBeLessThan(one.left);
+      expect(lead.top).toBeCloseTo(one.top, 0);
+      expect(lead.bottom).toBeCloseTo(four.bottom, 0);
+      expect(one.left).toBeCloseTo(three.left, 0);
+      expect(two.left).toBeCloseTo(four.left, 0);
+      expect(one.bottom).toBeLessThan(three.top);
+    }
     expect(three.right).toBeLessThan(four.left);
+    const buttons = await meeting
+      .locator('.call-listeners button')
+      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+    expect(buttons).toEqual([one, two, three, four]);
     const box = (await meeting.boundingBox())!;
     const edge = (await footer.boundingBox())!;
     expect(box.y + box.height).toBeCloseTo(edge.y + edge.height, 0);
