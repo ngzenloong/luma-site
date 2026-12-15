@@ -359,7 +359,7 @@ export function watchPixels(
   const update = () => {
     if (!d) return;
     const pixels = Math.min(
-      icon ? 256 : 3072,
+      icon ? 320 : 3072,
       Math.ceil(d * Math.max(icon ? 2 : 1, devicePixelRatio)),
     );
     const detail = Math.min(Math.round(d), compactDiameter);

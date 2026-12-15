@@ -24,6 +24,9 @@
 .bot-slot[data-size='participant'][data-active] {
   filter: brightness(var(--light-active-brightness));
 }
+.bot-slot[data-size='speaker'] {
+  --bot-size: min(92cqi, 100cqb, var(--speaker-max));
+}
 .bot-slot[data-size='message'] {
   --bot-size: var(--message-avatar);
   margin-inline-start: calc(-1 * var(--message-avatar-overhang));

@@ -14,6 +14,11 @@
   --crew-small: 132px;
   --crew-standard: 164px;
   --footer-gap-min: 60px;
+  --closing-call-width: 960px;
+  --closing-call-min: 412px;
+  --closing-call-max: 544px;
+  --closing-call-compact: 352px;
+  --speaker-max: 210px;
   --message-avatar-overhang: var(--space-xxs);
   --message-indent: calc(var(--message-avatar) - var(--message-avatar-overhang) + var(--space-sm));
   --specimen-edge: 48px;

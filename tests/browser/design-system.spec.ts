@@ -395,14 +395,9 @@ test('Try luma uses the shared service button in the header and mobile menu', as
   await page.goto('/#review');
   await page.evaluate(() => document.fonts.ready);
 
-  for (const [variant, selector] of [
-    ['ghost', '.delivery button[aria-haspopup=dialog]'],
-    ['primary', '.closing button[aria-haspopup=dialog]'],
-  ]) {
-    const entry = page.locator(selector);
-    await expect(entry).toHaveAttribute('data-ui', 'btn');
-    await expect(entry).toHaveAttribute('data-variant', variant);
-  }
+  const reply = page.locator('.delivery button[aria-haspopup=dialog]');
+  await expect(reply).toHaveAttribute('data-ui', 'btn');
+  await expect(reply).toHaveAttribute('data-variant', 'ghost');
 
   await specimen.goto(preview('components-button--service'));
   const sample = specimen.getByRole('button', { name: 'Try luma' });

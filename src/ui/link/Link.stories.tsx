@@ -12,6 +12,27 @@ const meta = {
     label: { control: 'text', description: 'Visible text and accessible name.' },
     href: { control: 'text', description: 'Destination URL or file path.' },
     kind: { control: 'inline-radio', options: ['external', 'internal', 'download'] },
+    icon: {
+      control: 'select',
+      options: ['none', 'linkedin'],
+      mapping: { none: undefined },
+      if: { arg: 'kind', eq: 'external' },
+      description:
+        'For an icon-only link, the label becomes its accessible name. Choose text as the variant.',
+    },
+    variant: {
+      control: 'select',
+      options: ['text', 'primary', 'secondary'],
+      mapping: { text: undefined },
+      if: { arg: 'kind', eq: 'external' },
+      description:
+        'Use text for references. Primary and secondary links share the button styles for calls to action.',
+    },
+    size: {
+      control: 'inline-radio',
+      options: ['sm', 'md', 'lg'],
+      if: { arg: 'variant', truthy: true },
+    },
     direction: {
       control: 'inline-radio',
       options: ['forward', 'up'],
@@ -19,7 +40,9 @@ const meta = {
       description: 'Use forward for another view and up to return to the top of the page.',
     },
   },
-  parameters: { controls: { include: ['kind', 'label', 'href', 'direction'] } },
+  parameters: {
+    controls: { include: ['kind', 'label', 'href', 'direction', 'variant', 'size', 'icon'] },
+  },
   decorators: [
     (Story, { args }) => (
       <Specimen
@@ -27,7 +50,7 @@ const meta = {
         title="Link"
         note={
           args.kind === 'external'
-            ? 'An underlined reference opens in a new tab.'
+            ? 'External links open in a new tab. The landing page pairs two in the closing section.'
             : args.kind === 'internal'
               ? 'The arrow points right for onward navigation and up for a return to the top. The href sets the destination.'
               : 'A download saves an existing file. Use a button when the file has to be generated first.'

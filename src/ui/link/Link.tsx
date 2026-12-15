@@ -1,7 +1,15 @@
 import { Link as AriaLink, type LinkProps } from 'react-aria-components';
 import type { Ref } from 'react';
-import { Icon } from '../Icon';
+import { buttonAttributes, iconButtonAttributes, type ButtonSize } from '../button/Button';
+import { ControlLabel } from '../ControlLabel';
+import { Icon, type IconName } from '../Icon';
 import './link.css';
+
+type TextLink = { variant?: never; size?: never; icon?: never };
+type ExternalAppearance =
+  | TextLink
+  | { variant: 'primary' | 'secondary'; size?: ButtonSize; icon?: never }
+  | { icon: IconName; variant?: never; size?: never };
 
 type Props = Pick<LinkProps, 'onPress'> & {
   label: string;
@@ -9,8 +17,9 @@ type Props = Pick<LinkProps, 'onPress'> & {
   ref?: Ref<HTMLAnchorElement>;
   'data-fade'?: boolean;
 } & (
-    | { kind: 'external' | 'download'; target?: never; direction?: never }
-    | { kind: 'internal'; target?: '_top'; direction?: 'forward' | 'up' }
+    | ({ kind: 'external'; target?: never; direction?: never } & ExternalAppearance)
+    | ({ kind: 'download'; target?: never; direction?: never } & TextLink)
+    | ({ kind: 'internal'; target?: '_top'; direction?: 'forward' | 'up' } & TextLink)
   );
 
 export function Link({
@@ -18,16 +27,27 @@ export function Link({
   href,
   label,
   target,
+  variant,
+  icon,
+  size,
   direction = 'forward',
   ref,
   onPress,
   'data-fade': fade,
 }: Props) {
   const external = kind === 'external';
+  const button = external && variant;
+  const glyph = external && !button && icon;
+  const appearance = button
+    ? buttonAttributes(button, size ?? 'md')
+    : glyph
+      ? iconButtonAttributes('standard', 'lg')
+      : { 'data-ui': 'link' };
   return (
     <AriaLink
       ref={ref}
-      data-ui="link"
+      {...appearance}
+      aria-label={glyph ? label : undefined}
       data-kind={kind}
       data-fade={fade}
       href={href}
@@ -36,7 +56,11 @@ export function Link({
       download={kind === 'download' || undefined}
       onPress={onPress}
     >
-      {kind === 'internal' ? (
+      {glyph ? (
+        <Icon name={glyph} />
+      ) : button ? (
+        <ControlLabel label={label} />
+      ) : kind === 'internal' ? (
         <>
           <span>{label}</span>
           <Icon name={direction === 'up' ? 'up' : 'arrow'} size="inline" />

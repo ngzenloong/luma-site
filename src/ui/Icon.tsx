@@ -1,6 +1,8 @@
 import './icon.css';
 
 const shapes = {
+  linkedin:
+    'M3 1.5h18A1.5 1.5 0 0 1 22.5 3v18a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 21V3A1.5 1.5 0 0 1 3 1.5ZM6.25 4.35a1.83 1.83 0 1 0 0 3.66 1.83 1.83 0 1 0 0-3.66ZM4.67 9.4v10h3.16v-10Zm5.1 0v10h3.14v-5c0-1.32.25-2.6 1.9-2.6s1.65 1.5 1.65 2.69v4.91h3.15v-5.54c0-2.71-.59-4.73-3.72-4.73-1.51 0-2.53.83-2.95 1.62h-.05V9.4Z',
   menu: 'M2 6h20M2 12h20M2 18h20',
   plan: 'M3 6l1.5 1.5L7 4.5M10 6h11M3 12l1.5 1.5 2.5-3M10 12h11M3 18h4m3 0h11',
   ask: 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-5 3v-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm4.5 5a2.5 2.5 0 1 1 4 2l-1.5 1v.5m0 2.5v.1',
@@ -34,7 +36,7 @@ const shapes = {
 export type IconName = keyof typeof shapes;
 type IconSize = 'sm' | 'caption' | 'md' | 'inline' | 'lg';
 export function Icon({ name, size = 'lg' }: { name: IconName; size?: IconSize }) {
-  const solid = name === 'play' || name === 'pause';
+  const solid = name === 'play' || name === 'pause' || name === 'linkedin';
   return (
     <svg
       data-glyph={size}
@@ -47,7 +49,7 @@ export function Icon({ name, size = 'lg' }: { name: IconName; size?: IconSize })
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d={shapes[name]} />
+      <path d={shapes[name]} fillRule={name === 'linkedin' ? 'evenodd' : undefined} />
     </svg>
   );
 }

@@ -1,17 +1,15 @@
 import { timeline } from '../demo/rhythm';
 
-import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import gsap from 'gsap';
 import { desktopTour, scrollToSection } from './tour/reading';
 import { watchFades } from './tour/chapterMotion';
-import { chapters } from '../demo/chapters';
 
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 
 if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
-export function ScrollPage({ children, onHome }: { children: ReactNode; onHome: () => void }) {
-  const goHome = useEffectEvent(onHome);
+export function ScrollPage({ children }: { children: ReactNode }) {
   const wrapper = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -103,10 +101,10 @@ export function ScrollPage({ children, onHome }: { children: ReactNode; onHome: 
       content,
       content.querySelectorAll<HTMLElement>('[data-fade-group]'),
     );
-    const links = (event: MouseEvent) => {
-      const anchor = (event.target as Element).closest('a[href^="#"]');
+    const skip = document.querySelector<HTMLAnchorElement>('.site-header .skip');
+    const skipTour = (event: MouseEvent) => {
       if (
-        !anchor ||
+        !skip ||
         event.defaultPrevented ||
         event.ctrlKey ||
         event.metaKey ||
@@ -114,35 +112,25 @@ export function ScrollPage({ children, onHome }: { children: ReactNode; onHome: 
         event.altKey
       )
         return;
-      const hash = anchor.getAttribute('href')!;
-      if (chapters.some((c) => '#' + c.link === hash)) return;
+      const hash = skip.hash;
       const el = document.getElementById(hash.slice(1));
       if (!el) return;
       event.preventDefault();
-      const target =
-        hash === '#top' ? document.querySelector<HTMLElement>('.site-header a[href="#top"]') : el;
       followingAnchor = true;
-      target?.focus({ preventScroll: true });
+      el.focus({ preventScroll: true });
       followingAnchor = false;
-      if (hash === '#top') {
-        goHome();
-        return;
-      }
       if (location.hash !== hash) history.pushState(null, '', hash);
       const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches
         ? 'instant'
         : 'smooth';
       scrollToSection(el, behavior);
     };
-    const skip = document.querySelector<HTMLAnchorElement>('.site-header .skip');
-    skip?.addEventListener('click', links);
-    host.addEventListener('click', links);
+    skip?.addEventListener('click', skipTour);
     return () => {
       cancelAnimationFrame(ready);
       clearTimeout(setup);
       stopFades();
-      skip?.removeEventListener('click', links);
-      host.removeEventListener('click', links);
+      skip?.removeEventListener('click', skipTour);
       document.documentElement.removeAttribute('data-grid');
       media.removeEventListener('change', changeLayout);
       destroy?.();

@@ -55,7 +55,7 @@ const sections = [
   },
   {
     name: 'Components',
-    description: 'See how Try luma fits into a header, a conversation and the final invitation.',
+    description: 'See how Try luma fits into the header, the mobile menu and a reply.',
     links: [
       ['Across surfaces', 'brand-surfaces--across-surfaces'],
       ['Button', 'components-button--primary'],

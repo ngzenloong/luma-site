@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react';
 import { Navigation, useOptionalProject } from '../Project';
-import { cues, playbackPosition, playbackTick, storyFor } from './journey';
-import type { SceneKey } from '../../demo/chapters';
+import { playbackTiming, playbackPosition, playbackTick, type PlaybackKey } from './journey';
 import { timeline } from '../../demo/rhythm';
 export type Playback = ReturnType<typeof useJourney>;
 export const TourSuspended = createContext(false);
@@ -12,7 +11,7 @@ export type TourProps = {
 };
 
 export function useJourney(
-  name: SceneKey,
+  name: PlaybackKey,
   { autoPlay = true, initialStep = 0, scope = 'tour' }: TourProps = {},
 ) {
   const clockId = scope + '/' + name;
@@ -22,14 +21,12 @@ export function useJourney(
   const suspended = useContext(TourSuspended);
   const { covered } = useContext(Navigation);
   const positions = autoPlay ? project?.positions : undefined;
-  const story = storyFor(name);
-  const times = cues[name],
-    last = times.length - 1;
-  const duration = times[last] + (story?.[last].seconds ?? 4);
+  const { times, duration, shared: sharedClock } = playbackTiming(name);
+  const last = times.length - 1;
   const [visible, setVisible] = useState(false);
   const [reduced, setReduced] = useState(false);
   const automatic = autoPlay && !reduced;
-  const shared = scope === 'tour' && story && automatic ? project : null;
+  const shared = scope === 'tour' && sharedClock && automatic ? project : null;
   const [local, setLocal] = useState<{ id: string; paused: boolean }>();
   const command = local?.id === clockId ? local : undefined;
   const start = playbackPosition(times, initialStep);

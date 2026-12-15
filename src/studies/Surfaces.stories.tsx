@@ -18,7 +18,6 @@ const placements = [
   ['header', 'In the header, a green dot signals that the workspace is available.'],
   ['menu', 'In the phone menu, the label gets more room.'],
   ['reply', 'Inside a reply, the action sits on the text baseline. The message comes first.'],
-  ['closing', 'At the end of the tour, the primary action takes the lead.'],
 ] as const;
 
 function Entrances() {
@@ -37,7 +36,7 @@ export const AcrossSurfaces: StoryObj<typeof meta> = {
   render: () => (
     <main className="kit folio">
       <header className="kit-heading">
-        <h1>One action, four contexts</h1>
+        <h1>One action, three contexts</h1>
         <p>
           Open the demo from the header button and start a draft. Press Escape, then try the button
           from a reply. Both come from the same component and take you back to your draft.
