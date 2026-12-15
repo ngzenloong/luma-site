@@ -54,4 +54,6 @@ npm run dev
 
 [Local site](http://127.0.0.1:3000/) · `npm run storybook` for the system · `npm run check` for verification
 
+If you already have a production preview running on port 3000, run `LUMA_TEST_PORT=3000 npm run test:browser` to test that build. CI always starts its own preview.
+
 Download the design skills · [Spatial composition](https://luma.zhenlong.design/storybook/skills/spatial-composition.zip) · [Light forms](https://luma.zhenlong.design/storybook/skills/luma-light-forms.zip)
