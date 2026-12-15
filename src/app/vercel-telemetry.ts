@@ -41,10 +41,21 @@ export function vercelTelemetryScript(env = process.env) {
     },
   ];
 
-  // The HTML entry points share Vercel's queues. Embedded previews and aliases
-  // do not start collectors, and the scripts never block hydration.
+  // Resolve the policy before either collector can send a visit.
   return `
-    if (window.top === window && location.origin === ${JSON.stringify(origin)}) {
+    (async () => {
+      if (window.top !== window || location.origin !== ${JSON.stringify(origin)}) return;
+      try {
+        const response = await fetch('/api/analytics-policy', {
+          cache: 'no-store',
+          credentials: 'omit',
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!response.ok || (await response.json())?.enabled !== true) return;
+      } catch {
+        return;
+      }
+
       for (const { key, src, dataset } of ${JSON.stringify(collectors).replaceAll('<', '\\u003c')}) {
         const enqueue = window[key] ||= (...args) => (window[key + 'q'] ||= []).push(args);
         enqueue('beforeSend', (event) => ({ ...event, url: event.url.split(/[?#]/, 1)[0] }));
@@ -55,6 +66,6 @@ export function vercelTelemetryScript(env = process.env) {
         script.fetchPriority = 'low';
         document.head.append(script);
       }
-    }
+    })();
   `;
 }
