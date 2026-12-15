@@ -48,8 +48,9 @@ export function CiGuide() {
               Unit and design system tests <code>npm test</code>
             </dt>
             <dd>
-              Reject hardcoded design values, private CSS overrides and single-option radio controls
-              in Storybook. Also test copy validation, scroll calculations and playback.
+              Trace spacing tokens through aliases. Reject private CSS overrides and single-option
+              radio controls in Storybook. Also test copy validation, scroll calculations and
+              playback.
             </dd>
           </div>
           <div>
@@ -57,8 +58,9 @@ export function CiGuide() {
               Type check and build <code>npm run build</code>
             </dt>
             <dd>
-              TypeScript checks component props. The build validates the page copy, generates the
-              landing page HTML and builds Storybook.
+              TypeScript checks component props. The system tests also check props passed with JSX
+              spreads. The build validates the page copy, generates the landing page HTML and builds
+              Storybook.
             </dd>
           </div>
         </dl>
@@ -139,10 +141,18 @@ export function CiGuide() {
             </dd>
           </div>
           <div>
-            <dt>Check the preview</dt>
+            <dt>Inspect a failed test</dt>
             <dd>
-              GitHub keeps screenshots for seven days. Compare phone, tablet and desktop layouts.
-              Use the Vercel preview to check focus, spacing and interrupted transitions.
+              A failed Chrome test also produces a trace. Download the trace artifact from the job
+              summary, unzip it and run <code>npx playwright show-trace path/to/trace.zip</code>{' '}
+              locally.
+            </dd>
+          </div>
+          <div>
+            <dt>Visual review</dt>
+            <dd>
+              GitHub keeps screenshots and traces for seven days. Compare phone, tablet and desktop
+              layouts. Use the Vercel preview to check focus, spacing and interrupted transitions.
             </dd>
           </div>
           <div>

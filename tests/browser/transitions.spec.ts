@@ -7,7 +7,6 @@ import {
   type ChapterKey,
 } from '../../src/demo/chapters';
 import { chapterStop } from '../../src/landing/tour/stage';
-import { timeline } from '../../src/demo/rhythm';
 
 test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } });
 
@@ -71,10 +70,9 @@ test('choosing a chapter cancels a return to the opening already in motion', asy
   await link(page, 'demo').click();
   await expect(plan).toHaveAttribute('aria-expanded', 'true');
   const selected = Math.round((await tourDistance(page)) * chapterStop(1, trackLength));
-  await page.waitForTimeout(timeline.scroll.navigation * 1000);
   await settled(page, 'plan');
   await expect(plan).toHaveAttribute('aria-expanded', 'true');
-  expect(await page.evaluate(() => scrollY)).toBe(selected);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(selected);
 });
 
 test('a queued resize uses the newest navigation destination', async ({ page }) => {
@@ -169,7 +167,6 @@ test('the header logo returns to the hero after a fast wheel scroll to the foote
   const home = page.getByRole('link', { name: 'luma home' });
   await home.click();
   await expect(page.locator('.site-header .brand')).toBeFocused();
-  await page.waitForTimeout(timeline.scroll.navigation * 1000);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await expect(page.locator('.deck-title')).toBeInViewport();
   await expect(page.locator('.showcase')).toHaveAttribute('data-intro', 'true');

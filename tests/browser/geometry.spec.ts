@@ -82,7 +82,7 @@ test('light artwork shares a stationary origin across hover, rest and repaint', 
   await page.goto('/#build');
   await page
     .locator(
-      '.showcase:not([data-transition]) [data-route=build] [data-ui=view-switcher][data-variant=tabs] button',
+      '.showcase:not([data-transition]) [data-route=build] [data-ui=view-switcher][data-variant=tabs] [role=tab]',
     )
     .first()
     .click();
@@ -96,7 +96,12 @@ test('light artwork shares a stationary origin across hover, rest and repaint', 
     expect(await node.boundingBox()).toEqual(initial);
   }
   await page.mouse.move(12, 50);
-  await page.waitForTimeout(600);
+  await art.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
   expect(await art.boundingBox()).toEqual(initial);
 });
 
@@ -166,7 +171,11 @@ test('opening a partially visible tool keeps the page stationary', async ({ page
   const top = (await frame.boundingBox())!.y;
   await trigger.click();
   await expect(shelf.locator('input')).toBeFocused();
-  await page.waitForTimeout(650);
+  await page.waitForFunction(
+    () =>
+      Math.abs(document.getElementById('smooth-content')!.getBoundingClientRect().top + scrollY) <
+      0.05,
+  );
   expect(await page.evaluate(() => scrollY)).toBe(y);
   expect((await frame.boundingBox())!.y).toBeCloseTo(top, 0);
 });

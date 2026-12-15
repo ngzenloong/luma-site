@@ -1,6 +1,7 @@
 import { author, linkedInProfile } from '../app/site';
 import { GuestProject } from '../workspace/GuestProject';
-import { chapterIndex, tourScreens } from '../demo/chapters';
+import { CopyEmphasis } from './CopyEmphasis';
+import { chapters, chapterIndex, tourScreens } from '../demo/chapters';
 import { Link } from '../ui/link/Link';
 import { TeamCall } from '../workspace/TeamCall';
 import { useWarmup } from './tour/useWarmup';
@@ -27,6 +28,18 @@ export function Landing({
         <main className="landing-grid">
           <div className="tour-track" style={{ '--tour-screens': tourScreens } as CSSProperties}>
             <Showcase tour={tour} hero={copy.hero} features={copy.features} />
+            {!tour.layout && (
+              <div className="initial-chapters">
+                {chapters.map(({ key, link, title }) => (
+                  <section id={link} key={key} aria-label={title}>
+                    <h2>
+                      <CopyEmphasis>{copy.features[key].heading}</CopyEmphasis>
+                    </h2>
+                    <p>{copy.features[key].description}</p>
+                  </section>
+                ))}
+              </div>
+            )}
           </div>
           <ToolShelf tools={copy.tools} enabled={Boolean(tour.layout)} />
         </main>

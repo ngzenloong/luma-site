@@ -37,6 +37,19 @@ export function sectionByHash(hash: string) {
   return hash === 'more' ? document.getElementById(hash) : null;
 }
 
+export function restoreHash(select: (index: number) => void, cancel: () => void) {
+  const hash = location.hash.slice(1);
+  const section = sectionByHash(hash);
+  const requested = chapterByHash(hash);
+  if (section) {
+    cancel();
+    scrollToSection(section);
+  } else if (requested >= 0 || hash === 'top' || !hash) {
+    cancel();
+    select(requested);
+  }
+}
+
 export type ReadingAnchor = 'bottom' | { node: HTMLElement; top: number };
 
 function documentTop(node: HTMLElement) {
@@ -60,6 +73,9 @@ export function trackLowerSections(
   let height = innerHeight;
   let frame = 0;
   function remember() {
+    // A native chapter fragment can put the tools near the viewport while
+    // static copy is being replaced. It is not a request to jump to the tools.
+    if (!root.dataset.layout && chapterByHash(location.hash.slice(1)) >= 0) return;
     if (width !== innerWidth || height !== innerHeight || frame) return;
     const y = scrollY;
     if (y > 0 && document.documentElement.scrollHeight - innerHeight - y <= 1) {
@@ -148,16 +164,19 @@ export function followReading(
     });
   }
   function followHash() {
-    const hash = location.hash.slice(1);
-    const requested = chapterByHash(hash);
-    const section = sectionByHash(hash);
-    if (section) scrollToSection(section);
-    else if (requested >= 0 || hash === 'top' || !hash) readChapter(root, requested, false);
+    restoreHash(
+      (index) => readChapter(root, index, false),
+      () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      },
+    );
   }
-  if (lower.current) window.scrollTo({ top: anchorPosition(lower.current), behavior: 'instant' });
+  if (initial < 0 && location.hash) followHash();
+  else if (lower.current)
+    window.scrollTo({ top: anchorPosition(lower.current), behavior: 'instant' });
   else if (initial > 0) readChapter(root, initial, false);
   else if (initial === 0) window.scrollTo({ top: 0, behavior: 'instant' });
-  else if (location.hash) followHash();
   if (scrollY > 0 || initial >= 0) measure();
   else scroll();
   window.addEventListener('scroll', scroll, { passive: true });

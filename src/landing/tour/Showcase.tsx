@@ -151,10 +151,6 @@ export function Showcase({
       data-arrival={opening || linear ? undefined : arrival}
       style={timing}
     >
-      {!layout &&
-        chapters
-          .slice(1)
-          .map((item) => <span className="initial-chapter" key={item.key} id={item.link} hidden />)}
       <div className="copy-stack deck-grid" inert={!intro}>
         <Platforms hero={hero} visible={intro} firstEntry={phase !== 'done'} />
       </div>

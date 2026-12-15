@@ -1,10 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ViewSwitcher } from '../ui/view-switcher/ViewSwitcher';
 import { Stage } from './Chrome';
 import { Toolbar, type ToolbarSurface } from './toolbar/Toolbar';
 import { PreviewTerminal } from './output/PreviewTerminal';
 import { Conversation, ThreadSummary } from './conversation/Conversation';
-import { Output } from './output/Output';
 import { useJourney, type TourProps } from './playback/useJourney';
 import { useDrawCheck, useProject, useVisit } from './Project';
 import { progressAt, script, branch, type Panel } from '../demo/gallery';
@@ -13,6 +12,19 @@ import { galleryFiles, type FileId } from '../demo/gallery-files';
 import { chapters, chapterIndex, type ChapterKey } from '../demo/chapters';
 import { timeline } from '../demo/rhythm';
 import './workspace-app.css';
+const Output = lazy(() =>
+  import('./output/Output').then(
+    ({ Output }) => ({ default: Output }),
+    () => ({
+      default: () => (
+        <section className="work-output" role="status">
+          The output panel couldn’t load. Reload to try again.
+        </section>
+      ),
+    }),
+  ),
+);
+
 const titles = {
   desktop: 'Team chat',
   plan: 'Plan',
@@ -50,7 +62,7 @@ export function Workspace({
   const { change } = s;
   const beat = script[scene][step];
   const [override, setOverride] = useState<Override>();
-  const [editing, setEditing] = useState<'chat' | 'terminal'>();
+  const [editing, setEditing] = useState<'chat' | 'terminal' | 'output'>();
   const current = override?.scene === scene ? override : undefined;
   const expanded = current?.expanded ?? false;
   if (override && override.scene !== scene) {
@@ -118,7 +130,7 @@ export function Workspace({
     } else {
       setOverride({ scene, panel: next, file: selectedFile, chat: false });
     }
-    setEditing(undefined);
+    if (editing !== 'output' || next !== panel) setEditing(undefined);
   }
   function chat(key?: Decision) {
     setOverride({ scene, panel, file, chat: true, question: key });
@@ -169,12 +181,19 @@ export function Workspace({
         } else if (e.target instanceof HTMLInputElement) {
           setEditing('terminal');
           setOverride({ scene, panel: 'Terminal', file });
+        } else if (
+          !expanded &&
+          e.target.matches(':focus-visible') &&
+          e.target.closest('[role=tabpanel]')
+        ) {
+          // Keep a keyboard user's document mounted while the background demo advances.
+          setEditing('output');
+          if (!current) setOverride({ scene, panel, file, chat: false });
         }
       }}
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.target)) return;
-        if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement)
-          setEditing(undefined);
+        setEditing(undefined);
       }}
     >
       <Toolbar title={titles[scene]} player={player} {...surface}>
@@ -183,6 +202,7 @@ export function Workspace({
             <ViewSwitcher
               label="Workspace pane"
               variant="navigation"
+              toggle
               density="compact"
               items={['Chat', 'Output']}
               selected={showChat ? 'Chat' : 'Output'}
@@ -209,13 +229,19 @@ export function Workspace({
             edit={chat}
           />
           {!hero && (
-            <Output
-              key={scene}
-              {...{ scene, player, plan, files, open, panel, file, ready, expanded }}
-              returnToChat={() =>
-                setOverride({ scene, panel, file, chat: true, focusComposer: true })
+            <Suspense
+              fallback={
+                <section className="work-output" aria-busy="true" aria-label="Loading output" />
               }
-            />
+            >
+              <Output
+                key={scene}
+                {...{ scene, player, plan, files, open, panel, file, ready, expanded }}
+                returnToChat={() =>
+                  setOverride({ scene, panel, file, chat: true, focusComposer: true })
+                }
+              />
+            </Suspense>
           )}
         </div>
       )}

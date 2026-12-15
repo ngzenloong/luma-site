@@ -128,7 +128,7 @@ test('tap toggles between the discussion and its artifact on phones', async ({ p
   await app.getByRole('button', { name: 'Chat', exact: true }).click();
   await expect(app.locator('.chat-log')).toBeVisible();
   await app.getByRole('button', { name: 'Output', exact: true }).click();
-  await app.getByRole('button', { name: 'Code', exact: true }).click();
+  await app.getByRole('tab', { name: 'Code', exact: true }).click();
   await expect(app.locator('.code-table')).toContainText('Gallery');
 });
 

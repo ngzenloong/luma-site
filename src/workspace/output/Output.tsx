@@ -121,6 +121,7 @@ function Preview({ scene, player, plan, returnToChat, expanded, open }: OutputPr
           <ViewSwitcher
             label="Compare versions"
             variant="tabs"
+            toggle
             density="compact"
             items={['Before', 'After']}
             selected={before ? 'Before' : 'After'}
@@ -158,85 +159,87 @@ export function Output(props: OutputProps) {
         hidden={expanded}
         variant="tabs"
         items={panels}
-        selected={panel}
+        selected={shown}
         onSelect={(name) => open(name, name === 'Code' ? props.file : undefined)}
-      />
-      <div
-        className="output-body"
-        data-panel={shown}
-        data-leaving={exiting}
-        key={shown}
-        onPointerDownCapture={(event) => {
-          if (!expanded && !(event.target instanceof HTMLInputElement)) open(shown);
-        }}
-        onKeyDownCapture={(event) => {
-          if (!expanded && !(event.target instanceof HTMLInputElement) && event.key !== 'Tab')
-            open(shown);
-        }}
       >
-        {shown === 'Preview' ? (
-          <Preview {...props} />
-        ) : shown === 'Code' ? (
-          <CodeEditor
-            files={files}
-            file={file}
-            step={player.step}
-            onSelect={(id) => open('Code', id)}
-          >
-            {scene === 'team' && (
-              <div className="code-review">
-                <strong>
-                  {file === 'tests' ? 'Security' : beat.id === 'R03' ? 'Design' : 'Engineering'}
-                </strong>
-                <p>
-                  {file === 'tests'
-                    ? 'Count draws locally. Never record pointer paths.'
-                    : beat.id === 'R03'
-                      ? 'Keep the final glow visible until the release settles.'
-                      : 'Check the condition before requesting another frame.'}
-                </p>
-                {file === 'tests' && (
-                  <small>
-                    Content ·{' '}
-                    {plan.motion === 'Pulse'
-                      ? 'Point visitors toward the center.'
-                      : 'Show visitors where to drag.'}
-                  </small>
-                )}
-              </div>
-            )}
-          </CodeEditor>
-        ) : shown === 'Terminal' ? (
-          <div className="terminal-dock">
-            <div className="terminal-task">
-              <Icon name="branch" size="inline" />
-              <strong>{scene === 'team' ? 'Verifying the fix' : 'Living Light'}</strong>
-              <span>
-                {plan.art} / {plan.motion} / {plan.engine}
-              </span>
-            </div>
-            <FileDiff
+        <div
+          className="output-body"
+          data-panel={shown}
+          data-leaving={exiting}
+          aria-busy={exiting || undefined}
+          key={shown}
+          onPointerDownCapture={(event) => {
+            if (!expanded && !(event.target instanceof HTMLInputElement)) open(shown);
+          }}
+          onKeyDownCapture={(event) => {
+            if (!expanded && !(event.target instanceof HTMLInputElement) && event.key !== 'Tab')
+              open(shown);
+          }}
+        >
+          {shown === 'Preview' ? (
+            <Preview {...props} />
+          ) : shown === 'Code' ? (
+            <CodeEditor
               files={files}
+              file={file}
               step={player.step}
-              file={scene === 'team' ? 'motion' : scene === 'plan' ? 'plan' : 'renderer'}
-            />
-            <PreviewTerminal {...{ plan, files, open, ready }} stage={scene} step={player.step} />
-          </div>
-        ) : (
-          <ScrollArea>
-            <div>
-              <Checks
+              onSelect={(id) => open('Code', id)}
+            >
+              {scene === 'team' && (
+                <div className="code-review">
+                  <strong>
+                    {file === 'tests' ? 'Security' : beat.id === 'R03' ? 'Design' : 'Engineering'}
+                  </strong>
+                  <p>
+                    {file === 'tests'
+                      ? 'Count draws locally. Never record pointer paths.'
+                      : beat.id === 'R03'
+                        ? 'Keep the final glow visible until the release settles.'
+                        : 'Check the condition before requesting another frame.'}
+                  </p>
+                  {file === 'tests' && (
+                    <small>
+                      Content ·{' '}
+                      {plan.motion === 'Pulse'
+                        ? 'Point visitors toward the center.'
+                        : 'Show visitors where to drag.'}
+                    </small>
+                  )}
+                </div>
+              )}
+            </CodeEditor>
+          ) : shown === 'Terminal' ? (
+            <div className="terminal-dock">
+              <div className="terminal-task">
+                <Icon name="branch" size="inline" />
+                <strong>{scene === 'team' ? 'Verifying the fix' : 'Living Light'}</strong>
+                <span>
+                  {plan.art} / {plan.motion} / {plan.engine}
+                </span>
+              </div>
+              <FileDiff
                 files={files}
-                plan={plan}
-                baseline={baseline}
-                pr={shown === 'PR'}
-                open={(id) => open('Code', id)}
-                preview={() => open('Gallery')}
+                step={player.step}
+                file={scene === 'team' ? 'motion' : scene === 'plan' ? 'plan' : 'renderer'}
               />
+              <PreviewTerminal {...{ plan, files, open, ready }} stage={scene} step={player.step} />
             </div>
-          </ScrollArea>
-        )}
-      </div>
+          ) : (
+            <ScrollArea>
+              <div>
+                <Checks
+                  files={files}
+                  plan={plan}
+                  baseline={baseline}
+                  pr={shown === 'PR'}
+                  open={(id) => open('Code', id)}
+                  preview={() => open('Gallery')}
+                />
+              </div>
+            </ScrollArea>
+          )}
+        </div>
+      </ViewSwitcher>
     </section>
   );
 }

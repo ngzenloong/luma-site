@@ -118,6 +118,14 @@ function start() {
   }
   if (!frame && !document.hidden) frame = requestAnimationFrame(animate);
 }
+function onPageVisibility() {
+  if (document.hidden) {
+    cancelAnimationFrame(frame);
+    window.clearTimeout(idle);
+    frame = prior = 0;
+    idle = undefined;
+  } else reset();
+}
 function follow(event: PointerEvent) {
   if (event.pointerType === 'touch' && event.type === 'pointermove') return;
   pointer = { x: event.clientX, y: event.clientY };
@@ -323,6 +331,7 @@ export function followLight(
     window.addEventListener('pointermove', follow, { passive: true });
     window.addEventListener('blur', reset);
     document.addEventListener('pointerleave', reset);
+    document.addEventListener('visibilitychange', onPageVisibility);
   }
   views.add(view);
   observer.observe(host);
@@ -340,6 +349,7 @@ export function followLight(
       window.removeEventListener('pointerdown', follow);
       window.removeEventListener('blur', reset);
       document.removeEventListener('pointerleave', reset);
+      document.removeEventListener('visibilitychange', onPageVisibility);
       cancelAnimationFrame(frame);
       frame = prior = 0;
       window.clearTimeout(idle);

@@ -33,7 +33,7 @@ test('Plan keeps chat on the left and the explorer inside the editor', async ({ 
   await expect(doc).toContainText('Render with SVG');
   await expect(files.getByRole('button', { name: 'render/svg.ts' })).toBeVisible();
   for (const name of ['Preview', 'Tests', 'Terminal', 'PR', 'Code']) {
-    await output.getByRole('button', { name, exact: true }).click();
+    await output.getByRole('tab', { name, exact: true }).click();
     expect(await chat.boundingBox()).toEqual(conversation);
   }
 });
@@ -44,7 +44,7 @@ test('compact file browsing returns focus and preserves the open file across res
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#build');
   const app = page.locator('[data-route=build] .guest-workspace');
-  await app.getByRole('button', { name: 'Code', exact: true }).click();
+  await app.getByRole('tab', { name: 'Code', exact: true }).click();
   const toggle = app.getByRole('button', { name: 'Files', exact: true });
   const files = app.getByRole('group', { name: 'Project files' });
   await toggle.click();
@@ -61,7 +61,7 @@ test('compact file browsing returns focus and preserves the open file across res
     'true',
   );
   await expect(app.getByLabel('Diff for motion.ts')).toBeVisible();
-  await app.getByRole('button', { name: 'Terminal', exact: true }).click();
+  await app.getByRole('tab', { name: 'Terminal', exact: true }).click();
   await expect(app.locator('.terminal-dock .code-table')).toBeVisible();
   await expect(files).toHaveCount(0);
 });

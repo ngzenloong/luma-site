@@ -54,15 +54,29 @@ html[data-grid]::after {
   grid-column: 2 / -2;
   min-width: 0;
 }
+/* Keep the requested chapter readable while the entry module is loading. */
 @media (scripting: enabled) {
-  .showcase:not([data-layout]):has(> .initial-chapter:target) {
-    /* Keep the tools below the fold until the requested chapter has a layout. */
-    min-block-size: 100svh;
+  .tour-track:has(.initial-chapters :target:not(#demo)) .stage-stack {
     visibility: hidden;
   }
-  .showcase:has(> .initial-chapter:target) .stage-stack {
-    display: none;
-  }
+}
+.initial-chapters {
+  display: grid;
+  gap: var(--space-10);
+  max-inline-size: var(--measure-detail);
+  margin-inline: auto;
+  padding: var(--reading-gap) var(--gutter);
+}
+.initial-chapters section {
+  scroll-margin-block-start: var(--site-header-height);
+}
+.initial-chapters h2 {
+  font: var(--title-weight) var(--type-title-lg)/var(--leading-title) var(--display);
+  letter-spacing: var(--tracking-display);
+}
+.initial-chapters p {
+  margin-block-start: var(--space-3);
+  color: var(--silver);
 }
 @media (min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine) and (scripting: enabled) {
   .tour-track {

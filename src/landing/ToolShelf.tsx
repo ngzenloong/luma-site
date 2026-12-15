@@ -91,9 +91,11 @@ export function ToolShelf({
   const [animate, setAnimate] = useState(!reduced);
   if (reduced && animate) setAnimate(false);
 
-  // Only warmup and playback track visibility after the first entrance.
+  // A direct #more visit can already be reading the static titles at hydration.
+  // Other routes must wait for the full chapter layout before observing entry.
+  const observeEntry = enabled || (typeof location !== 'undefined' && location.hash === '#more');
   useLayoutEffect(() => {
-    if (!animate) return;
+    if (!observeEntry || !animate) return;
     const root = shelf.current!;
     const parts = root.querySelectorAll<HTMLElement>('[data-fade]');
     const entry = new IntersectionObserver((entries) => {
@@ -113,7 +115,7 @@ export function ToolShelf({
       entry.disconnect();
       for (const part of parts) delete part.dataset.reveal;
     };
-  }, [animate]);
+  }, [animate, observeEntry]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -168,7 +170,7 @@ export function ToolShelf({
       data-tool={active}
     >
       <h2 className="tools-heading">
-        <TypeEntry>Developer tools</TypeEntry>
+        <TypeEntry active={observeEntry ? undefined : false}>Developer tools</TypeEntry>
       </h2>
       {toolKeys.map((key) => {
         const current = key === active;
@@ -189,7 +191,9 @@ export function ToolShelf({
                 aria-controls={'tool-' + key}
                 onPress={() => select(key)}
               >
-                <TypeEntry emphasize>{title}</TypeEntry>
+                <TypeEntry emphasize active={observeEntry ? undefined : false}>
+                  {title}
+                </TypeEntry>
               </PressButton>
             </h3>
             <div className="tool-note">
