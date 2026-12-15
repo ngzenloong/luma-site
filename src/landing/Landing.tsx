@@ -10,7 +10,6 @@ import { ToolShelf } from './ToolShelf';
 import { useChapterScroll } from './tour/useChapterScroll';
 import { SiteHeader, Showcase } from './tour/Showcase';
 import { ScrollPage } from './ScrollPage';
-import { Wordmark } from '../ui/Wordmark';
 import './landing.css';
 
 import type { LandingCopy } from '../content/schema';
@@ -55,8 +54,16 @@ function Closing({ heading, systemHref }: { heading: string; systemHref: string 
         {demo && <Button {...demo} {...demoButtons.closing} data-fade />}
       </section>
       <footer className="site-footer" data-fade-group>
-        <Wordmark placement="footer" />
+        <span className="site-signature" data-fade>
+          Made by Zhenlong
+        </span>
         <nav aria-label="Project">
+          <Link
+            data-fade
+            kind="external"
+            href="https://github.com/ngzenloong/luma-site"
+            label="GitHub"
+          />
           <Link data-fade kind="external" href={systemHref} label="Design system" />
           <Link data-fade kind="internal" direction="up" href="#top" label="Back to top" />
         </nav>

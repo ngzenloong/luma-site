@@ -20,23 +20,14 @@ export function BrandText({
 }
 
 export function Wordmark({
-  placement = 'header',
   onHome,
   heading,
 }: {
-  placement?: 'header' | 'footer';
   heading?: boolean;
   onHome?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
-    <a
-      data-fade
-      href="#top"
-      onClick={onHome}
-      className="brand"
-      data-wordmark={placement}
-      aria-label="luma home"
-    >
+    <a data-fade href="#top" onClick={onHome} className="brand" aria-label="luma home">
       <BrandText animate heading={heading} />
     </a>
   );

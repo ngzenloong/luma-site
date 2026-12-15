@@ -11,42 +11,42 @@
   },
   "features": {
     "desktop": {
-      "heading": "Brief the team once.",
-      "description": "Each agent picks up where the last one left off, with your decisions in the same thread."
+      "heading": "Start a team chat.",
+      "description": "Describe the gallery once. The agents share your brief and divide up the work."
     },
     "plan": {
-      "heading": "Decide before they code.",
-      "description": "Your agents bring you options. Pick a direction and watch the plan change."
+      "heading": "Plan the gallery.",
+      "description": "Choose the first artwork and how it reacts to touch. See your choices in PLAN.md."
     },
     "cloud": {
-      "heading": "Try it as they build.",
-      "description": "Try the preview, then open the file behind it in the same conversation."
+      "heading": "Preview the build.",
+      "description": "Try the gallery in Preview. Switch to Code to see how it works."
     },
     "tools": {
-      "heading": "Point to what feels off.",
-      "description": "Choose an edit and replay the gesture. Watch how the light settles."
+      "heading": "Fine-tune the motion.",
+      "description": "Drag the light and let go. Compare how it settles before and after the edit."
     },
     "team": {
-      "heading": "Put the fix to the test.",
-      "description": "Trace a failed check to the code. Run it again before you approve the change."
+      "heading": "Review the fix.",
+      "description": "Check that rendering stops when the light settles, then review the pull request."
     }
   },
   "tools": {
     "search": {
-      "title": "Jump to the source.",
-      "description": "Find a file by name and read the code without losing your place."
+      "title": "Find a file.",
+      "description": "Type part of a filename to open its source code."
     },
     "history": {
-      "title": "Rethink one decision.",
-      "description": "Restore a checkpoint and keep the changes you still want."
+      "title": "Restore a checkpoint.",
+      "description": "Pick an earlier version of the gallery and restore it."
     },
     "mobile": {
-      "title": "Check in on the go.",
-      "description": "Open a task on your phone to see which file is being edited."
+      "title": "Track agent tasks.",
+      "description": "Select a task to see which file the agent is editing."
     }
   },
   "access": {
-    "heading": "What will you build?",
+    "heading": "Open the demo workspace.",
     "action": "Try luma"
   },
   "dialogue": {

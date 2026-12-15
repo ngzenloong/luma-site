@@ -139,14 +139,14 @@ test('tool windows and captions follow the light without resizing or reflowing',
         return {
           aperture: bounds('.tool-aperture'),
           window: bounds('.tool-window'),
-          heading: bounds('h2'),
+          heading: bounds('h3'),
           caption: bounds('.tool-note'),
           wraps,
         };
       });
       return { width: origin.width, controls };
     });
-  for (const selector of ['.mini-section h2 button', '.tool-note']) {
+  for (const selector of ['.mini-section [data-ui="tool-title-trigger"]', '.tool-note']) {
     await shelf.locator(selector).nth(1).hover();
     expect(await colors()).toEqual(tones());
     expect(await lights()).toEqual(atFullLight);

@@ -125,6 +125,7 @@ export function ToolShelf({
       aria-label="Developer tools"
       data-tool={active}
     >
+      <h2 className="tools-heading">Developer tools</h2>
       {toolKeys.map((key) => {
         const current = key === active;
         const { title, description } = tools[key];
@@ -136,7 +137,7 @@ export function ToolShelf({
             data-tool-id={key}
             onFocusCapture={() => select(key)}
           >
-            <h2 data-fade>
+            <h3 data-fade>
               <PressButton
                 data-ui="tool-title-trigger"
                 aria-pressed={current}
@@ -147,7 +148,7 @@ export function ToolShelf({
                   <CopyEmphasis>{title}</CopyEmphasis>
                 </span>
               </PressButton>
-            </h2>
+            </h3>
             <div className="tool-note" data-fade>
               <p>{description}</p>
             </div>

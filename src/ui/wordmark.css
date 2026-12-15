@@ -27,7 +27,3 @@
     animation: none;
   }
 }
-
-.brand[data-wordmark='footer'] {
-  color: var(--ink);
-}

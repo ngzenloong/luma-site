@@ -2,6 +2,13 @@ import { expect, test } from '@playwright/test';
 
 test('the landing page links directly to its design system', async ({ page, request }) => {
   await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/ngzenloong/luma-site',
+  );
+  await expect(footer).toContainText('Made by Zhenlong');
+  await expect(page.getByRole('heading', { name: 'Developer tools' })).toHaveCount(1);
   const design = page.getByRole('link', { name: 'Design system' });
   const top = page.getByRole('link', { name: 'Back to top' });
   await expect(design).toHaveCSS('text-decoration-line', 'underline');
