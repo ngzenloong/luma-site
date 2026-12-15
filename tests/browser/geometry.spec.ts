@@ -106,8 +106,12 @@ test('a single uninterrupted field covers both the closing prompt and footer', a
   const footer = page.locator('.site-footer');
   const bounds = (await field.boundingBox())!;
   const end = (await footer.boundingBox())!;
-  expect(bounds.x).toBeCloseTo(0, 0);
-  expect(bounds.width).toBeCloseTo(page.viewportSize()!.width, 1);
+  const { width, dpr } = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    dpr: devicePixelRatio,
+  }));
+  expect(Math.round(bounds.x * dpr)).toBe(0);
+  expect(Math.round((bounds.x + bounds.width) * dpr)).toBe(Math.round(width * dpr));
   expect(bounds.y).toBeLessThan(end.y);
   expect(bounds.y + bounds.height).toBeCloseTo(end.y + end.height, 0);
   await expect(footer).toHaveCSS('border-style', 'none');

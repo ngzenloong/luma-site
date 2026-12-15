@@ -419,11 +419,21 @@ test('the final description folds into a single-open accordion', async ({ page }
   await expect(verticalStroke).toHaveCSS('scale', 'none');
   const [horizontal, vertical] = await toggle.locator('path').evaluateAll((paths) =>
     paths.map((path) => {
-      const { x, y, width, height } = path.getBoundingClientRect();
-      return { x: x + width / 2, y: y + height / 2, length: width + height };
+      // Measure the stroke endpoints in screen space. Rounded stroke bounds differ by engine.
+      const stroke = path as SVGPathElement;
+      const matrix = stroke.getScreenCTM()!;
+      const start = stroke.getPointAtLength(0).matrixTransform(matrix);
+      const end = stroke.getPointAtLength(stroke.getTotalLength()).matrixTransform(matrix);
+      return {
+        x: (start.x + end.x) / 2,
+        y: (start.y + end.y) / 2,
+        length: Math.hypot(end.x - start.x, end.y - start.y),
+      };
     }),
   );
-  expect(vertical).toEqual(horizontal);
+  expect(vertical.x).toBeCloseTo(horizontal.x, 3);
+  expect(vertical.y).toBeCloseTo(horizontal.y, 3);
+  expect(vertical.length).toBeCloseTo(horizontal.length, 3);
   expect(await toggle.boundingBox()).toEqual(before);
   await expect
     .poll(async () => (await guide.locator('#guide-review').boundingBox())!.height)

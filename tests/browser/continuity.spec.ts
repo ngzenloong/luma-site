@@ -38,18 +38,20 @@ test('the team has five distinct targets including on short screens', async ({ p
       width < 1080 || height < 600 ? 'page' : 'tour',
     );
     await page.locator('.crew').scrollIntoViewIfNeeded();
-    const targets = await page.locator('.crew button').evaluateAll((items) =>
-      items.map((b) => {
+    const targets = await page.locator('.crew button').evaluateAll((items) => {
+      // Adjacent DOMRects can differ by floating-point noise at a shared edge.
+      const pixel = (edge: number) => Math.round(edge * devicePixelRatio);
+      return items.map((b) => {
         const r = b.getBoundingClientRect();
         return {
-          x: r.left,
-          y: r.top,
-          right: r.right,
-          bottom: r.bottom,
+          x: pixel(r.left),
+          y: pixel(r.top),
+          right: pixel(r.right),
+          bottom: pixel(r.bottom),
           hit: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
         };
-      }),
-    );
+      });
+    });
     expect(targets.length).toEqual(5);
     for (const [i, a] of targets.entries()) {
       expect(a.hit, JSON.stringify({ width, height, a })).toBe(true);
@@ -156,16 +158,14 @@ test('tool windows and captions follow the light without resizing or reflowing',
   await page.evaluate(() => document.fonts.ready);
   const atRest = await layout();
   function checkAlignment({ controls }: Awaited<ReturnType<typeof layout>>) {
-    const dimensions = ({ y, width, height }: (typeof controls)[number]['window']) => ({
-      y,
-      width,
-      height,
-    });
     for (const [index, { aperture, window, heading, caption, wraps }] of controls.entries()) {
       const rest = atRest.controls[index];
-      expect(dimensions(window)).toEqual(dimensions(rest.window));
-      expect(dimensions(heading)).toEqual(dimensions(rest.heading));
-      expect(dimensions(caption)).toEqual(dimensions(rest.caption));
+      for (const part of ['window', 'heading', 'caption'] as const) {
+        const bounds = controls[index][part];
+        expect(bounds.y).toBeCloseTo(rest[part].y, 3);
+        expect(bounds.width).toBeCloseTo(rest[part].width, 3);
+        expect(bounds.height).toBeCloseTo(rest[part].height, 3);
+      }
       expect(wraps).toEqual(rest.wraps);
       expect(heading.x).toBeCloseTo(aperture.x, 1);
       expect(caption.x).toBeCloseTo(aperture.x, 1);
