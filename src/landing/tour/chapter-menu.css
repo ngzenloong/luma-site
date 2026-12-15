@@ -1,15 +1,13 @@
-[data-ui='menu-trigger'] {
-  --control-icon-size: var(--menu-mark);
-  display: none;
+[data-header-menu] {
   grid-area: 1 / 6 / 2 / -1;
   justify-self: end;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: var(--target-touch);
-  min-height: var(--target-touch);
   pointer-events: auto;
-  color: var(--ink);
   margin-inline-end: calc(-1 * var(--space-xxs));
+}
+@media (width > 850px) {
+  .site-header > [data-header-menu] {
+    display: none;
+  }
 }
 @media (max-width: 850px) {
   /* Match the popover's scroll lock without reserving space for overlay scrollbars. */
@@ -19,9 +17,6 @@
   header.site-header > nav,
   header.site-header > [data-header-action] {
     display: none;
-  }
-  [data-ui='menu-trigger'] {
-    display: inline-flex;
   }
 }
 [data-ui='chapter-popover'] {

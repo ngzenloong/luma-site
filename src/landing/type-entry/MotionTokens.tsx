@@ -149,9 +149,7 @@ export function MotionTokens() {
         <h2>Brand rhythm</h2>
         <div className="motion-signals">
           <div>
-            <div className="signal-wordmark">
-              <BrandText animate />
-            </div>
+            <BrandText animate />
             <p>Period blink · {milliseconds(style.getPropertyValue('--period-time'))} ms</p>
           </div>
           <div>

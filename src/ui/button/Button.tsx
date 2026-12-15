@@ -76,7 +76,7 @@ type IconButtonProps = Omit<PressButtonProps, 'layout'> & {
   'aria-label': string;
 } & (
     | { size?: 'standard' | 'toolbar' | 'compact' | 'condensed'; iconSize?: 'sm' | 'lg' }
-    | { size: 'send'; iconSize?: never }
+    | { size: 'send' | 'menu'; iconSize?: never }
   );
 export function iconButtonAttributes(
   size: IconButtonProps['size'],
@@ -92,5 +92,10 @@ export function iconButtonAttributes(
 }
 
 export function IconButton({ size = 'standard', iconSize = 'sm', ...props }: IconButtonProps) {
-  return <PressButton {...props} {...iconButtonAttributes(size, iconSize)} />;
+  return (
+    <PressButton
+      {...props}
+      {...iconButtonAttributes(size, iconSize, size === 'menu' ? 'end' : undefined)}
+    />
+  );
 }

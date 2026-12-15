@@ -33,6 +33,14 @@ The coding session runs in your browser. The project, customer logos and downloa
 
 In [Across surfaces](https://luma.zhenlong.design/storybook/?path=/story/brand-surfaces--across-surfaces), switch from desktop to phone to compare the page links and the review buttons. Then start a message from the header and reopen it from a reply. Both entry points share one draft.
 
+## Where a change belongs
+
+- **Layout** belongs to the page. A header can place the menu at the right edge. The icon button owns the glyph size, press feedback and hit area.
+- **Appearance** belongs to the component. Reuse an existing prop first. If the job stays the same but the presentation changes, add a typed variant. Keep a pattern local when it only applies to one feature, like the file, checkpoint and task rows.
+- **Behavior** determines the element. A profile is still a link when only its icon is visible. Opening a dialog is a button action.
+
+Try the [external link](https://luma.zhenlong.design/storybook/?path=/story/components-link--external). Switch between text, icon and the two button styles. The name and URL stay put. Only the relevant props should appear in Controls and Code.
+
 ## Review a change
 
 I keep two kinds of guidance in [Storybook](https://luma.zhenlong.design/storybook/). The [spatial composition skill](https://luma.zhenlong.design/storybook/?path=/story/skills--spatial-composition) gives an agent questions to ask about a layout. [Governance](https://luma.zhenlong.design/storybook/?path=/story/governance--review) shows which decisions the code can check.
@@ -42,6 +50,8 @@ I keep two kinds of guidance in [Storybook](https://luma.zhenlong.design/storybo
 - [Interrupt a conversation](https://luma.zhenlong.design/storybook/?path=/story/governance--chat). Send one message and keep typing while the reply arrives.
 
 [CI and merge checks](https://luma.zhenlong.design/storybook/?path=/story/governance--ci) explains the four required jobs. Each checks the repository and downloads, runs lint, formatting and system tests, then type-checks and builds both surfaces. Only the Chrome tests are split. Expand a suite in the [run summary](https://github.com/ngzenloong/luma-site/actions/workflows/verify.yml) to see individual cases. Review the screenshots and Vercel preview for visual balance and motion.
+
+[Design system checks](tests/design-system.test.mjs) run in `npm test` and flag private style hooks used outside their owner, direct appearance overrides and radio controls with only one literal option. TypeScript checks prop combinations at build time. [Browser tests](tests/browser/design-system.spec.ts) switch variants in the same story and check the rendered result. Reviewers decide whether a new variant belongs in the shared component.
 
 ## Run locally
 

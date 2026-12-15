@@ -253,6 +253,14 @@ button:where([data-press-layout='inline']) {
   }
 }
 
+[data-ui='icon-button'][data-size='menu'] {
+  --control-icon-size: var(--menu-mark);
+  --icon-button-width: var(--target-touch);
+  --icon-button-height: var(--target-touch);
+  block-size: var(--target-touch);
+  color: var(--ink);
+}
+
 [data-ui='icon-button'][data-size='send'] {
   --control-icon-size: var(--glyph-inline);
   --icon-button-width: var(--send-size);

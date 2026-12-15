@@ -5,11 +5,11 @@ import { ControlLabel } from '../ControlLabel';
 import { Icon, type IconName } from '../Icon';
 import './link.css';
 
-type TextLink = { variant?: never; size?: never; icon?: never; align?: never };
+type TextLink = { variant?: 'text'; size?: never; icon?: never; align?: never };
 type ExternalAppearance =
   | TextLink
   | { variant: 'primary' | 'secondary'; size?: ButtonSize; icon?: never; align?: never }
-  | { icon: IconName; align?: 'start' | 'center' | 'end'; variant?: never; size?: never };
+  | { variant: 'icon'; icon: IconName; align?: 'start' | 'center' | 'end'; size?: never };
 
 type Props = Pick<LinkProps, 'onPress'> & {
   label: string;
@@ -37,18 +37,17 @@ export function Link({
   'data-fade': fade,
 }: Props) {
   const external = kind === 'external';
-  const button = external && variant;
-  const glyph = external && !button && icon;
+  const button = variant === 'primary' || variant === 'secondary';
   const appearance = button
-    ? buttonAttributes(button, size ?? 'md')
-    : glyph
+    ? buttonAttributes(variant, size ?? 'md')
+    : variant === 'icon'
       ? iconButtonAttributes('standard', 'lg', align)
       : { 'data-ui': 'link' };
   return (
     <AriaLink
       ref={ref}
       {...appearance}
-      aria-label={glyph ? label : undefined}
+      aria-label={variant === 'icon' ? label : undefined}
       data-kind={kind}
       data-fade={fade}
       href={href}
@@ -57,8 +56,8 @@ export function Link({
       download={kind === 'download' || undefined}
       onPress={onPress}
     >
-      {glyph ? (
-        <Icon name={glyph} />
+      {variant === 'icon' ? (
+        <Icon name={icon} />
       ) : button ? (
         <ControlLabel label={label} />
       ) : kind === 'internal' ? (

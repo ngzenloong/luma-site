@@ -5,6 +5,23 @@ import copy from '../../src/content/landing.json' with { type: 'json' };
 test.describe('Continuous reading on touchscreens', () => {
   test.use({ hasTouch: true });
 
+  test('task rows keep the touch target when the queue uses the phone scale', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/#more');
+    await page.getByRole('button', { name: 'Track agent tasks.' }).tap();
+    const queue = page.locator('.instance[data-scene="mobile"]');
+    await queue.getByRole('button', { name: 'Dashboard' }).tap();
+    const task = queue.getByRole('button', { name: /Motion design/ });
+    await expect(task).toBeVisible();
+    const { height, minimum } = await task.evaluate((element) => ({
+      height: element.getBoundingClientRect().height,
+      minimum: parseFloat(getComputedStyle(element).getPropertyValue('--target-touch')),
+    }));
+    expect(height).toBeGreaterThanOrEqual(minimum);
+    await task.tap();
+    await expect(queue.getByRole('button', { name: 'All tasks' })).toBeVisible();
+  });
+
   test('mobile light stays solid up to the frame and spills beyond both edges', async ({
     page,
   }) => {

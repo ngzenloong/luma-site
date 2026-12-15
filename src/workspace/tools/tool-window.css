@@ -32,9 +32,6 @@
 .micro-body [data-tool-action] {
   margin-top: auto;
 }
-.micro-body .activity-feed {
-  gap: var(--space-3);
-}
 [data-ui='spotlight-open'],
 .mini-top {
   background: var(--ui-raised);
@@ -64,53 +61,11 @@
 .mini-top h3:focus-visible {
   outline-offset: var(--space-tight);
 }
-[data-ui='mini-row'] {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  text-align: left;
-  font-weight: var(--weight-medium);
-  font-size: var(--type-caption);
-  gap: var(--space-2);
-  min-height: var(--control-height-sm);
-  border-radius: var(--radius);
-  padding: calc(1.5 * var(--space-1)) var(--space-2);
-  transition:
-    color var(--hover-time) var(--control-ease),
-    background-color var(--hover-time) var(--control-ease);
-}
-[data-ui='mini-row'] svg {
-  color: var(--muted);
-}
-[data-ui='mini-row'][data-hovered] {
-  background: var(--ui-raised);
-}
-[data-ui='mini-row'][aria-pressed='true'] {
-  background: var(--ui-active);
-}
-[data-ui='mini-row'][data-current='true'] svg {
-  color: var(--green);
-}
 .commit-list,
 .run-list {
   display: grid;
   gap: var(--hair);
 }
-.run-list [data-ui='mini-row'] {
-  gap: var(--space-2);
-  min-height: var(--control-height-lg);
-}
-.run-list small {
-  display: block;
-  color: var(--muted);
-  font-size: var(--type-meta);
-}
-@media (pointer: coarse) {
-  [data-ui='mini-row'] {
-    min-height: var(--target-touch);
-  }
-}
-
 .mini-views {
   display: grid;
   align-items: start;
@@ -149,7 +104,7 @@
   display: grid;
   gap: var(--space-tight);
 }
-.mini-example .mini-top {
+.mini-top[data-mode='example'] {
   justify-content: flex-start;
 }
 .mini-example kbd {

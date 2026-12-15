@@ -188,10 +188,6 @@
   padding-block: var(--space-3);
 }
 
-.signal-wordmark {
-  font: var(--weight-regular) var(--wordmark-size)/1 var(--display);
-  letter-spacing: var(--tracking-wordmark);
-}
 @media (max-width: 620px) {
   .motion-token-row {
     grid-template-columns: minmax(0, 1fr);

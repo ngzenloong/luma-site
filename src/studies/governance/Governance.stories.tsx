@@ -28,6 +28,15 @@ const proposals = [
     story: 'components-button--primary',
   },
   {
+    subject: 'Variants',
+    agent: 'design',
+    request: '“Use just the LinkedIn mark in the footer.”',
+    response:
+      'The destination stays a link. The icon changes its appearance. Choose icon, then text in the same story. The label and URL must survive both changes, and Code must drop the icon and alignment when you return to text.',
+    label: 'Switch link variants',
+    story: 'components-link--external',
+  },
+  {
     subject: 'Lint',
     agent: 'security',
     request: '“Let Button open the workspace itself.”',
@@ -93,6 +102,21 @@ function ReviewGuide() {
           <p>{proposal.response}</p>
           <Link {...storyLink(proposal.story)} label={proposal.label} />
         </div>
+      </section>
+      <section className="review-checks">
+        <h2>Where a change belongs</h2>
+        <p>
+          The page places the control. The component owns its appearance and interaction. Start with
+          an existing size or variant. Add a variant when the same action needs a distinct
+          presentation, like the menu trigger. Keep task-specific choices, such as file and
+          checkpoint rows, together in their tool.
+        </p>
+        <p>
+          When the action itself changes, check the semantics. Opening a profile needs a link.
+          Opening the chapter menu needs a button. They can share a hit area and still behave
+          differently.
+        </p>
+        <Link {...storyLink('brand-surfaces--across-surfaces')} label="Compare the live controls" />
       </section>
       <section className="review-checks">
         <h2>Reading a pull request</h2>

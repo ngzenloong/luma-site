@@ -56,6 +56,7 @@ function Closing({ heading, systemHref }: { heading: string; systemHref: string 
             kind="external"
             href={linkedInUrl}
             label="Zhenlong on LinkedIn"
+            variant="icon"
             icon="linkedin"
             align="end"
           />

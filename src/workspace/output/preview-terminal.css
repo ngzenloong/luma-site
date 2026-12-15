@@ -157,8 +157,11 @@
   box-shadow: var(--window-shadow);
 }
 .preview-terminal[data-docked] {
+  flex: none;
+  min-height: 0;
   width: 100%;
-  height: 100%;
+  height: clamp(var(--terminal-dock-min), 37%, var(--terminal-dock-max));
+  border-top: var(--stroke-ui);
   position: relative;
   inset: auto;
   max-height: none;
@@ -170,8 +173,10 @@
   border-radius: var(--radius-square);
   --terminal-bar: var(--space-3xl);
 }
-.terminal-output .terminal-line {
-  white-space: pre-wrap;
+@media (prefers-reduced-motion: no-preference) {
+  .preview-terminal[data-docked] {
+    animation: pane-enter var(--chat-delay) var(--ease) backwards;
+  }
 }
 
 @media (pointer: coarse) {

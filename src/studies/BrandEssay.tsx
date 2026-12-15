@@ -106,7 +106,7 @@ export function Identity() {
       </section>
       <section className="brand-quiet">
         <div className="brand-signature">
-          <BrandText animate />
+          <BrandText variant="signature" animate />
         </div>
         <div className="brand-chapter">
           <h2>{quiet.title}</h2>

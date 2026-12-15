@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { DialogTrigger, Popover, Dialog } from 'react-aria-components';
 import { chapters } from '../../demo/chapters';
 import { demoButtons, useDemoAction } from '../../workspace/Project';
-import { Button, PressButton } from '../../ui/button/Button';
+import { Button, IconButton, PressButton } from '../../ui/button/Button';
 import { Icon } from '../../ui/Icon';
 import { pixels } from '../../ui/foundations/css-values';
 import './chapter-menu.css';
@@ -38,9 +38,9 @@ export function ChapterMenu({ index, navigate }: Props) {
   }
   return (
     <DialogTrigger isOpen={open} onOpenChange={changeOpen}>
-      <PressButton aria-label="Menu" data-ui="menu-trigger">
+      <IconButton aria-label="Menu" size="menu" data-header-menu>
         <Icon name={open ? 'x' : 'menu'} />
-      </PressButton>
+      </IconButton>
       <Popover data-ui="chapter-popover" placement="bottom end" {...spacing}>
         <Dialog aria-label="Product chapters">
           <nav aria-label="Jump to chapter">

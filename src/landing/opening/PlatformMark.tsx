@@ -15,7 +15,7 @@ type PlatformName = keyof typeof marks | keyof typeof drawings;
 
 export function PlatformMark({ name }: { name: PlatformName }) {
   return (
-    <svg viewBox="-1 -1 26 26" fill="currentColor" aria-hidden="true">
+    <svg data-platform-mark={name} viewBox="-1 -1 26 26" fill="currentColor" aria-hidden="true">
       {name === 'Web' || name === 'Terminal' ? (
         <path
           d={drawings[name]}

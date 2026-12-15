@@ -56,7 +56,7 @@ jobs:
       - name: Check formatting
         id: format
         run: npm run format:check
-      - name: Test design tokens, control ownership, content and playback
+      - name: Check component ownership, Storybook controls, tokens and playback
         id: unit
         run: npm test
       - name: Type-check component APIs and build the site and Storybook
@@ -88,7 +88,7 @@ jobs:
           {
             echo '### Chrome tests (${{ matrix.shard }}/4) · ${{ steps.browser.outcome }}'
             echo '- Tracked files **${{ steps.files.outcome }}** · Skill downloads **${{ steps.downloads.outcome }}** · Clean install **${{ steps.install.outcome }}**'
-            echo '- Lint **${{ steps.lint.outcome }}** · Formatting **${{ steps.format.outcome }}** · System tests **${{ steps.unit.outcome }}**'
+            echo '- Lint **${{ steps.lint.outcome }}** · Formatting **${{ steps.format.outcome }}** · System tests **${{ steps.unit.outcome }}** (control ownership, Storybook options, tokens and playback)'
             echo '- Types and both builds **${{ steps.build.outcome }}** · Chrome availability **${{ steps.chrome.outcome }}**'
             echo
             if [[ -s "$RUNNER_TEMP/browser.json" ]]; then

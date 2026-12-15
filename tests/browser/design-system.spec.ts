@@ -169,28 +169,75 @@ test('Link stories bind real props to controls, preview, code and press events',
   await expect(panel).toContainText('onPress');
 });
 
-test('external link controls offer mutually exclusive button and icon props', async ({ page }) => {
+test('external link variants round-trip in one story without stale props or lost labels', async ({
+  page,
+}) => {
   const panel = page.getByRole('tabpanel');
+  const controls = page.getByRole('tab', { name: /^Controls/ });
   const link = page.frameLocator('#storybook-preview-iframe').getByRole('link');
   await page.goto('/storybook/?path=/story/components-link--external');
-  await page.getByRole('tab', { name: /^Controls/ }).click();
-  await panel.getByText('primary', { exact: true }).click();
-  await expect(link).toHaveAttribute('data-variant', 'primary');
-  await expect(panel.getByText('linkedin', { exact: true })).toHaveCount(0);
-  await panel.getByText('lg', { exact: true }).click();
-  await expect(link).toHaveAttribute('data-size', 'lg');
-  await page.getByRole('tab', { name: 'Code', exact: true }).click();
-  await expect(panel).toContainText('size="lg"');
-  await expect(panel).not.toContainText('icon=');
-  await page.goto('/storybook/?path=/story/components-link--external&args=icon:linkedin');
-  await page.getByRole('tab', { name: /^Controls/ }).click();
-  await expect(panel.getByText('primary', { exact: true })).toHaveCount(0);
-  await panel.getByText('end', { exact: true }).click();
-  await expect(link).toHaveAttribute('data-align', 'end');
-  await expect(link.locator('svg')).toHaveAttribute('data-icon', 'linkedin');
-  await page.getByRole('tab', { name: 'Code', exact: true }).click();
-  await expect(panel).toContainText('align="end"');
-  await expect(panel).not.toContainText('variant=');
+  await controls.click();
+  const choose = (value: string) => panel.getByText(value, { exact: true }).click();
+  const label = 'Design profile';
+  await panel.locator('[name=label]').fill(label);
+  const href = await link.getAttribute('href');
+  expect(href).toBeTruthy();
+  for (const variant of ['icon', 'text', 'primary', 'secondary', 'icon', 'text'] as const) {
+    await choose(variant);
+    const button = variant === 'primary' || variant === 'secondary';
+    const icon = variant === 'icon';
+    await expect(panel.getByText('lg', { exact: true })).toHaveCount(button ? 1 : 0);
+    await expect(panel.getByText('end', { exact: true })).toHaveCount(icon ? 1 : 0);
+    if (button) {
+      await choose('lg');
+      await expect(link).toHaveAttribute('data-variant', variant);
+      await expect(link).toHaveAttribute('data-size', 'lg');
+    }
+    if (icon) {
+      await choose('end');
+      await expect(link.locator('svg')).toHaveAttribute('data-icon', 'linkedin');
+      await expect(link).toHaveAttribute('data-align', 'end');
+    } else {
+      await expect(link.locator('svg')).toHaveCount(0);
+      await expect(link).toHaveText(label);
+    }
+    if (variant === 'text') await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    await expect(link).toHaveAccessibleName(label);
+    await expect(link).toHaveAttribute('href', href!);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await page.getByRole('tab', { name: 'Code', exact: true }).click();
+    await expect(panel).toContainText('variant="' + variant + '"');
+    for (const [prop, value] of Object.entries({
+      icon: icon ? 'linkedin' : null,
+      align: icon ? 'end' : null,
+      size: button ? 'lg' : null,
+    })) {
+      if (value) await expect(panel).toContainText(prop + '="' + value + '"');
+      else await expect(panel).not.toContainText(prop + '=');
+    }
+    await controls.click();
+  }
+});
+
+test('Bot only offers active for participants and speakers, including after a size change', async ({
+  page,
+}) => {
+  await page.goto('/storybook/?path=/story/product-bot--participant');
+  const preview = page.frameLocator('#storybook-preview-iframe').locator('.bot-slot');
+  const panel = page.getByRole('tabpanel');
+  const controls = page.getByRole('tab', { name: /^Controls/ });
+  await expect(preview).toHaveAttribute('data-active', 'true');
+  for (const size of ['rail', 'speaker', 'message', 'participant']) {
+    await controls.click();
+    await panel.locator('#control-size').selectOption({ label: size });
+    await expect(preview).toHaveAttribute('data-size', size);
+    const supportsActive = size === 'participant' || size === 'speaker';
+    await expect(panel.getByText('active', { exact: true })).toHaveCount(supportsActive ? 1 : 0);
+    await page.getByRole('tab', { name: 'Code', exact: true }).click();
+    await expect(panel).toContainText('size="' + size + '"');
+    if (supportsActive) await expect(panel).toContainText('active={false}');
+    else await expect(panel).not.toContainText('active=');
+  }
 });
 
 test('the catalog puts Overview first and groups examples by purpose', async ({ request }) => {
@@ -901,6 +948,12 @@ test('the chapter popover reads its positioning from the shared spacing scale', 
   await page.goto('/');
   const trigger = page.getByRole('button', { name: 'Menu', exact: true });
   const popover = page.locator('[data-ui=chapter-popover]');
+  await expect(trigger).toBeVisible();
+  const target = await trigger.evaluate((element) =>
+    getComputedStyle(element).getPropertyValue('--target-touch').trim(),
+  );
+  await expect(trigger).toHaveCSS('width', target);
+  await expect(trigger).toHaveCSS('height', target);
   const gap = async () => {
     const [anchor, popup] = await Promise.all([trigger.boundingBox(), popover.boundingBox()]);
     return popup!.y - (anchor!.y + anchor!.height);
@@ -910,8 +963,11 @@ test('the chapter popover reads its positioning from the shared spacing scale', 
   const original = await gap();
   await page.keyboard.press('Escape');
   await expect(popover).toHaveCount(0);
-  await page.addStyleTag({ content: ':root { --chapter-menu-offset: var(--space-xl); }' });
+  await page.addStyleTag({
+    content: ':root { --chapter-menu-offset: var(--space-xl); --menu-mark: 26px; }',
+  });
   await trigger.click();
   await expect(popover).toBeVisible();
+  await expect(trigger.locator('svg')).toHaveCSS('width', '26px');
   await expect.poll(gap).toBeCloseTo(original + 14, 0);
 });

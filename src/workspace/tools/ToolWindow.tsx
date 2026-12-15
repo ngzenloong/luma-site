@@ -9,7 +9,7 @@ import { Button, IconButton, PressButton } from '../../ui/button/Button';
 import { useOptionalProject, useProjectFiles } from '../Project';
 import { agents } from '../../demo/gallery';
 import { defaults, rendererFile, type Gallery } from '../../demo/plan';
-import { Bot } from '../../rendering/light-forms/Bot';
+import { ToolRow } from './ToolRow';
 import { Icon } from '../../ui/Icon';
 import { useJourney, type Playback, type TourProps } from '../playback/useJourney';
 import type { ToolKey } from '../../demo/chapters';
@@ -78,7 +78,7 @@ function Spotlight({ player }: { player: Playback }) {
             <Stream>Find the gallery component.</Stream>
           </div>
           <div className="mini-example" aria-hidden="true">
-            <div className="mini-top">
+            <div className="mini-top" data-mode="example">
               <Icon name="search" size="inline" />
               <span>
                 {
@@ -153,10 +153,12 @@ function Spotlight({ player }: { player: Playback }) {
           ) : (
             <>
               {matches.map((item) => (
-                <PressButton key={item.path} data-ui="mini-row" onPress={() => choose(item)}>
-                  <Icon name="file" />
-                  {item.path}
-                </PressButton>
+                <ToolRow
+                  key={item.path}
+                  variant="file"
+                  label={item.path}
+                  onPress={() => choose(item)}
+                />
               ))}
               {!matches.length && (
                 <output className="inline-result">No files match that name.</output>
@@ -188,19 +190,14 @@ function History({ player }: { player: Playback }) {
     <div className="micro-body">
       <div className="commit-list">
         {checkpoints.map(({ name }, i) => (
-          <PressButton
+          <ToolRow
             key={name}
-            data-ui="mini-row"
-            aria-pressed={active === i}
-            aria-current={i === current ? 'true' : undefined}
-            data-current={i === current}
-            onPress={() => {
-              setChoice(i);
-            }}
-          >
-            <Icon name={i === current ? 'tick' : 'branch'} size="md" />
-            {name}
-          </PressButton>
+            variant="checkpoint"
+            label={name}
+            selected={active === i}
+            current={i === current}
+            onPress={() => setChoice(i)}
+          />
         ))}
       </div>
       <Button
@@ -271,13 +268,15 @@ function Mobile({ player }: { player: Playback }) {
         </div>
         <div className="run-list" data-visible={tab === 'Dashboard'} inert={tab !== 'Dashboard'}>
           {runs.map(([name, info], i) => (
-            <PressButton data-ui="mini-row" data-run={i} key={name} onPress={() => switchView(i)}>
-              <Bot agent={agents[i].id} size="task" />
-              <span>
-                {name}
-                <small>{info}</small>
-              </span>
-            </PressButton>
+            <ToolRow
+              key={name}
+              variant="task"
+              label={name}
+              detail={info}
+              agent={agents[i].id}
+              index={i}
+              onPress={() => switchView(i)}
+            />
           ))}
         </div>
       </div>

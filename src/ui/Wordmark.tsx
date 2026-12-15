@@ -1,15 +1,18 @@
 import './wordmark.css';
 
 export function BrandText({
+  variant = 'site',
   animate = false,
   heading = false,
 }: {
+  variant?: 'site' | 'toolbar' | 'gallery' | 'masthead' | 'signature';
   animate?: boolean;
   heading?: boolean;
 }) {
   return (
     <span
       className="brand-type"
+      data-wordmark={variant}
       data-blink={animate || undefined}
       role={heading ? 'heading' : undefined}
       aria-level={heading ? 1 : undefined}
