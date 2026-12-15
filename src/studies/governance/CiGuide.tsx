@@ -5,150 +5,156 @@ export function CiGuide() {
   return (
     <main className="kit governance">
       <header className="kit-heading">
-        <h1>What has to pass?</h1>
+        <h1>CI and merge checks</h1>
         <p>
-          GitHub requires all four jobs to pass on the latest commit. The branch must be up to date
-          with main and every review thread must be resolved.
+          Every PR runs four parallel jobs. Each installs dependencies, checks the source and builds
+          the site and Storybook. Only the Playwright tests split across jobs.
         </p>
-        <Link kind="external" href={sources.verification} label="Open GitHub Actions" />
+        <div className="kit-line">
+          <Link kind="external" href={sources.verification} label="GitHub Actions" />
+          <Link kind="external" href={sources.workflow} label="Workflow YAML" />
+        </div>
       </header>
       <section className="review-checks">
-        <h2>Four jobs, one workflow</h2>
-        <p>
-          Each job runs the same checks below. Only the browser tests split into groups. “Chrome
-          tests (2/4)” means the second group. If one fails, the others keep running.
-        </p>
+        <h2>What runs in every job</h2>
         <dl>
           <div>
-            <dt>Repository and downloads</dt>
+            <dt>Files and downloads</dt>
             <dd>
-              CI flags ignored files committed by mistake and compares each downloadable skill with
-              its source.
+              Fail if Git tracks a file that matches <code>.gitignore</code> or a skill ZIP differs
+              from its source directory.
             </dd>
           </div>
           <div>
             <dt>
-              Clean install <code>npm ci</code>
+              Install <code>npm ci</code>
             </dt>
             <dd>
-              Each job installs the locked versions on Ubuntu with Node 22. The workflow only needs
-              read access to the repository.
+              Install the versions in <code>package-lock.json</code> on Ubuntu with Node 22.
             </dd>
           </div>
           <div>
             <dt>
-              Code quality <code>npm run lint</code>
+              Lint and format <code>npm run lint</code>
               <code>npm run format:check</code>
             </dt>
             <dd>
-              Oxlint catches broken hook rules, missing hook dependencies, self-imports and import
-              cycles. Warnings fail the job. Prettier checks formatting separately.
+              Oxlint checks React Hook usage, missing dependencies, self-imports and circular
+              imports. Warnings fail the job. Prettier checks formatting.
             </dd>
           </div>
           <div>
             <dt>
-              System tests <code>npm test</code>
+              Unit and design system tests <code>npm test</code>
             </dt>
             <dd>
-              Tests flag page styles that reach into protected component selectors or write private
-              sizing variables. They also reject single-option radio controls in story definitions
-              and check copy, scrolling and playback.
+              Reject hardcoded design values, private CSS overrides and single-option radio controls
+              in Storybook. Also test copy validation, scroll calculations and playback.
             </dd>
           </div>
           <div>
             <dt>
-              Types and build <code>npm run build</code>
+              Type check and build <code>npm run build</code>
             </dt>
             <dd>
-              TypeScript checks component APIs. The build validates the copy, renders the landing
-              page and packages the interactive site and Storybook for the browser tests.
+              TypeScript checks component props. The build validates the page copy, generates the
+              landing page HTML and builds Storybook.
             </dd>
           </div>
         </dl>
       </section>
       <section className="review-checks">
-        <h2>What Chrome checks</h2>
+        <h2>What Playwright tests in Chrome</h2>
         <p>
-          Each job checks that Chrome is available and runs its share of Playwright cases with one
-          worker. Run the whole browser suite locally with <code>npm run test:browser</code> after
-          building. These examples span the four groups.
+          “Chrome tests (2/4)” runs the second group of tests with one worker. If it fails, the
+          other groups keep running. To run all groups locally, run{' '}
+          <code>npm run test:browser</code> after the build.
         </p>
         <dl>
           <div>
-            <dt>Page delivery</dt>
+            <dt>HTML and page size</dt>
             <dd>
-              Read the initial HTML with JavaScript off. Check the sitemap, crawler rules, canonical
-              URLs and social card. Measure the opening scripts, styles and preloaded fonts against
-              the{' '}
-              <Link {...storyLink('governance-site-quality--site-quality')} label="site budgets" />.
+              With JavaScript off, check the headline, metadata, sitemap and robots.txt. On a
+              separate page load, measure scripts, styles and fonts against the{' '}
+              <Link {...storyLink('governance-site-quality--site-quality')} label="size limits" />.
             </dd>
           </div>
           <div>
-            <dt>After a deployment</dt>
+            <dt>Stale Storybook tabs</dt>
             <dd>
-              Switch stories across a deployment. If a requested module disappears, the page checks
-              for a new build and returns to the selected story. A missing file in the same build
-              must surface an error without a reload loop.
+              Simulate a missing JS chunk. If a new build exists, reload the selected story once. If
+              the build is unchanged, show the error and stop retrying.
             </dd>
           </div>
           <div>
-            <dt>System parity</dt>
+            <dt>Shared components</dt>
             <dd>
-              Open every story and check its links. Compare live controls at different widths.
-              Switch the external link from text to icon and back without a reload. Verify its
-              accessible name, destination, available controls and generated code.
+              Open every story and check internal links. Compare controls with the live page. Switch
+              Link from text to icon and back. Its URL and accessible name must stay the same.
             </dd>
           </div>
           <div>
-            <dt>Reading and motion</dt>
+            <dt>Scroll and navigation</dt>
             <dd>
-              Reload, follow a deep link, reverse a scroll and resize mid-transition. Check the
-              menu, selected chapter and workspace against the actual scroll position.
+              Jump from Review to Plan, then scroll. The active chapter, progress bar and workspace
+              must match the page’s scroll position, even after a resize.
             </dd>
           </div>
           <div>
             <dt>Workspace and editor</dt>
             <dd>
-              Type through playback, change a plan and check the resulting code, preview and review.
-              Try the CLI and tools. Recover a damaged draft and prevent a stale save.
+              Check that playback preserves drafts and that plan changes reach the preview, code and
+              review. Test CLI commands, file search, draft recovery and conflicting saves.
             </dd>
           </div>
           <div>
             <dt>Rendering</dt>
             <dd>
-              Move the pointer and check that the drawing changes in WebGL, Canvas 2D and SVG.
-              Verify that a device without WebGL keeps the plan and identifies its fallback.
+              Check that pointer movement changes the output in WebGL, Canvas 2D and SVG. Disable
+              WebGL and verify that the fallback keeps the selected plan.
             </dd>
           </div>
           <div>
             <dt>Accessibility</dt>
             <dd>
-              Exercise keyboard focus, touch and reduced motion. Axe scans the Plan conversation,
-              embedded gallery and code diff. A reviewer still needs to try the reading order and
-              judge the motion.
+              Test keyboard focus, touch targets and reduced motion. Run axe on the landing page and
+              selected stories, including the overview and code diff.
             </dd>
           </div>
         </dl>
         <div className="kit-line">
-          <Link {...storyLink('governance--chat')} label="Test draft retention" />
+          <Link {...storyLink('governance--components')} label="Component governance" />
+          <Link {...storyLink('governance--chat')} label="Test a chat draft" />
           <Link {...storyLink('brand-surfaces--across-surfaces')} label="Compare shared controls" />
         </div>
       </section>
       <section className="review-checks">
-        <h2>From results to merge</h2>
-        <p>
-          Expand a suite in the run summary to see which cases ran. If Chrome never started, look
-          for the first failed step. A new commit must pass the checks again.
-        </p>
-        <p>
-          GitHub keeps screenshots for seven days, including phone, tablet and desktop views.
-          Compare them by eye. Use the separate Vercel preview to judge pacing, spacing and focus
-          during an interruption.
-        </p>
-        <p>
-          A new commit supersedes a run in progress. GitHub checks main again after merge. The same
-          rules apply to admins, and main blocks force pushes and deletion.
-        </p>
+        <h2>Reviewing a pull request</h2>
+        <dl>
+          <div>
+            <dt>Find a failure</dt>
+            <dd>
+              Open the failed job in GitHub Actions. Expand the suite in the run summary to find the
+              test. If Chrome never started, check the first failed step.
+            </dd>
+          </div>
+          <div>
+            <dt>Check the preview</dt>
+            <dd>
+              GitHub keeps screenshots for seven days. Compare phone, tablet and desktop layouts.
+              Use the Vercel preview to check focus, spacing and interrupted transitions.
+            </dd>
+          </div>
+          <div>
+            <dt>Merge into main</dt>
+            <dd>
+              Update the branch, resolve all review threads and pass all four jobs on the latest
+              commit. These rules apply to admins too. GitHub blocks force pushes and deletion of
+              main.
+            </dd>
+          </div>
+        </dl>
+        <p>A new push cancels the previous PR run. After merge, CI runs again on main.</p>
       </section>
     </main>
   );

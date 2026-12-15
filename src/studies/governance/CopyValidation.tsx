@@ -17,10 +17,10 @@ export function CopyValidation() {
   return (
     <main className="kit governance">
       <header className="kit-heading">
-        <h1>Does the headline fit?</h1>
+        <h1>Headline validation</h1>
         <p>
-          The suggested first line is too long. Shorten it to {limits.heroLine} characters or fewer
-          to unlock the preview. The last valid heading stays visible while you edit.
+          Shorten the first line to {limits.heroLine} characters or fewer, then select Preview
+          headline. If the next edit is invalid, the preview keeps the last valid headline.
         </p>
       </header>
       <div className="review-pair">
@@ -61,8 +61,8 @@ export function CopyValidation() {
         </div>
       </div>
       <p>
-        The editor and build use the same schema. A valid line can still wrap poorly. Read it at
-        phone width before publishing. This preview never saves changes.
+        The editor and build validate <code>hero.first</code> with the same Zod schema. Check line
+        breaks at phone width before publishing. This example never saves your edits.
       </p>
       <Link {...storyLink('content--editor')} label="Open the landing copy editor" />
     </main>

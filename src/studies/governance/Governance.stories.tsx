@@ -6,6 +6,7 @@ import { Link } from '../../ui/link/Link';
 import { ViewSwitcher } from '../../ui/view-switcher/ViewSwitcher';
 import { SpacingRules } from './SpacingRules';
 import { CopyValidation } from './CopyValidation';
+import { ComponentGovernance } from './ComponentGovernance';
 import { CiGuide } from './CiGuide';
 import { ChatVerification } from './ChatVerification';
 import './governance.css';
@@ -19,38 +20,55 @@ type Story = StoryObj<typeof meta>;
 
 const proposals = [
   {
-    subject: 'Types',
-    agent: 'engineering',
-    request: '“Give this button a custom style.”',
-    response:
-      'Button rejects an inline style at type-check time. Choose a shared variant and size, or review the missing use case in Button itself.',
-    label: 'Inspect the button API',
-    story: 'components-button--primary',
-  },
-  {
     subject: 'Variants',
     agent: 'design',
-    request: '“Use just the LinkedIn mark in the footer.”',
-    response:
-      'The destination stays a link. The icon changes its appearance. Choose icon, then text in the same story. The label and URL must survive both changes, and Code must drop the icon and alignment when you return to text.',
-    label: 'Switch link variants',
-    story: 'components-link--external',
+    request: '“Show just the LinkedIn icon.”',
+    response: (
+      <>
+        Use <code>Link</code> with <code>variant="icon"</code>. Switching back to text should
+        preserve the URL and accessible name. Playwright tests both directions in the same tab.
+      </>
+    ),
+    label: 'Try the link and see the test',
+    story: 'governance--components',
+  },
+  {
+    subject: 'TypeScript',
+    agent: 'engineering',
+    request: '“Make this button smaller.”',
+    response: (
+      <>
+        Pass <code>size="sm"</code> to <code>Button</code>. TypeScript rejects <code>style</code>{' '}
+        and <code>className</code> on the component.
+      </>
+    ),
+    label: 'Try button sizes',
+    story: 'components-button--primary',
   },
   {
     subject: 'Lint',
     agent: 'security',
-    request: '“Let Button open the workspace itself.”',
-    response:
-      'The workspace imports Button. Importing the workspace back into Button creates a cycle that Oxlint catches. Pass the action through onPress instead.',
-    label: 'See the service button',
+    request: '“Open the workspace on click.”',
+    response: (
+      <>
+        The workspace already imports <code>Button</code>. Oxlint catches the circular import if{' '}
+        <code>Button</code> imports the workspace. Pass the click handler through{' '}
+        <code>onPress</code>.
+      </>
+    ),
+    label: 'Inspect the Try luma button',
     story: 'components-button--service',
   },
   {
     subject: 'Spacing',
     agent: 'design',
     request: '“Match the gap to the icon size.”',
-    response:
-      'A gap tied to icon size grows with the icon. The spacing rule flags that dependency even when the two values happen to match.',
+    response: (
+      <>
+        Two tokens can have the same value. If <code>gap</code> uses an icon token, resizing the
+        icon also changes the gap. CI flags that dependency.
+      </>
+    ),
     label: 'Test the spacing rule',
     story: 'governance--spacing',
   },
@@ -59,7 +77,7 @@ const proposals = [
     agent: 'content',
     request: '“Make the headline more descriptive.”',
     response:
-      'The content schema rejects a line that exceeds its budget. A reviewer still has to decide whether the shorter version reads well.',
+      'The editor and build use the same Zod schema. A long headline can fail validation. A valid one can still wrap badly on a phone.',
     label: 'Edit a draft',
     story: 'governance--copy',
   },
@@ -68,7 +86,7 @@ const proposals = [
     agent: 'qa',
     request: '“Keep the conversation moving while I type.”',
     response:
-      'Playwright sends a message, then starts another. After a full playback loop, the first message must appear exactly once and the second must still be in the composer.',
+      'Playwright sends one message and types a second. When the demo loops, the first message should appear once and the draft should stay in the input.',
     label: 'Try the chat check',
     story: 'governance--chat',
   },
@@ -82,8 +100,8 @@ function ReviewGuide() {
       <header className="kit-heading">
         <h1>How changes ship</h1>
         <p>
-          A small request to a coding agent can affect every screen. Pick a request to see the risk,
-          the check that catches it and a working example.
+          The landing page and the demo share React components. Pick a change to see where to make
+          it and which check would catch a mistake.
         </p>
       </header>
       <ViewSwitcher
@@ -104,33 +122,44 @@ function ReviewGuide() {
         </div>
       </section>
       <section className="review-checks">
-        <h2>Where a change belongs</h2>
-        <p>
-          The page places the control. The component owns its appearance and interaction. Start with
-          an existing size or variant. Add a variant when the same action needs a distinct
-          presentation, like the menu trigger. Keep task-specific choices, such as file and
-          checkpoint rows, together in their tool.
-        </p>
-        <p>
-          When the action itself changes, check the semantics. Opening a profile needs a link.
-          Opening the chapter menu needs a button. They can share a hit area and still behave
-          differently.
-        </p>
-        <Link {...storyLink('brand-surfaces--across-surfaces')} label="Compare the live controls" />
+        <h2>Where should the code go?</h2>
+        <dl>
+          <div>
+            <dt>Page layout</dt>
+            <dd>
+              The header positions the menu button. It leaves the icon size and hit area to{' '}
+              <code>IconButton</code>.
+            </dd>
+          </div>
+          <div>
+            <dt>Shared component</dt>
+            <dd>
+              Reuse a prop first. Add a variant when the same action needs a different appearance,
+              like a text link that shows only an icon.
+            </dd>
+          </div>
+          <div>
+            <dt>Feature</dt>
+            <dd>
+              Only the developer tools need file, checkpoint and task rows. Their{' '}
+              <code>ToolRow</code> lives with those tools.
+            </dd>
+          </div>
+        </dl>
+        <Link {...storyLink('governance--components')} label="Component governance" />
       </section>
       <section className="review-checks">
-        <h2>Reading a pull request</h2>
+        <h2>How I review a change from an agent</h2>
         <p>
-          Four required checks run in parallel. Each verifies the source and builds both the landing
-          page and Storybook. Only the Chrome cases are divided among them.
+          I give the agent the exact steps that failed. For the LinkedIn bug, that meant switching
+          from text to icon and back in the same tab. A screenshot of each state would miss the bug.
         </p>
         <p>
-          If a check fails, I give the agent the failing case and the behavior to preserve. Once the
-          fix passes, I use the preview to judge what a test can miss, like a sudden flash as a
-          chapter changes.
+          Once the regression test passes, I try the change in the PR preview with a keyboard and on
+          a narrow screen.
         </p>
         <div className="kit-line">
-          <Link {...storyLink('governance--ci')} label="Walk through every check" />
+          <Link {...storyLink('governance--ci')} label="CI and merge checks" />
           <Link kind="external" href={sources.verification} label="See runs on GitHub" />
         </div>
       </section>
@@ -139,6 +168,10 @@ function ReviewGuide() {
 }
 
 export const Review: Story = { name: 'How changes ship', render: () => <ReviewGuide /> };
+export const Components: Story = {
+  name: 'Component governance',
+  render: () => <ComponentGovernance />,
+};
 export const Ci: Story = { name: 'CI and merge checks', render: () => <CiGuide /> };
 export const Spacing: Story = { name: 'Spacing rules', render: () => <SpacingRules /> };
 export const Copy: Story = { name: 'Copy validation', render: () => <CopyValidation /> };

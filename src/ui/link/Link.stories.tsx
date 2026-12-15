@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs, useEffect } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
-import { linkedInUrl } from '../../app/site';
+import { linkedInProfile } from '../../app/site';
 import { storyHref, skillArchive } from '../../../.storybook/links';
 import { Specimen } from '../../../.storybook/Specimen';
 import { Link } from './Link';
@@ -83,7 +83,7 @@ export const External: Story = {
       return isIcon ? Story({ args: { ...args, icon: profileIcon } }) : Story();
     },
   ],
-  args: { kind: 'external', variant: 'text', label: 'Zhenlong on LinkedIn', href: linkedInUrl },
+  args: { kind: 'external', variant: 'text', ...linkedInProfile },
 };
 export const Internal: Story = {
   parameters: { controls: { include: ['label', 'href', 'direction'] } },
