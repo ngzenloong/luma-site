@@ -30,7 +30,14 @@ export function readChapter(root: HTMLElement, index: number, interactive: boole
   scrollToSection(section, instant ? 'instant' : 'smooth');
 }
 
-export type ReadingAnchor = { node: HTMLElement; top: number };
+export function sectionByHash(hash: string) {
+  // As with the chapters, resolve the call in this document only. A native fragment
+  // matching an element in a scaled iframe would also scroll its parent.
+  if (hash === 'team-call') return document.querySelector<HTMLElement>('.closing-call');
+  return hash === 'more' ? document.getElementById(hash) : null;
+}
+
+export type ReadingAnchor = 'bottom' | { node: HTMLElement; top: number };
 
 function documentTop(node: HTMLElement) {
   const content = node.closest('#smooth-content')!;
@@ -38,6 +45,7 @@ function documentTop(node: HTMLElement) {
 }
 
 export function anchorPosition(anchor: ReadingAnchor) {
+  if (anchor === 'bottom') return document.documentElement.scrollHeight - innerHeight;
   return documentTop(anchor.node) - Math.min(anchor.top, innerHeight / 3);
 }
 
@@ -49,15 +57,21 @@ export function trackLowerSections(
     root.closest('#smooth-content')!.querySelectorAll<HTMLElement>('#more, .closing'),
   );
   let width = innerWidth;
+  let height = innerHeight;
   let frame = 0;
   function remember() {
-    if (width !== innerWidth || frame) return;
+    if (width !== innerWidth || height !== innerHeight || frame) return;
     const y = scrollY;
+    if (y > 0 && document.documentElement.scrollHeight - innerHeight - y <= 1) {
+      anchor.current = 'bottom';
+      return;
+    }
     const node = sections.findLast((section) => documentTop(section) - y < innerHeight * 0.35);
     anchor.current = node ? { node, top: documentTop(node) - y } : undefined;
   }
   function resize() {
     width = innerWidth;
+    height = innerHeight;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
@@ -111,7 +125,7 @@ export function followReading(
   }
   function resize() {
     if (matchMedia(desktopTour).matches) return;
-    if (width === innerWidth) {
+    if (width === innerWidth && lower.current !== 'bottom') {
       scroll();
       return;
     }
@@ -136,7 +150,9 @@ export function followReading(
   function followHash() {
     const hash = location.hash.slice(1);
     const requested = chapterByHash(hash);
-    if (requested >= 0 || hash === 'top' || !hash) readChapter(root, requested, false);
+    const section = sectionByHash(hash);
+    if (section) scrollToSection(section);
+    else if (requested >= 0 || hash === 'top' || !hash) readChapter(root, requested, false);
   }
   if (lower.current) window.scrollTo({ top: anchorPosition(lower.current), behavior: 'instant' });
   else if (initial > 0) readChapter(root, initial, false);

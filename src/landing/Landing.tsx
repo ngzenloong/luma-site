@@ -1,3 +1,4 @@
+import { repositoryUrl, linkedInUrl } from '../app/site';
 import { GuestProject } from '../workspace/GuestProject';
 import { chapterIndex, tourScreens } from '../demo/chapters';
 import { Link } from '../ui/link/Link';
@@ -67,7 +68,7 @@ function Closing({ heading, systemHref }: { heading: string; systemHref: string 
             kind="external"
             variant="secondary"
             size="lg"
-            href="https://github.com/ngzenloong/luma-site"
+            href={repositoryUrl}
             label="GitHub"
           />
         </nav>
@@ -83,7 +84,7 @@ function Closing({ heading, systemHref }: { heading: string; systemHref: string 
           <Link
             data-fade
             kind="external"
-            href="https://www.linkedin.com/in/zhenlongwu/"
+            href={linkedInUrl}
             label="Zhenlong on LinkedIn"
             icon="linkedin"
             align="end"

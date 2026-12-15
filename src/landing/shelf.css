@@ -22,12 +22,15 @@
     calc(4 * (var(--tool-inset) - var(--space-md)) / 3)
   );
   --light-stagger: var(--instant);
+  --tool-play-state: running;
   --shelf-first: 0;
   --shelf-second: 0;
   --first-edge: calc(var(--grow) * min(var(--shelf-first), var(--shelf-second) + 0.5));
   --second-edge: calc(var(--grow) * var(--shelf-second));
   --tool-narrowing: calc(var(--grow) / 2);
   padding-block-end: max(var(--tools-gap-min), calc(0.5 * var(--row)));
+  /* The section already reserves header clearance when the browser follows #more. */
+  scroll-margin-block-start: calc(-1 * var(--site-anchor-clearance));
   padding-block-start: max(var(--site-anchor-clearance), var(--reading-gap));
 }
 .tools-heading {
@@ -69,6 +72,10 @@
     transition:
       --shelf-first var(--tool-expand) var(--ease),
       --shelf-second var(--tool-expand) var(--ease);
+  }
+  /* Keep the row on one clock even when the three canvases start on different frames. */
+  .miniatures:has(.tool-aperture:empty, .tool-aperture .field:not([data-ready='true'])) {
+    --tool-play-state: paused;
   }
   .mini-section[data-tool-id='search'] {
     --tool-trailing: calc(-1 * var(--first-edge));
@@ -133,6 +140,9 @@
     .tool-window {
       animation: fade-surface var(--window-entry) var(--ease)
         calc(var(--light-entry) + var(--light-stagger) + var(--tool-delay)) backwards;
+    }
+    :is(.tool-aperture, .tool-window) {
+      animation-play-state: var(--tool-play-state);
     }
   }
 }

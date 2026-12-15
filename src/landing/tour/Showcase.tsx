@@ -1,4 +1,4 @@
-import { memo, useContext, useRef, type CSSProperties } from 'react';
+import { memo, useContext, useLayoutEffect, useRef, type CSSProperties } from 'react';
 
 import { SpatialLight } from '../../rendering/aurora/SpatialLight';
 import { TourRuler } from './TourRuler';
@@ -10,6 +10,7 @@ import { Workspace } from '../../workspace/Workspace';
 import { demoButtons, Navigation, useDemoAction } from '../../workspace/Project';
 import { ChapterGuide, FeatureGuide } from './FeatureGuide';
 import { useOpening } from '../opening/useOpening';
+import { watchFades, workspaceParts } from './chapterMotion';
 import { useWarmup } from './useWarmup';
 import { TourSuspended } from '../../workspace/playback/useJourney';
 import { useChapterScroll } from './useChapterScroll';
@@ -48,6 +49,11 @@ const ChapterSection = memo(function ChapterSection({
   const stage = useRef<HTMLDivElement>(null);
   const { key, link, title } = chapter;
   const warm = useWarmup(stage, active || key === 'desktop');
+  useLayoutEffect(() => {
+    if (!linear || !warm || retained || key === 'desktop') return;
+    const host = stage.current!;
+    return watchFades(host, host.querySelectorAll<HTMLElement>('.demo-window'), workspaceParts);
+  }, [linear, warm, retained, key]);
   return (
     <section
       data-route={link}
@@ -84,7 +90,8 @@ export function SiteHeader({ tour }: { tour: Tour }) {
   const { index, navigate, go } = tour;
   return (
     <header className="site-header" ref={tour.header}>
-      <a className="skip" href="#more">
+      {/* WebKit can skip native links on Tab unless they opt into sequential focus. */}
+      <a className="skip" href="#more" tabIndex={0} onClick={(event) => go(event, 'more')}>
         Skip the tour
       </a>
       <Wordmark
@@ -122,7 +129,7 @@ export function Showcase({
   const preparing = phase === 'text' || phase === 'light';
   const linear = layout === 'page';
   const retainedRoute = retainedIndex === undefined ? undefined : chapters[retainedIndex].link;
-  const { arrival, entering } = useChapterTransition(pin, page, layout, retainedRoute);
+  const { arrival, entering } = useChapterTransition(pin, page, layout);
   const pace = rhythm[arrival];
   const active = Math.max(0, page.index);
   const chapter = chapters[active];

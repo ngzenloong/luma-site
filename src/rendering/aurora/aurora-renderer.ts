@@ -244,6 +244,14 @@ export function auroraRenderer(canvas: HTMLCanvasElement) {
     resize,
     draw,
     present,
+    suspend(...crop: Parameters<typeof present>) {
+      // A jump can expose the canvas before the next observer callback. Keep a
+      // small copy of the last view while releasing the working textures.
+      canvas.width = Math.max(1, Math.round(canvas.width / 4));
+      canvas.height = Math.max(1, Math.round(canvas.height / 4));
+      present(...crop);
+      for (const buffer of [light, horizontal, haze]) buffer.size(1, 1);
+    },
     destroy() {
       ribbons.destroy();
       screen.destroy();

@@ -2,7 +2,7 @@ import { useState, type RefObject } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { timeline as motion, arrivalFor, type Arrival, type ChapterVisit } from '../../demo/rhythm';
-import { revealChapter, watchFades } from './chapterMotion';
+import { revealChapter } from './chapterMotion';
 
 if (typeof window !== 'undefined') gsap.registerPlugin(useGSAP);
 
@@ -10,7 +10,6 @@ export function useChapterTransition(
   pin: RefObject<HTMLDivElement | null>,
   page: ChapterVisit,
   layout: 'page' | 'tour' | undefined,
-  retainedRoute?: string,
 ) {
   const enabled = layout === 'tour';
   const [settled, setSettled] = useState({
@@ -18,22 +17,6 @@ export function useChapterTransition(
     arrival: 'build' as Arrival,
     visited: new Set<number>(),
   });
-  useGSAP(
-    () => {
-      if (layout !== 'page') return;
-      const host = pin.current!;
-      return watchFades(
-        host,
-        host.querySelectorAll<HTMLElement>('.deck-slide:not([data-route="demo"]) .demo-window'),
-        true,
-        retainedRoute
-          ? host.querySelector<HTMLElement>(`[data-route="${retainedRoute}"] .demo-window`)
-          : undefined,
-      );
-    },
-    { scope: pin, dependencies: [layout, pin, retainedRoute], revertOnUpdate: true },
-  );
-
   const entering = enabled && page !== settled.page && page.index > 0;
   const arrival = entering ? arrivalFor(page, settled.visited) : settled.arrival;
 

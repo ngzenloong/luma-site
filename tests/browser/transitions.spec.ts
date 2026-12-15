@@ -90,6 +90,31 @@ test('a queued resize uses the newest navigation destination', async ({ page }) 
     .toBe(Math.round(distance * chapterStop(chapterIndex('team'), trackLength)));
 });
 
+test('interrupting a chapter jump without extra scroll keeps the workspace on the ruler', async ({
+  page,
+}) => {
+  await open(page, 'team');
+  const plan = page.locator('.chapter-guide [aria-controls=guide-plan]');
+  await expect(page.locator('.chapter-guide button')).toHaveCount(4);
+  const distance = await tourDistance(page);
+  // Stop on an intermediate chapter. A trackpad can cancel without adding a pixel of travel.
+  const stopped = await plan.evaluate(async (el, distance) => {
+    (el as HTMLButtonElement).click();
+    while (scrollY / distance > 0.65) await new Promise(requestAnimationFrame);
+    window.dispatchEvent(new WheelEvent('wheel'));
+    return scrollY;
+  }, distance);
+  const expected = chapters.findLast((ch) => ch.start <= (stopped / distance) * trackLength)!;
+  expect(['tools', 'cloud']).toContain(expected.key);
+  await settled(page, expected.key);
+  await expect(link(page, expected.link)).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('.chapter-guide button[aria-expanded=true]')).toHaveAttribute(
+    'aria-controls',
+    'guide-' + expected.link,
+  );
+  expect(await page.evaluate(() => scrollY)).toBe(stopped);
+});
+
 test('an interrupted transition restores manual plan state', async ({ page }) => {
   const plan = await open(page, 'plan');
   await plan.locator('[data-field=art]').getByRole('button', { name: 'Prism' }).click();
@@ -394,11 +419,21 @@ test('the final description folds into a single-open accordion', async ({ page }
   await expect(verticalStroke).toHaveCSS('scale', 'none');
   const [horizontal, vertical] = await toggle.locator('path').evaluateAll((paths) =>
     paths.map((path) => {
-      const { x, y, width, height } = path.getBoundingClientRect();
-      return { x: x + width / 2, y: y + height / 2, length: width + height };
+      // Measure the stroke endpoints in screen space. Rounded stroke bounds differ by engine.
+      const stroke = path as SVGPathElement;
+      const matrix = stroke.getScreenCTM()!;
+      const start = stroke.getPointAtLength(0).matrixTransform(matrix);
+      const end = stroke.getPointAtLength(stroke.getTotalLength()).matrixTransform(matrix);
+      return {
+        x: (start.x + end.x) / 2,
+        y: (start.y + end.y) / 2,
+        length: Math.hypot(end.x - start.x, end.y - start.y),
+      };
     }),
   );
-  expect(vertical).toEqual(horizontal);
+  expect(vertical.x).toBeCloseTo(horizontal.x, 3);
+  expect(vertical.y).toBeCloseTo(horizontal.y, 3);
+  expect(vertical.length).toBeCloseTo(horizontal.length, 3);
   expect(await toggle.boundingBox()).toEqual(before);
   await expect
     .poll(async () => (await guide.locator('#guide-review').boundingBox())!.height)

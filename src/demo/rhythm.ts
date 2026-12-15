@@ -4,7 +4,7 @@ export const timeline = {
   ease: 'power3.out',
   scroll: { smoothing: 0.65, resizeSmoothing: 0.001, navigation: 1.05, resizePauseMs: 240 },
   chapter: { delay: 0.04, reveal: 0.46, spread: 0.26, settle: 0.81 },
-  group: { enter: 0.64, exit: 0.35, step: 0.11, maxSpread: 0.8, exitSpread: 0.15 },
+  group: { enter: 0.64, step: 0.11, maxSpread: 0.8 },
   copy: { titleMs: 870, morphMs: 760, tickMs: 72, morphTickMs: 62, startMs: 220 },
   reelMs: 1900,
   noticeMs: 1800,

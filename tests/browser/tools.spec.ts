@@ -49,7 +49,13 @@ test('tools light up once, then reveal the windows and titles left to right', as
   await page.evaluate(() => scrollBy(0, innerHeight / 2));
   const titles = shelf.locator('h3 .reveal-source');
   await expect(titles).toHaveCount(3);
-  await expect(shelf.locator('h3 [data-moving]')).toHaveCount(3);
+  await page.waitForFunction(() => {
+    const [first, second, third] = Array.from(
+      document.querySelectorAll('#more h3 .type-caret[data-moving]'),
+      (el) => parseFloat(getComputedStyle(el).getPropertyValue('--cursor-x')) / el.clientWidth,
+    );
+    return first > second && second > third && third > 0;
+  });
   await expect(shelf.locator('h3 [data-moving]')).toHaveCount(0);
   for (const title of await titles.all()) await expect(title).toHaveCSS('clip-path', 'none');
 
@@ -62,6 +68,30 @@ test('tools light up once, then reveal the windows and titles left to right', as
   expect(
     await layers.evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).opacity)),
   ).toEqual(Array(6).fill('1'));
+});
+
+test('a phone deep link leaves the next tool title ready for its first entrance', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#review');
+  const review = page.locator('[data-route=review] .guide-copy');
+  await expect(review).toBeInViewport();
+  const first = page.locator('#more h3').first();
+  const title = first.locator('.reveal-source');
+  await expect(first).not.toBeInViewport();
+  await expect(title).toHaveCSS('opacity', '0');
+  await first.scrollIntoViewIfNeeded();
+  await expect(first.locator('[data-moving]')).toHaveCount(1);
+  await expect(title).toHaveCSS('opacity', '1');
+  await expect(title).toHaveCSS('clip-path', 'none');
+  await review.scrollIntoViewIfNeeded();
+  await expect(first).not.toBeInViewport();
+  await first.scrollIntoViewIfNeeded();
+  await expect(first).toBeInViewport();
+  await expect(first.locator('[data-moving]')).toHaveCount(0);
+  await expect(title).toHaveCSS('opacity', '1');
 });
 
 test('the landing page ends with project links and a linked author credit', async ({
@@ -179,4 +209,28 @@ test('the team call meets the bottom edge and leaves the credits clear', async (
   await expect(meeting).toContainText('cozy in here', { timeout: 8000 });
   await meeting.getByRole('button', { name: 'Pause Team call' }).click();
   await expect(meeting.getByRole('button', { name: 'Play Team call' })).toBeVisible();
+});
+
+test('changing motion preference respects a paused call and the selected speaker', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#team-call');
+  const call = page.getByRole('group', { name: 'Team call' });
+  await call.getByRole('button', { name: 'Pause Team call' }).click();
+  await call.getByRole('button', { name: 'QA', exact: true }).click();
+  const progress = () =>
+    call.locator('.playhead').evaluate((el) => getComputedStyle(el).getPropertyValue('--played'));
+  const qa = await progress();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(call.getByRole('button', { name: 'Play Team call' })).toBeVisible();
+  await expect(call).toContainText('cozy in here');
+  expect(await progress()).toBe(qa);
+  await call.getByRole('button', { name: 'Design', exact: true }).click();
+  const design = await progress();
+  expect(design).not.toBe(qa);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(call.getByRole('button', { name: 'Play Team call' })).toBeVisible();
+  await expect(call).toContainText('Warm coral');
+  expect(await progress()).toBe(design);
 });

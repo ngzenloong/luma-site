@@ -20,7 +20,8 @@ const sections = [
   },
   {
     name: 'Experiences',
-    description: 'Compare the chapter gallery with the tools further down the landing page.',
+    description:
+      'Compare the chapter gallery, the tool grid and the closing call on the live page.',
     links: [
       ['One thing at a time', 'foundations-brand--experience-design'],
       ['Reading rhythm', 'foundations-brand--rhythm'],

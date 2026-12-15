@@ -78,7 +78,7 @@ export function ReadingRhythm() {
           <dd>{profiles[chapter.key].name}</dd>
         </div>
         <div>
-          <dt>Desktop window ratio</dt>
+          <dt>Target window ratio</dt>
           <dd>{workspaceAspect} ∶ 1</dd>
         </div>
         <div>

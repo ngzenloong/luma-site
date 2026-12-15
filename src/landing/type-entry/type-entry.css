@@ -11,7 +11,9 @@
   overflow-clip-margin: var(--glyph-bleed);
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .deck-copy .reveal-source:not([data-ready]) {
+  .deck-copy .reveal-source:not([data-ready]),
+  .miniatures:target .reveal-source:not([data-ready], [data-waiting]),
+  .miniatures:target .tool-note > [data-fade]:not([data-reveal]) {
     animation: wait-for-entry var(--copy-entry) var(--ease) var(--text-fallback-delay) both;
   }
 }
@@ -61,6 +63,7 @@
 .type-entry:has(> [data-morphing]) {
   overflow: visible;
 }
+.reveal-source[data-waiting],
 .reveal-source[data-morphing] {
   opacity: 0;
 }

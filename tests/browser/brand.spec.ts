@@ -27,35 +27,48 @@ test('the static aurora loads in both orientations and follows chapter changes w
   await expect(page.locator('[data-route=plan] .guest-workspace')).toBeInViewport();
 });
 
-test('late hydration leaves the readable opening in place', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  let loadScripts!: () => void;
-  const ready = new Promise<void>((resolve) => {
-    loadScripts = resolve;
+for (const { section, url, width, selector } of [
+  { section: 'opening', url: '/', width: 1440, selector: '.deck-copy h1' },
+  { section: 'tool title', url: '/#more', width: 390, selector: '#more h3' },
+]) {
+  test('late hydration leaves the readable ' + section + ' in place', async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    let loadScripts!: () => void;
+    const ready = new Promise<void>((resolve) => {
+      loadScripts = resolve;
+    });
+    await page.route('**/assets/*.js', async (route) => {
+      await ready;
+      await route.continue();
+    });
+    await page.goto(url, { waitUntil: 'commit' });
+    const heading = page.locator(selector).first();
+    const title = heading.locator('.reveal-source');
+    try {
+      await expect(heading).toBeInViewport();
+      await expect(page).toHaveTitle(copy.meta.title);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        'content',
+        copy.meta.description,
+      );
+      await expect(title).toHaveCSS('animation-name', 'wait-for-entry');
+      await expect(title).toHaveCSS('opacity', '1');
+      await expect(page.locator('.pin-spacer')).toHaveCount(0);
+    } finally {
+      loadScripts();
+    }
+    await page.locator('.showcase[data-layout]').waitFor();
+    await expect(heading).toBeInViewport();
+    expect(await title.evaluate((node) => getComputedStyle(node).opacity)).toBe('1');
+    expect(await title.evaluate((node) => node.getAnimations().length)).toBe(0);
+    expect(await heading.locator('[data-moving]').count()).toBe(0);
+    if (url === '/#more') {
+      const note = page.locator('#more .tool-note p').first();
+      expect(await note.evaluate((node) => getComputedStyle(node).opacity)).toBe('1');
+    }
   });
-  await page.route('**/assets/*.js', async (route) => {
-    await ready;
-    await route.continue();
-  });
-  await page.goto('/', { waitUntil: 'commit' });
-  const title = page.locator('.deck-copy h1 .reveal-source');
-  try {
-    await expect(page).toHaveTitle(copy.meta.title);
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      'content',
-      copy.meta.description,
-    );
-    await expect(title).toHaveCSS('animation-name', 'wait-for-entry');
-    await expect(title).toHaveCSS('opacity', '1');
-    await expect(page.locator('.pin-spacer')).toHaveCount(0);
-  } finally {
-    loadScripts();
-  }
-  await page.locator('.pin-spacer').waitFor();
-  await expect(title).toHaveCSS('opacity', '1');
-  expect(await title.evaluate((node) => node.getAnimations().length)).toBe(0);
-  await expect(page.locator('.deck-copy [data-moving]')).toHaveCount(0);
-});
+}
 
 test('the header period blinks and English text settles without layout shift', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });

@@ -13,8 +13,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: `vite preview --port ${port}`,
+    command: `vite preview --port ${port} --strictPort`,
     url: baseURL,
+    reuseExistingServer: !process.env.CI && Boolean(process.env.LUMA_TEST_PORT),
   },
   workers: 2,
   reporter: 'list',

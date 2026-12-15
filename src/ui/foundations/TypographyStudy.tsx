@@ -1,3 +1,4 @@
+import { installCommand } from '../../app/site';
 import copy from '../../content/landing.json';
 import { CopyEmphasis } from '../../landing/CopyEmphasis';
 import { BrandText } from '../Wordmark';
@@ -91,7 +92,7 @@ export function TypographyStudy() {
               CLI <small>Norms Pro Mono Regular · 400</small>
             </dt>
             <dd className="type-cli">
-              <code>npm install -g @luma/cli</code>
+              <code>{installCommand}</code>
             </dd>
           </div>
         </dl>

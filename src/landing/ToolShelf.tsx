@@ -1,9 +1,10 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PressButton } from '../ui/button/Button';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { toolKeys, type ToolKey } from '../demo/chapters';
 import { useWarmup } from './tour/useWarmup';
 import { TypeEntry } from './type-entry/TypeEntry';
+import { visibleFallback } from './type-entry/text-reveal';
 import { desktopTour } from './tour/reading';
 import type { LandingCopy } from '../content/schema';
 import { ToolWindow } from '../workspace/tools/ToolWindow';
@@ -91,9 +92,10 @@ export function ToolShelf({
   if (reduced && animate) setAnimate(false);
 
   // Only warmup and playback track visibility after the first entrance.
-  useEffect(() => {
-    if (!enabled || !animate) return;
-    const parts = shelf.current!.querySelectorAll<HTMLElement>('[data-fade]');
+  useLayoutEffect(() => {
+    if (!animate) return;
+    const root = shelf.current!;
+    const parts = root.querySelectorAll<HTMLElement>('[data-fade]');
     const entry = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
@@ -103,6 +105,7 @@ export function ToolShelf({
       }
     });
     for (const part of parts) {
+      if (root.matches(':target') && visibleFallback(part)) continue;
       part.dataset.reveal = 'pending';
       entry.observe(part);
     }
@@ -110,7 +113,7 @@ export function ToolShelf({
       entry.disconnect();
       for (const part of parts) delete part.dataset.reveal;
     };
-  }, [enabled, animate]);
+  }, [animate]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -190,7 +193,7 @@ export function ToolShelf({
               </PressButton>
             </h3>
             <div className="tool-note">
-              <p data-fade>{description}</p>
+              <p data-fade={animate || undefined}>{description}</p>
             </div>
             <ToolFrame
               enabled={enabled}

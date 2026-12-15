@@ -117,20 +117,35 @@ export function Identity() {
   );
 }
 export function Experience() {
-  const [intro, follow, browse, pace, mobile] = section('Experience design').map(articleText);
+  const [intro, follow, browse, speakers, pace, mobile] =
+    section('Experience design').map(articleText);
   const [doc, setDocument] = useState<Document>();
-  const [toolsVisible, setToolsVisible] = useState(false);
+  const [position, setPosition] = useState(0);
+  const tasks = [
+    { ...follow, target: 'build' },
+    { ...browse, target: 'more' },
+    { ...speakers, target: 'team-call' },
+  ] as const;
   useEffect(() => {
-    const tools = doc?.getElementById('more');
-    if (!doc || !tools) return;
+    const tools = doc?.querySelector('.tool-frame');
+    const call = doc?.querySelector('.closing-call');
+    if (!doc || !tools || !call) return;
     const observer = new IntersectionObserver(
-      ([entry]) => setToolsVisible(entry.isIntersecting || entry.boundingClientRect.top < 0),
-      { root: doc },
+      () => {
+        const height = doc.documentElement.clientHeight;
+        function reached(el: Element) {
+          const rect = el.getBoundingClientRect();
+          return rect.top + rect.height / 2 <= height;
+        }
+        setPosition(reached(call) ? 2 : reached(tools) ? 1 : 0);
+      },
+      { root: doc, threshold: [0, 0.5, 1] },
     );
     observer.observe(tools);
+    observer.observe(call);
     return () => observer.disconnect();
   }, [doc]);
-  const active = toolsVisible ? browse : follow;
+  const active = tasks[position];
   return (
     <main className="kit folio">
       <header className="kit-heading">
@@ -142,21 +157,19 @@ export function Experience() {
           <ViewSwitcher
             variant="filter"
             label="Reading task"
-            items={[follow.title, browse.title]}
+            items={tasks.map((task) => task.title)}
             selected={active.title}
             isDisabled={!doc}
             onSelect={(_, i) => {
-              if (doc) visitSection(doc, i === 0 ? 'build' : 'more');
+              if (doc) visitSection(doc, tasks[i].target);
             }}
           />
-          <Link
-            kind="external"
-            href={landingStory + (toolsVisible ? '#more' : '#build')}
-            label="Open full size"
-          />
         </div>
-        <LandingSpecimen start="build" onDocument={setDocument} />
         <p aria-live="polite">{active.body}</p>
+        <LandingSpecimen start="build" onDocument={setDocument} />
+        <div className="experience-open">
+          <Link kind="external" href={landingStory + '#' + active.target} label="Open full size" />
+        </div>
       </section>
       {[pace, mobile].map(({ title, body }) => (
         <section className="folio-section" key={title}>

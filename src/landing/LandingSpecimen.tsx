@@ -4,7 +4,16 @@ import './landing-specimen.css';
 
 export const landingStory = './iframe.html?id=site--tour&viewMode=story';
 
-export function visitSection(doc: Document, target: Chapter['link'] | 'top' | 'more') {
+export function visitSection(
+  doc: Document,
+  target: Chapter['link'] | 'top' | 'more' | 'team-call',
+) {
+  if (target === 'team-call') {
+    if (doc.location.hash === '#' + target)
+      doc.defaultView?.scrollTo({ top: doc.documentElement.scrollHeight, behavior: 'instant' });
+    else doc.location.hash = target;
+    return;
+  }
   doc.querySelector<HTMLAnchorElement>('.site-header a[href="#' + target + '"]')?.click();
 }
 

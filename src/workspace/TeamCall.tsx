@@ -4,7 +4,6 @@ import { call } from '../demo/team-call';
 import { Bot } from '../rendering/light-forms/Bot';
 import { faceSpeaker } from '../rendering/light-forms/light-motion';
 import { PressButton } from '../ui/button/Button';
-import { useReducedMotion } from '../ui/useReducedMotion';
 import { Stage } from './Chrome';
 import { useJourney } from './playback/useJourney';
 import { Toolbar } from './toolbar/Toolbar';
@@ -16,8 +15,7 @@ const seats = call.map(({ by }, step) => ({
 }));
 
 export function TeamCall() {
-  const reduced = useReducedMotion();
-  const player = useJourney('call', { autoPlay: !reduced });
+  const player = useJourney('call');
   const feeds = useRef<HTMLDivElement>(null);
   const speaker = seats[player.step];
   const [order, setOrder] = useState(seats);
@@ -28,8 +26,8 @@ export function TeamCall() {
     setOrder(next);
   }
   useEffect(() => {
-    if (player.playing && !reduced && feeds.current) faceSpeaker(feeds.current, speaker.id);
-  }, [speaker, player.playing, reduced]);
+    if (player.playing && !player.reduced && feeds.current) faceSpeaker(feeds.current, speaker.id);
+  }, [speaker, player.playing, player.reduced]);
 
   return (
     <Stage title="Team call" player={player}>

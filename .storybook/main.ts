@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { StorybookConfig } from '@storybook/react-vite';
-import { literalToken } from '../src/ui/foundations/css-values';
-import { systemUrl, shareImage, shareAlt } from '../src/app/site';
+import { literalToken } from '../src/ui/foundations/css-values.ts';
+import { systemUrl, shareImage, shareAlt } from '../src/app/site.ts';
 
 const title = 'luma. Design system';
 const description =

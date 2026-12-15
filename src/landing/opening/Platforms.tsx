@@ -1,3 +1,4 @@
+import { installCommand as command } from '../../app/site';
 import { timeline } from '../../demo/rhythm';
 
 import { useFadeValue } from '../../ui/useFadeValue';
@@ -12,7 +13,6 @@ import type { LandingCopy } from '../../content/schema';
 import './platforms.css';
 
 const platforms = ['Terminal', 'macOS', 'Web', 'GitHub'] as const;
-const command = 'npm install -g @luma/cli';
 const instructions = {
   Terminal: [command, 'Example install command for the luma CLI.'],
   macOS: ['Download for macOS', 'Desktop preview for Apple silicon and Intel.'],

@@ -34,6 +34,7 @@
   --detail-time: 380ms;
   --discussion-entry: 550ms;
   --ease-light: cubic-bezier(0.33, 0.04, 0.25, 1);
+  --entry-step: 90ms;
   --exit-quick: 120ms;
   --fade-quick: 200ms;
   --fade-time: 300ms;

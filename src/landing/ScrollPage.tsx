@@ -2,7 +2,7 @@ import { timeline } from '../demo/rhythm';
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import gsap from 'gsap';
-import { desktopTour, scrollToSection } from './tour/reading';
+import { desktopTour, sectionByHash } from './tour/reading';
 import { watchFades } from './tour/chapterMotion';
 
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -17,7 +17,6 @@ export function ScrollPage({ children }: { children: ReactNode }) {
       document.documentElement.setAttribute('data-grid', '');
     const host = wrapper.current!;
     const content = inner.current!;
-    let followingAnchor = false;
     const media = matchMedia(desktopTour + ' and (prefers-reduced-motion: no-preference)');
     function createSmoother(initialMount: boolean) {
       const restoring = !initialMount || window.scrollY > 0;
@@ -42,8 +41,8 @@ export function ScrollPage({ children }: { children: ReactNode }) {
           const target = event.target;
           if (
             pointerFocus ||
-            followingAnchor ||
             !(target instanceof HTMLElement) ||
+            sectionByHash(target.id) === target ||
             !host.contains(target)
           )
             return false;
@@ -101,36 +100,10 @@ export function ScrollPage({ children }: { children: ReactNode }) {
       content,
       content.querySelectorAll<HTMLElement>('[data-fade-group]'),
     );
-    const skip = document.querySelector<HTMLAnchorElement>('.site-header .skip');
-    const skipTour = (event: MouseEvent) => {
-      if (
-        !skip ||
-        event.defaultPrevented ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        event.altKey
-      )
-        return;
-      const hash = skip.hash;
-      const el = document.getElementById(hash.slice(1));
-      if (!el) return;
-      event.preventDefault();
-      followingAnchor = true;
-      el.focus({ preventScroll: true });
-      followingAnchor = false;
-      if (location.hash !== hash) history.pushState(null, '', hash);
-      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'instant'
-        : 'smooth';
-      scrollToSection(el, behavior);
-    };
-    skip?.addEventListener('click', skipTour);
     return () => {
       cancelAnimationFrame(ready);
       clearTimeout(setup);
-      stopFades();
-      skip?.removeEventListener('click', skipTour);
+      stopFades?.();
       document.documentElement.removeAttribute('data-grid');
       media.removeEventListener('change', changeLayout);
       destroy?.();

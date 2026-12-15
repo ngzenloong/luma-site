@@ -1,5 +1,16 @@
 import { milliseconds } from '../../ui/foundations/css-values.ts';
 import { timeline } from '../../demo/rhythm.ts';
+
+// A slow script may arrive after the static page has already shown this copy.
+export function visibleFallback(node: HTMLElement) {
+  const animation = node
+    .getAnimations()
+    .find((motion) => motion instanceof CSSAnimation && motion.animationName === 'wait-for-entry');
+  if (!animation || !(animation.effect?.getComputedTiming().progress ?? 0)) return;
+  const box = node.getBoundingClientRect();
+  if (box.bottom > 0 && box.top < innerHeight) return animation;
+}
+
 function substitute(letter: string, seed: number) {
   if (!/^[a-z]$/i.test(letter)) return letter;
   const alphabet = /[iljtfr]/i.test(letter)
@@ -69,7 +80,9 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
     group?.style.removeProperty('--action-offset');
   }
 
-  function render(now: number) {
+  function render() {
+    // A frame timestamp can predate the observer callback that started this reveal.
+    const now = performance.now();
     const time = Math.max(0, (now - begin) / timeline.copy.titleMs);
     const { glyphs, height, width } = layout;
     if (time >= 1 || !glyphs.length) {
@@ -162,7 +175,7 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
   }
   trail.replaceChildren(...slots);
   trail.setAttribute('data-moving', '');
-  render(performance.now());
+  render();
   if (document.fonts.status === 'loading') {
     void document.fonts.ready.then(() => {
       if (!events.signal.aborted) {

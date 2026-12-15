@@ -80,7 +80,7 @@ export function SpatialLight({
     let visible = false,
       fresh = true;
 
-    let lastCrop: number[] = [];
+    let lastCrop: readonly [number, number, number, number] = [0, 0, 0, 0];
     let hovering = false,
       touchUntil = 0,
       pointerX = 0,
@@ -170,9 +170,11 @@ export function SpatialLight({
       ] as const;
       if (shouldDraw || crop.some((v, i) => lastCrop[i] !== v)) {
         renderer.present(...crop);
-        lastCrop = [...crop];
+        lastCrop = crop;
       }
       if (fresh) {
+        // Keep the fallback visible until the restored context has presented a frame.
+        sky.dataset.renderer = 'webgl2';
         canvas.dataset.ready = 'true';
         canvas.dataset.scene = selected;
         fresh = false;
@@ -199,8 +201,10 @@ export function SpatialLight({
       widthUsed = 0;
       heightUsed = 0;
       fresh = true;
-      sky.dataset.renderer = renderer ? 'webgl2' : 'poster';
-      if (!renderer) canvas.dataset.ready = 'true';
+      if (!renderer) {
+        sky.dataset.renderer = 'poster';
+        canvas.dataset.ready = 'true';
+      }
       resume();
     }
 
@@ -216,7 +220,7 @@ export function SpatialLight({
     const observer = new IntersectionObserver(
       (entries) => {
         visible = entries.at(-1)!.isIntersecting;
-        if (visible && !sky.dataset.renderer) initialize();
+        if (visible && !renderer && !sky.dataset.renderer) initialize();
         else resume();
       },
       { rootMargin: '288px 0px' },
@@ -224,9 +228,10 @@ export function SpatialLight({
     const release =
       inline || interaction
         ? new IntersectionObserver(
-            ([entry]) => {
-              if (entry.isIntersecting || !renderer || visible || !widthUsed) return;
-              renderer.resize(1, 1);
+            (entries) => {
+              // A jump can cross both margins in one frame, in either callback order.
+              if (entries.at(-1)!.isIntersecting || !renderer || !widthUsed) return;
+              renderer.suspend(...lastCrop);
               widthUsed = 0;
             },
             { rootMargin: '100% 0px' },
