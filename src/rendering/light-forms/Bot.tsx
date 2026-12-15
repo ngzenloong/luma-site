@@ -41,7 +41,7 @@ function LightIcon({ agent, size, active }: BotProps) {
     };
   }, [agent, size]);
   useEffect(() => {
-    if (size === 'speaker') motion.current?.speak(Boolean(active));
+    if (size === 'speaker') motion.current?.speak(active);
   }, [agent, size, active]);
   return (
     <span

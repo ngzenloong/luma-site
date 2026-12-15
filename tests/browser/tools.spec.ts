@@ -68,13 +68,18 @@ test('the team call meets the bottom edge and leaves the credits clear', async (
     await page.setViewportSize({ width, height: 820 });
     await footer.scrollIntoViewIfNeeded();
     await expect(meeting).toBeVisible();
-    await expect(meeting.locator('.call-stage [data-speaking=true] canvas')).toBeVisible();
-    const tiles = await meeting
-      .locator('.call-strip button')
-      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
-    const frame = (await meeting.locator('.call-stage').boundingBox())!;
-    expect(frame.x).toBeCloseTo(tiles[0].x, 0);
-    expect(frame.x + frame.width).toBeCloseTo(tiles[4].x + tiles[4].width, 0);
+    const feeds = meeting.locator('.call-feed');
+    await expect(feeds).toHaveCount(5);
+    const [lead, one, two, three, four] = await feeds.evaluateAll((nodes) =>
+      nodes.map((n) => n.getBoundingClientRect().toJSON()),
+    );
+    expect(lead.right).toBeLessThan(one.left);
+    expect(lead.top).toBeCloseTo(one.top, 0);
+    expect(lead.bottom).toBeCloseTo(four.bottom, 0);
+    expect(one.left).toBeCloseTo(three.left, 0);
+    expect(two.left).toBeCloseTo(four.left, 0);
+    expect(one.bottom).toBeLessThan(three.top);
+    expect(three.right).toBeLessThan(four.left);
     const box = (await meeting.boundingBox())!;
     const edge = (await footer.boundingBox())!;
     expect(box.y + box.height).toBeCloseTo(edge.y + edge.height, 0);
@@ -88,9 +93,19 @@ test('the team call meets the bottom edge and leaves the credits clear', async (
     }
   }
   const speakers = meeting.getByRole('group', { name: 'Choose a speaker' });
-  await expect(speakers.getByRole('button')).toHaveCount(5);
+  await expect(speakers.getByRole('button')).toHaveCount(4);
   await expect(meeting).toContainText('a lamp that shows');
+  const seats = () =>
+    meeting
+      .locator('.call-feed [data-agent]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-agent')));
+  const before = await seats();
   await speakers.getByRole('button', { name: 'Security' }).click();
+  const expected = before.map((id) =>
+    id === 'security' ? 'engineering' : id === 'engineering' ? 'security' : id,
+  );
+  expect(await seats()).toEqual(expected);
+  await expect(speakers.getByRole('button', { name: 'Security' })).toHaveCount(0);
   await expect(meeting).toContainText('The lamp can’t merge code');
   await meeting.getByRole('button', { name: 'Play Team call' }).click();
   await expect(meeting).toContainText('cozy in here', { timeout: 8000 });

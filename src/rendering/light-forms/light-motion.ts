@@ -348,7 +348,7 @@ export function followLight(
   }
   return {
     dispose,
-    speak(on: boolean) {
+    speak(on: boolean | undefined) {
       view.speaking = on;
       if (on && view.active) start();
     },
