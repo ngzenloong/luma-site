@@ -91,14 +91,15 @@ export function useChapterScroll() {
   const followHash = useEffectEvent((next: number) => navigate(next, false));
   useEffect(() => {
     const query = matchMedia(desktopTour);
-    const initial = chapterByHash(location.hash.slice(1));
-    if (initial > 0) {
-      if (query.matches) positionOpening(1);
-      syncChapter(initial);
-    }
     const update = (resize = false) => {
       const retainedIndex = resize && current.current > 0 ? current.current : undefined;
-      if (query.matches && current.current < 0) syncChapter(0);
+      // Linear reading resolves the current fragment after its sections mount.
+      // An earlier snapshot could undo a skip link used during hydration.
+      if (query.matches && current.current < 0) {
+        const initial = resize ? 0 : Math.max(0, chapterByHash(location.hash.slice(1)));
+        if (initial > 0) positionOpening(1);
+        syncChapter(initial);
+      }
       setPresentation({ layout: query.matches ? 'tour' : 'page', retainedIndex });
     };
     const frame = requestAnimationFrame(() => startTransition(() => update()));
@@ -363,18 +364,19 @@ export function useChapterScroll() {
     const restore = () => {
       restoreHash(followHash, cancel);
     };
-    restoreFrame.current = requestAnimationFrame(() => {
+    function restoreEntry() {
       if (prior > 0 || lowerOnEntry || sectionByHash(location.hash.slice(1)))
         ScrollTrigger.refresh();
-      restoreFrame.current = requestAnimationFrame(() => {
-        if (prior > 0 || lowerOnEntry) {
-          if (lowerOnEntry) restoreAnchor(lowerOnEntry);
-          else restorePosition(chapterStop(prior, trackLength));
-          ScrollTrigger.update();
-          sync(scroll);
-        } else if (location.hash) restore();
-      });
-    });
+      if (prior > 0 || lowerOnEntry) {
+        if (lowerOnEntry) restoreAnchor(lowerOnEntry);
+        else restorePosition(chapterStop(prior, trackLength));
+        ScrollTrigger.update();
+        sync(scroll);
+      } else if (location.hash) restore();
+    }
+    // Native scrolling is ready in this layout pass. Smoothing binds on the next frame.
+    if (motionPreference) restoreEntry();
+    else restoreFrame.current = requestAnimationFrame(restoreEntry);
     window.addEventListener('wheel', interrupt, { passive: true });
     window.addEventListener('touchstart', interrupt, { passive: true });
     window.addEventListener('keydown', cancelByKey);

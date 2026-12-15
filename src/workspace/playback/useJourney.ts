@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react';
+import { useReducedMotion } from '../../ui/useReducedMotion';
 import { Navigation, useOptionalProject } from '../Project';
 import { playbackTiming, playbackPosition, playbackTick, type PlaybackKey } from './journey';
 import { timeline } from '../../demo/rhythm';
@@ -24,10 +25,12 @@ export function useJourney(
   const { times, duration, shared: sharedClock } = playbackTiming(name);
   const last = times.length - 1;
   const [visible, setVisible] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useReducedMotion();
   const automatic = autoPlay && !reduced;
   const shared = scope === 'tour' && sharedClock && automatic ? project : null;
-  const [local, setLocal] = useState<{ id: string; paused: boolean }>();
+  const [local, setLocal] = useState<{ id: string; paused: boolean; reduced: boolean }>();
+  // An explicit pause survives a preference change. A manual play command does not.
+  if (local && !local.paused && local.reduced !== reduced) setLocal(undefined);
   const command = local?.id === clockId ? local : undefined;
   const start = playbackPosition(times, initialStep);
   const [tick, setTick] = useState<ReturnType<typeof playbackTick>>();
@@ -50,14 +53,9 @@ export function useJourney(
   const epoch = current.cycle;
   const clock = useRef({ elapsed: 0, cycle: 0 });
   useLayoutEffect(() => {
-    const media = matchMedia('(prefers-reduced-motion: reduce)');
     const el = root.current!;
     let shown = false;
     const sync = () => setVisible(shown && !document.hidden);
-    const preference = () => {
-      setReduced(media.matches);
-      setLocal((previous) => (previous?.paused ? previous : undefined));
-    };
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries.at(-1)!;
@@ -67,12 +65,9 @@ export function useJourney(
       { threshold: [0, 0.1] },
     );
     observer.observe(el);
-    preference();
-    media.addEventListener('change', preference);
     document.addEventListener('visibilitychange', sync);
     return () => {
       observer.disconnect();
-      media.removeEventListener('change', preference);
       document.removeEventListener('visibilitychange', sync);
     };
   }, []);
@@ -120,7 +115,7 @@ export function useJourney(
   );
   function toggle() {
     if (shared) shared.setHeld(playing);
-    else setLocal({ id: clockId, paused: playing });
+    else setLocal({ id: clockId, paused: playing, reduced });
     if (playing) return;
     if (replay) seek(0);
   }

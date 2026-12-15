@@ -73,6 +73,9 @@ export function trackLowerSections(
   let height = innerHeight;
   let frame = 0;
   function remember() {
+    // A native chapter fragment can put the tools near the viewport while
+    // static copy is being replaced. It is not a request to jump to the tools.
+    if (!root.dataset.layout && chapterByHash(location.hash.slice(1)) >= 0) return;
     if (width !== innerWidth || height !== innerHeight || frame) return;
     const y = scrollY;
     if (y > 0 && document.documentElement.scrollHeight - innerHeight - y <= 1) {
@@ -169,10 +172,11 @@ export function followReading(
       },
     );
   }
-  if (lower.current) window.scrollTo({ top: anchorPosition(lower.current), behavior: 'instant' });
+  if (initial < 0 && location.hash) followHash();
+  else if (lower.current)
+    window.scrollTo({ top: anchorPosition(lower.current), behavior: 'instant' });
   else if (initial > 0) readChapter(root, initial, false);
   else if (initial === 0) window.scrollTo({ top: 0, behavior: 'instant' });
-  else if (location.hash) followHash();
   if (scrollY > 0 || initial >= 0) measure();
   else scroll();
   window.addEventListener('scroll', scroll, { passive: true });

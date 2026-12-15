@@ -152,7 +152,9 @@ for (const deviceScaleFactor of [1, 2, 3]) {
         await page.setViewportSize({ width: 1920, height: 1080 });
         await measure();
         await page.getByRole('button', { name: 'Toggle narrow preview' }).click();
-        await page.waitForTimeout(540);
+        await page.locator('.gallery-sheet').evaluate(async (el) => {
+          await Promise.allSettled(el.getAnimations().map((animation) => animation.finished));
+        });
         await measure();
         expect(files).toEqual([]);
       } finally {
@@ -161,6 +163,25 @@ for (const deviceScaleFactor of [1, 2, 3]) {
     },
   );
 }
+
+test('autoplay keeps the keyboard user on the focused preview control', async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#build');
+  const output = page.getByRole('tablist', { name: 'Output views' });
+  const preview = output.getByRole('tab', { name: 'Preview' });
+  await preview.click();
+  await page.keyboard.press('Tab');
+  const next = page.getByRole('button', { name: 'Next artwork' });
+  await next.press('Enter');
+  await expect(next).toBeFocused();
+  await page.clock.fastForward(3800);
+  await expect(next).toBeFocused();
+  await expect(preview).toHaveAttribute('aria-selected', 'true');
+  await next.blur();
+  await page.clock.fastForward(3800);
+  await expect(preview).toHaveAttribute('aria-selected', 'false');
+});
 
 test('preview gestures renew the manual view, and a CLI draft survives automatic playback', async ({
   page,

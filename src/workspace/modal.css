@@ -6,7 +6,7 @@
   --modal-inset: var(--space-5);
   padding: var(--modal-inset);
   display: grid;
-  place-items: center;
+  place-items: safe center;
   z-index: 60;
   overflow: auto;
 }
@@ -29,6 +29,7 @@
 
 [data-ui='workspace-modal'] {
   width: min(var(--workspace-modal-width), calc(100vw - 2 * var(--modal-inset)));
+  min-block-size: var(--workspace-min-height);
   height: min(var(--workspace-modal-height), calc(100dvh - 2 * var(--modal-inset)));
   color: var(--ink);
   border-radius: var(--window-radius);

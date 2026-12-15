@@ -298,8 +298,8 @@ test('switching views keeps one selection per group by pointer and keyboard', as
     const choice = group.getByRole('button', { name });
     await choice.click();
     await expect(group.getByRole('button', { pressed: true })).toHaveText(name);
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Space');
+    // Pointer activation does not move keyboard focus on every platform.
+    await group.getByRole('button').first().press('Space');
     await expect(group.getByRole('button', { pressed: true })).toBeFocused();
     await expect(choice).toHaveAttribute('aria-pressed', 'false');
   }
@@ -498,7 +498,8 @@ async function expectFlushTabs(views: Locator) {
   expect(positions.endPadding).toBe('0px');
   expect(positions.unused).toBeGreaterThan(0);
   for (const extra of positions.extraWidth) expect(Math.abs(extra)).toBeLessThan(1);
-  expect(positions.gaps).toEqual([0, 0, 0, 0]);
+  // Gecko reports fractional coordinates for adjacent edges.
+  for (const gap of positions.gaps) expect(Math.abs(gap)).toBeLessThan(0.01);
   expect(positions.clipped).toBe(false);
   expect(positions.lastBorder).toBe('0px');
 }

@@ -444,3 +444,20 @@ test('the selected mode updates its symbol with equal optical gaps and matching 
   }
   expect(symbols.size).toBe(4);
 });
+
+test('short viewports can scroll the workspace to both the composer and close button', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 225 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Try luma' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Team chat demo' });
+  const input = dialog.getByRole('textbox', { name: 'Message the team' });
+  await input.click();
+  await expect(input).toBeInViewport();
+  await input.fill('Keep this visible');
+  await expect(dialog.getByRole('log')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close demo' }).click();
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeFocused();
+});

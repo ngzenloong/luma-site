@@ -62,7 +62,7 @@ export function Workspace({
   const { change } = s;
   const beat = script[scene][step];
   const [override, setOverride] = useState<Override>();
-  const [editing, setEditing] = useState<'chat' | 'terminal'>();
+  const [editing, setEditing] = useState<'chat' | 'terminal' | 'output'>();
   const current = override?.scene === scene ? override : undefined;
   const expanded = current?.expanded ?? false;
   if (override && override.scene !== scene) {
@@ -130,7 +130,7 @@ export function Workspace({
     } else {
       setOverride({ scene, panel: next, file: selectedFile, chat: false });
     }
-    setEditing(undefined);
+    if (editing !== 'output' || next !== panel) setEditing(undefined);
   }
   function chat(key?: Decision) {
     setOverride({ scene, panel, file, chat: true, question: key });
@@ -181,12 +181,19 @@ export function Workspace({
         } else if (e.target instanceof HTMLInputElement) {
           setEditing('terminal');
           setOverride({ scene, panel: 'Terminal', file });
+        } else if (
+          !expanded &&
+          e.target.matches(':focus-visible') &&
+          e.target.closest('[role=tabpanel]')
+        ) {
+          // Keep a keyboard user's document mounted while the background demo advances.
+          setEditing('output');
+          if (!current) setOverride({ scene, panel, file, chat: false });
         }
       }}
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.target)) return;
-        if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement)
-          setEditing(undefined);
+        setEditing(undefined);
       }}
     >
       <Toolbar title={titles[scene]} player={player} {...surface}>
