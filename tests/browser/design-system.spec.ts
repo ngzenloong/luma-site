@@ -47,6 +47,7 @@ test('the overview opens first and links to each top-level section', async ({ pa
     'Patterns',
     'Experiences',
     'Skills',
+    'Governance',
   ]);
   await directory.getByRole('link', { name: 'Link', exact: true }).click();
   await expect(page).toHaveURL(/components-link--external$/);
@@ -111,6 +112,7 @@ test('the catalog puts Overview first and groups examples by purpose', async ({ 
     'Patterns',
     'Experiences',
     'Skills',
+    'Governance',
   ]);
   for (const id of ['identity', 'agent-signatures', 'studies', 'experience-design', 'rhythm']) {
     expect(entries['foundations-brand--' + id].title).toBe('Brand');

@@ -2,7 +2,7 @@
 
 A design engineering study of how light and space shape attention.
 
-[Experience the site](https://luma.zhenlong.design/) · [Explore the design system](https://luma.zhenlong.design/storybook/) · [Read the design studies](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--studies)
+[Experience the site](https://luma.zhenlong.design/) · [Explore the design system](https://luma.zhenlong.design/storybook/) · [Read the design studies](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--studies) · [How changes ship](https://luma.zhenlong.design/storybook/?path=/story/governance--review)
 
 ## What shape could intelligence take?
 
@@ -26,7 +26,15 @@ James Turrell’s *Dividing the Light* suggested a way to signal change without 
 | A clear reading path | The [page grid](src/landing/tour) pairs each caption with its workspace, side by side or stacked. | [Responsive reading](tests/browser/reading.spec.ts) |
 | Consistent interactions | The site, [demo](src/workspace) and Storybook share [tokens and controls](src/ui). | [Component parity](tests/browser/design-system.spec.ts) |
 
-[GitHub Actions](https://github.com/ngzenloong/luma-site/actions/workflows/verify.yml) builds both surfaces, exercises the interactions in Chrome and saves phone, tablet and desktop screenshots for review.
+## Review a change
+
+A useful prompt tells a coding agent what must stay true. [Governance](https://luma.zhenlong.design/storybook/?path=/story/governance--review) shows how that promise is checked.
+
+- [Enlarge an icon](https://luma.zhenlong.design/storybook/?path=/story/governance--spacing). See why two identical gaps get different verdicts.
+- [Edit a headline](https://luma.zhenlong.design/storybook/?path=/story/governance--copy). Try the content rule that runs before the page is built.
+- [Interrupt a conversation](https://luma.zhenlong.design/storybook/?path=/story/governance--chat). Send one message and keep typing while the reply arrives.
+
+[CI and merge checks](https://luma.zhenlong.design/storybook/?path=/story/governance--ci) explains the four required jobs. Each checks the repository and downloads, runs lint, formatting and system tests, then type-checks and builds both surfaces. Only the Chrome tests are split. Expand a suite in the [run summary](https://github.com/ngzenloong/luma-site/actions/workflows/verify.yml) to see individual cases. Review the screenshots and Vercel preview for visual balance and motion.
 
 ## Run locally
 

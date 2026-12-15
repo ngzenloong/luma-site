@@ -74,6 +74,17 @@ const sections = [
       ['Light forms', 'skills--luma-light-forms'],
     ],
   },
+  {
+    name: 'Governance',
+    description: 'See which changes CI blocks and what reviewers check by hand.',
+    links: [
+      ['How changes ship', 'governance--review'],
+      ['CI and merge checks', 'governance--ci'],
+      ['Spacing rules', 'governance--spacing'],
+      ['Copy validation', 'governance--copy'],
+      ['Chat verification', 'governance--chat'],
+    ],
+  },
 ] as const;
 
 export const Overview: StoryObj<typeof meta> = {
@@ -91,7 +102,7 @@ export const Overview: StoryObj<typeof meta> = {
       </header>
       <nav aria-label="Design system">
         {sections.map(({ name, description, links }) => (
-          <section key={name}>
+          <section key={name} data-section={name}>
             <h2>{name}</h2>
             <p>{description}</p>
             <ul>

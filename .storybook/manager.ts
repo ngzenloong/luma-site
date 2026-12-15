@@ -22,6 +22,7 @@ addons.setConfig({
       storyId?.startsWith('foundations--') ||
       storyId?.startsWith('foundations-brand--') ||
       storyId?.startsWith('skills--') ||
+      storyId?.startsWith('governance--') ||
       storyId === 'content--editor' ||
       storyId === 'site--tour'
         ? false
