@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { forms } from '../../src/rendering/light-forms/light-forms';
 import { limits } from '../../src/content/limits';
+import copy from '../../src/content/landing.json' with { type: 'json' };
 const story = (id: string) => '/storybook/iframe.html?viewMode=story&id=' + id;
 test('Brand connects the identity, photographs and rationale', async ({ page }) => {
   await page.goto(story('foundations-brand--identity'));
@@ -34,6 +35,53 @@ test('Brand connects the identity, photographs and rationale', async ({ page }) 
   await page.goto(story('foundations-brand--experience-design'));
   await expect(page.locator('main h1')).toHaveText('One thing at a time');
 });
+test('the layout study keeps the reader in place while switching between the gallery and tools', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1250, height: 1100 });
+  await page.goto(story('foundations-brand--experience-design'));
+  const preview = page.frameLocator('iframe[title="Luma landing page"]');
+  const plan = preview.getByRole('button', { name: copy.features.plan.heading });
+  const guide = preview.getByRole('complementary', { name: 'Chapter descriptions' });
+  await expect(guide.getByRole('button')).toHaveCount(2);
+  await plan.click();
+  await expect(plan).toHaveAttribute('aria-expanded', 'true');
+  await expect(guide.getByRole('button')).toHaveCount(4);
+  await expect(preview.getByRole('region', { name: 'Plan conversation' })).toBeVisible();
+  const task = page.getByRole('group', { name: 'Reading task' });
+  const before = await page.evaluate(() => scrollY);
+  await task.getByRole('button', { name: 'Browse the tools' }).click();
+  await expect(preview.getByRole('region', { name: 'Developer tools' })).toBeInViewport();
+  await expect(task.getByRole('button', { pressed: true })).toHaveText('Browse the tools');
+  await task.getByRole('button', { name: 'Follow the demo' }).click();
+  await expect(guide.getByRole('button', { name: copy.features.cloud.heading })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await expect(guide.getByRole('button')).toHaveCount(4);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+});
+
+test('the embedded phone example scrolls independently of the essay', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(story('foundations-brand--experience-design'));
+  const preview = page.frameLocator('iframe[title="Luma landing page"]');
+  const build = preview.getByRole('heading', { name: copy.features.cloud.heading });
+  await expect(build).toBeInViewport();
+  const controls = page.getByRole('group', { name: 'Reading task' });
+  await controls.getByRole('button', { name: 'Browse the tools' }).click();
+  await expect(preview.getByRole('region', { name: 'Developer tools' })).toBeInViewport();
+  await controls.getByRole('button', { name: 'Follow the demo' }).click();
+  await expect(build).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('a standalone workbench example can follow the Plan action', async ({ page }) => {
+  await page.goto(story('product-workbench--team-chat'));
+  await page.getByRole('button', { name: 'Open plan' }).click();
+  await expect(page.getByRole('region', { name: 'Plan conversation' })).toBeVisible();
+});
+
 test('Bloom keeps a defined petal edge at full display size', async ({ page }) => {
   await page.goto(story('foundations-brand--agent-signatures'));
   await page.getByRole('button', { name: 'Bloom', exact: true }).click();
@@ -81,6 +129,23 @@ test('Skills explain the design and include their source and download', async ({
     } else {
       await expect(page.locator('.light-specimens figure')).toHaveCount(3);
       await expect(page.locator('iframe, input[type=file]')).toHaveCount(0);
+      const reference = page.getByRole('region', { name: 'Design influences' });
+      await expect(reference.getByRole('link', { name: 'Lumia Suite, Opus 158' })).toHaveAttribute(
+        'href',
+        /getty\.edu/,
+      );
+      await expect(page.locator('.light-specimens .light-surface')).toHaveAttribute(
+        'data-ready',
+        'true',
+      );
+      await reference.getByRole('button', { name: 'Vera Molnár' }).click();
+      await expect(reference.getByRole('link', { name: 'Interruptions' })).toHaveAttribute(
+        'href',
+        /dam\.org/,
+      );
+      await expect(reference.locator('img')).toHaveAttribute('src', /molnar\.jpg/);
+      await expect(page.locator('.folio-package pre')).toContainText('Thomas Wilfred');
+      await expect(page.locator('.folio-package pre')).toContainText('Vera Molnár');
     }
     const [download] = await Promise.all([
       page.waitForEvent('download'),

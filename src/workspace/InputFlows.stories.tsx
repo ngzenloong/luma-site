@@ -9,10 +9,8 @@ import { Bot } from '../rendering/light-forms/Bot';
 import { formFor } from '../rendering/light-forms/light-forms';
 import { ChoiceButton } from '../ui/button/ChoiceButton';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { GuestProject } from './GuestProject';
 import { ToolWindow } from './tools/ToolWindow';
-import { Workspace } from './Workspace';
-import original from '../content/landing.json';
+import { WorkspaceExample } from './WorkspaceExample';
 import { Specimen } from '../../.storybook/Specimen';
 
 const meta = {
@@ -31,9 +29,7 @@ export const Message: Story = {
       note="Click the field to type. Enter sends a message. Shift+Enter starts a new line."
     >
       <div className="kit-workspace">
-        <GuestProject copy={original}>
-          <Workspace scene="desktop" question={original.hero.question} autoPlay={false} />
-        </GuestProject>
+        <WorkspaceExample scene="desktop" />
       </div>
     </Specimen>
   ),
@@ -47,9 +43,7 @@ export const Terminal: Story = {
       note="Type luma status and press Enter to see the active project configuration."
     >
       <div className="kit-workspace">
-        <GuestProject copy={original}>
-          <Workspace scene="cloud" initialStep={3} autoPlay={false} />
-        </GuestProject>
+        <WorkspaceExample scene="cloud" initialStep={3} />
       </div>
     </Specimen>
   ),
@@ -78,8 +72,8 @@ export const PlanAnswers: Story = {
     return (
       <Specimen
         section="Patterns"
-        title="One decision, three handoffs"
-        note="Choose the opening artwork and its gesture. Engineering records the plan, Design draws the light and Content changes the hint."
+        title="From a choice to a preview"
+        note="Choose a light and a gesture. Check the plan, then move your pointer over the preview. The hint changes with your choice."
       >
         <div className="plan-handoff">
           <div className="plan-decisions">

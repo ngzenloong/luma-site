@@ -1,24 +1,26 @@
 # luma.
 
-A design study of how light can signal attention across a website and a software interface.
+A landing page for an AI coding tool, with an interactive demo built into the page.
 
-[Experience the site](https://luma.zhenlong.design/) · [Design system](https://luma.zhenlong.design/storybook/) · [Drawing with light](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--agent-signatures) · [How changes ship](https://luma.zhenlong.design/storybook/?path=/story/governance--review)
+[Visit luma](https://luma.zhenlong.design/) · [Experience design](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--experience-design) · [Design system](https://luma.zhenlong.design/storybook/) · [How changes ship](https://luma.zhenlong.design/storybook/?path=/story/governance--review)
 
 ## What shape could intelligence take?
 
 A slight turn of the head can tell you someone is listening. I wondered how much of that recognition I could keep if I took the face away.
 
-[![Halo, Prism, Flare, Flux and Bloom, drawn from a single spectrum of light.](.github/living-light.png)](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--identity)
+[![Light studies for luma.](.github/living-light.png)](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--agent-signatures)
 
-The prints above are studies in a shared visual language. To give a new voice its own identity, I keep the spectrum and change the silhouette.
+Bring your pointer close to [Halo](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--identity). It leans in. Pull away and it takes a little longer to settle. That small delay is where luma began.
 
-Bring your pointer close to [Halo](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--identity). It leans in. Pull away and it takes a little longer to settle. That difference in timing is the gesture luma grew from.
+## How long does a demo need?
 
-## Where the eye goes next
+Long enough to see what a click did. A bento grid is easy to scan, but it’s hard to follow one demonstration when the next tile has already started moving.
 
-Once you start reading, the light belongs at the edges. In Tadao Ando’s *Church of the Light*, the bare wall draws the eye to a single opening. I used the space around each question the same way.
+On desktop I gave Plan, Build, Refine and Review one window. As the [light changes around it](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--rhythm), the previous caption folds back into the accordion. Pick a chapter yourself and all four titles stay available. On a phone, each caption sits above its example and you scroll at your own pace.
 
-James Turrell’s *Dividing the Light* suggested a way to signal change without moving the subject. In the coding demo, watch [Build give way to Refine](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--rhythm). The light shifts from Glacier to Amber. The workspace stays where you were looking.
+I kept the grid for the [tools at the end](https://luma.zhenlong.design/#more). You can go straight to a checkpoint without watching a file search first.
+
+The coding session runs in your browser. The project, customer logos and download prompts are illustrative.
 
 ## From gesture to system
 
@@ -29,11 +31,11 @@ James Turrell’s *Dividing the Light* suggested a way to signal change without 
 | Consistent interactions | The site, [demo](src/workspace) and Storybook share [tokens and controls](src/ui). | [Component parity](tests/browser/design-system.spec.ts) |
 | A usable first visit | The [document](src/app/document.tsx) ships readable HTML and a share card. Keyboard users can skip the tour. | [Search, accessibility and loading](https://luma.zhenlong.design/storybook/?path=/story/governance-site-quality--site-quality) |
 
-In the demo, [change a plan](https://luma.zhenlong.design/storybook/?path=/story/components-field--plan-answers) and watch the drawing and instructions change together. In [Across surfaces](https://luma.zhenlong.design/storybook/?path=/story/brand-surfaces--across-surfaces), start a draft from the marketing page and reopen it from a conversation.
+Try the same action in two places. In [Across surfaces](https://luma.zhenlong.design/storybook/?path=/story/brand-surfaces--across-surfaces), start a draft from the header. Close the window and open it again from a reply. Your draft should still be there.
 
 ## Review a change
 
-A useful prompt tells a coding agent what must stay true. [Governance](https://luma.zhenlong.design/storybook/?path=/story/governance--review) shows how that promise is checked.
+I keep two kinds of guidance in [Storybook](https://luma.zhenlong.design/storybook/). The [spatial composition skill](https://luma.zhenlong.design/storybook/?path=/story/skills--spatial-composition) gives an agent questions to ask about a layout. [Governance](https://luma.zhenlong.design/storybook/?path=/story/governance--review) shows which decisions the code can check.
 
 - [Enlarge an icon](https://luma.zhenlong.design/storybook/?path=/story/governance--spacing). See why two identical gaps get different verdicts.
 - [Edit a headline](https://luma.zhenlong.design/storybook/?path=/story/governance--copy). Try the content rule that runs before the page is built.

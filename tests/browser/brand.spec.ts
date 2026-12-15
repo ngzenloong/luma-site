@@ -86,7 +86,14 @@ test('the motion specification follows the real chapter palette and timing', asy
   await expect(page.locator('.identity-aperture .field')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('.identity-values')).toContainText('Glacier');
   await expect(page.locator('.identity-values')).toContainText(rhythm.cloud.travel + ' ms');
-  await expect(page.locator('.identity')).toContainText('The preview reveals what changed.');
+  await expect(page.getByRole('link', { name: 'Open this chapter' })).toHaveAttribute(
+    'href',
+    /#build$/,
+  );
+  await page.getByRole('button', { name: 'Refine', exact: true }).click();
+  await expect(page.locator('.identity-values')).toContainText(rhythm.tools.travel + ' ms');
+  await page.getByRole('button', { name: 'Build', exact: true }).click();
+  await expect(page.locator('.identity-values')).toContainText(rhythm.return.travel + ' ms');
 });
 
 test('the brand story fades the opening lead and lights chapter subtitles without scrambling them', async ({

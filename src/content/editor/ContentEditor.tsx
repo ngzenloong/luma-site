@@ -4,7 +4,7 @@ import { Field } from '../../ui/field/Field';
 import { Button } from '../../ui/button/Button';
 import { Landing } from '../../landing/Landing';
 import original from '../landing.json';
-import { landingSchema, type LandingCopy } from '../schema';
+import { describeIssue, landingSchema, type LandingCopy } from '../schema';
 import { limits } from '../limits';
 import { chapters, toolKeys } from '../../demo/chapters';
 import './editor.css';
@@ -178,7 +178,7 @@ export function ContentEditor() {
       );
       if (!imported.success) {
         const issue = imported.error.issues[0];
-        setMessage('Import failed. ' + issue.path.join(' / ') + ' — ' + issue.message);
+        setMessage('Import failed. ' + describeIssue(issue));
         return;
       }
       if (dirty && !window.confirm('Replace your unsaved draft with this file?')) return;
@@ -303,7 +303,7 @@ export function ContentEditor() {
       </header>
       <output>
         {issues.length
-          ? issues[0].path.join(' / ') + ' — ' + issues[0].message
+          ? describeIssue(issues[0])
           : message ||
             (pending
               ? 'Opening local file…'

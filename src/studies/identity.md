@@ -24,7 +24,7 @@ That small difference in timing is where the character comes through. The shape 
 
 ### A quiet brand
 
-If you’re still watching the aurora when an agent asks you a question, I’ve given the light too much to do.
+If you’re still watching the aurora when a new chapter begins, I’ve given the light too much to do.
 
 I kept most of the movement at the edges and let color mark a change of chapter. Up close, the smallest gesture belongs to the wordmark. The period in _luma._ blinks like a cursor, waiting for your reply.
 
@@ -38,7 +38,7 @@ Four works helped me put words to decisions I made in luma. Here’s the detail 
 
 My eye follows the narrow opening across the concrete, then turns toward the ceiling. The uninterrupted wall gives that small intersection its pull.
 
-I borrowed that sense of direction for the chapter guide. Earlier descriptions fold away, leaving just enough space around the current question to make it the natural place to start.
+I borrowed that sense of direction for the chapter guide. As you scroll, the previous caption folds away. Its title stays in place, leaving a patch of open space around the next caption.
 
 ### James Turrell
 
@@ -46,7 +46,7 @@ I borrowed that sense of direction for the chapter guide. Earlier descriptions f
 
 Look at the edge where the canopy meets the sky. As the light around the opening changes, the sky itself can seem to shift.
 
-That gave me a way to signal a change of task without moving the work. Between Build and Refine, the workspace holds its position while the surrounding light turns from Glacier to Amber.
+On the landing page, the workspace stays put as you scroll from Build to Refine. I let the light around it shift from Glacier to Amber. You can feel the page turn while your eyes stay on the work.
 
 ### Thomas Wilfred
 
@@ -54,42 +54,36 @@ That gave me a way to signal a change of task without moving the work. Between B
 
 Wilfred used mirrors and motors to give light a moving form. What stays with me is how easily I start following a particular shape, almost as if I expect it to do something next.
 
-I wanted a hint of that anticipation in the time an agent takes to respond to your pointer.
+That’s why the release matters as much as the approach. With Halo, the light follows your pointer quite closely. Once you leave, it takes a moment to settle.
 
 ### Vera Molnár
 
 [Speak to the Eye](https://www.centrepompidou.fr/en/program/calendar/event/PA7jRZ5) · Centre Pompidou
 
-In _Interruptions_, the gaps in a field of short lines begin to look like shapes in their own right.
+In the _Interruptions_ series, the gaps in a field of short lines begin to look like shapes in their own right.
 
-That’s a useful way to think about drawing with code. I can keep the same spectrum and change the rule that cuts through it. A different opening gives the next agent a different silhouette.
+I kept the same spectrum in Prism and changed where the middle stripes stop. The opening is the part of the drawing I left out.
 
 ## Experience design
 
 ### One thing at a time
 
-A page can look impressive at a glance and still be tiring to read. If every feature makes an equally strong claim on your attention, you have to sort the page out before you can use it.
+I like a bento grid for browsing. When several demos play at once, I can glance at the next tile and miss what the first click did. I gave the landing page one window for all four chapters.
 
-I wanted to do that work for the reader. In Plan, the question sits directly above the choices. Pick Prism and the next place to look is the line that changes in the plan. On a phone, the same choice leads into the next view.
+### Follow the demo
 
-You can still jump to any chapter. The page suggests where to look first. You decide how long to stay.
+On desktop, open Plan from Build. The remaining titles appear and the demo changes in place. On a phone, scroll up to find the previous chapter.
 
-### Say it once
+### Browse the tools
 
-I chose one project for the whole tour so an early decision would still matter later.
+Further down the page, I kept the grid. You can look up a file without knowing anything about checkpoints. On a wide screen, seeing the tools side by side makes it easier to choose.
 
-Design asks how Prism should move. A little later, Engineering opens the gallery with Prism. That’s the moment I want “One conversation” to make sense. Someone else has picked up the work, and you haven’t had to repeat yourself.
+### A way back in
 
-### Feel the difference
+As you scroll, the accordion opens one chapter at a time. The previous caption folds away, leaving its title behind. Stop halfway through and the current caption stays open.
 
-“It snaps back too fast. Can it ease into place?”
+Pick a chapter yourself and all four titles stay in view. I wanted a shortcut to work in both directions. Even if you’re near the end, choosing Plan puts you back at Plan. Scroll down a little and you reach Build again.
 
-Try making exactly the same gesture twice. A small difference in speed can make it hard to tell whether the edit helped. Replay keeps the input consistent so you can judge the one moment that matters here, just after you let go.
+### On a smaller screen
 
-### The last frame
-
-The light settles. The gallery looks finished. Then QA asks why the code is still drawing frames.
-
-You’ve just spent time getting that last bit of motion right. Now the team has to preserve it while stopping the extra work. Run the check again and watch the count for one second at rest.
-
-On a page full of motion, the most satisfying result is **zero extra frames**.
+Holding the workspace still takes up most of a phone screen. On phones and touch tablets, I put each caption above its example and let the page scroll normally. You can go back a few lines with your thumb.

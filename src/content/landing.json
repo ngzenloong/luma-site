@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "luma. — Your AI coding team. One conversation.",
+    "title": "luma. Your AI coding team. One conversation.",
     "description": "Explore how light and motion give luma a voice. Try an interactive coding demo and see the design system shared by the website and workspace."
   },
   "hero": {
@@ -20,11 +20,11 @@
     },
     "cloud": {
       "heading": "Try it as they build.",
-      "description": "Go from a working preview to the code behind it, right in the conversation."
+      "description": "Try the preview, then open the file behind it in the same conversation."
     },
     "tools": {
       "heading": "Point to what feels off.",
-      "description": "Select the part you’d change. Leave a note, then compare before and after."
+      "description": "Choose an edit and replay the gesture. Watch how the light settles."
     },
     "team": {
       "heading": "Put the fix to the test.",
@@ -42,7 +42,7 @@
     },
     "mobile": {
       "title": "Check in on the go.",
-      "description": "See who’s working on what from your phone, right down to the file."
+      "description": "Open a task on your phone to see which file is being edited."
     }
   },
   "access": {

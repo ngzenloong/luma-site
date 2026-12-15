@@ -1,7 +1,5 @@
-import original from '../content/landing.json';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { GuestProject } from './GuestProject';
-import { Workspace } from './Workspace';
+import { WorkspaceExample } from './WorkspaceExample';
 import { Specimen } from '../../.storybook/Specimen';
 
 const meta = {
@@ -16,14 +14,7 @@ function Example({ scale }: { scale: Scale }) {
   return (
     <Specimen section="Foundations" title={scale[0].toUpperCase() + scale.slice(1)}>
       <div data-control-scale={scale} className="kit-workspace scale-workspace">
-        <GuestProject copy={original}>
-          <Workspace
-            scene="desktop"
-            initialStep={4}
-            question={original.hero.question}
-            autoPlay={false}
-          />
-        </GuestProject>
+        <WorkspaceExample scene="desktop" initialStep={4} />
       </div>
     </Specimen>
   );

@@ -1,7 +1,18 @@
+import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { chapterByHash, chapters } from '../../demo/chapters';
 
 export const desktopTour =
   '(min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine)';
+
+// scrollIntoView can scroll a containing story as well as the page inside it.
+export function scrollToSection(section: HTMLElement, behavior: ScrollBehavior = 'instant') {
+  const clearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const inset = Math.max(0, clearance - parseFloat(getComputedStyle(section).paddingTop));
+  const top = documentTop(section) - inset;
+  const smoother = ScrollSmoother.get();
+  if (smoother) smoother.scrollTo(top, behavior === 'smooth');
+  else window.scrollTo({ top, behavior });
+}
 
 export function readChapter(root: HTMLElement, index: number, interactive: boolean) {
   const chapter = chapters[index];
@@ -16,7 +27,7 @@ export function readChapter(root: HTMLElement, index: number, interactive: boole
     target?.focus({ preventScroll: true });
   }
   const instant = !interactive || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  section.scrollIntoView({ block: 'start', behavior: instant ? 'instant' : 'smooth' });
+  scrollToSection(section, instant ? 'instant' : 'smooth');
 }
 
 export type ReadingAnchor = { node: HTMLElement; top: number };

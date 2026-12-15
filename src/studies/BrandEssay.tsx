@@ -1,9 +1,10 @@
 import { Link } from '../ui/link/Link';
 import { sources, storyLink } from '../../.storybook/links';
 import { Artwork } from './Photograph';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import essay from './identity.md?raw';
 import { SpatialLight } from '../rendering/aurora/SpatialLight';
+import { LandingSpecimen, landingStory, visitSection } from '../landing/LandingSpecimen';
 import { defaults } from '../demo/plan';
 import { LightSurface } from '../rendering/light-forms/LightSurface';
 import { LightPrint } from '../rendering/light-forms/LightPrint';
@@ -116,20 +117,60 @@ export function Identity() {
   );
 }
 export function Experience() {
-  const [start, ...rest] = section('Experience design');
+  const [intro, follow, browse, pace, mobile] = section('Experience design').map(articleText);
+  const [doc, setDocument] = useState<Document>();
+  const [toolsVisible, setToolsVisible] = useState(false);
+  useEffect(() => {
+    const tools = doc?.getElementById('more');
+    if (!doc || !tools) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setToolsVisible(entry.isIntersecting || entry.boundingClientRect.top < 0),
+      { root: doc },
+    );
+    observer.observe(tools);
+    return () => observer.disconnect();
+  }, [doc]);
+  const active = toolsVisible ? browse : follow;
   return (
     <main className="kit folio">
       <header className="kit-heading">
-        <span className="kit-meta">Experience design</span>
-        <h1>One thing at a time</h1>
+        <h1>{intro.title}</h1>
+        <Prose text={intro.body} />
       </header>
-      <div className="folio-intro">
-        <Prose text={start.slice(start.indexOf('\n'))} />
-        <Link {...storyLink('skills--spatial-composition')} label="Explore spatial composition" />
-      </div>
-      {rest.map((part) => (
-        <Article key={part} part={part} />
+      <section className="experience-study" aria-label="Live landing page">
+        <div className="experience-controls">
+          <ViewSwitcher
+            variant="filter"
+            label="Reading task"
+            items={[follow.title, browse.title]}
+            selected={active.title}
+            isDisabled={!doc}
+            onSelect={(_, i) => {
+              if (doc) visitSection(doc, i === 0 ? 'build' : 'more');
+            }}
+          />
+          <Link
+            kind="external"
+            href={landingStory + (toolsVisible ? '#more' : '#build')}
+            label="Open full size"
+          />
+        </div>
+        <LandingSpecimen start="build" onDocument={setDocument} />
+        <p aria-live="polite">{active.body}</p>
+      </section>
+      {[pace, mobile].map(({ title, body }) => (
+        <section className="folio-section" key={title}>
+          <h2>{title}</h2>
+          <Prose text={body} />
+        </section>
       ))}
+      <div className="kit-line">
+        <Link {...storyLink('foundations-brand--rhythm')} label="See the light change" />
+        <Link
+          {...storyLink('skills--spatial-composition')}
+          label="Read the spatial composition skill"
+        />
+      </div>
     </main>
   );
 }
