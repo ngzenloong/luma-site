@@ -31,7 +31,7 @@ test('the first Tab bypasses the tour and reaches the tools by keyboard', async 
   await expect(tools).toBeFocused();
   await expect(tools).toBeInViewport();
   await page.keyboard.press('Tab');
-  await expect(tools.getByRole('button', { name: 'Jump to the source.' })).toBeFocused();
+  await expect(tools.getByRole('button', { name: 'Find a file.' })).toBeFocused();
   await expectVisibleFocus(page);
 });
 
@@ -48,7 +48,7 @@ test('Tab follows focus beyond the pinned tour with motion enabled', async ({ pa
     terminal.locator('.terminal-output'),
     terminal.getByRole('textbox', { name: 'CLI command' }),
     terminal.getByRole('button', { name: 'Run CLI command' }),
-    page.getByRole('button', { name: 'Jump to the source.' }),
+    page.getByRole('button', { name: 'Find a file.' }),
   ]) {
     await page.keyboard.press('Tab');
     await expect(step).toBeFocused();
@@ -98,14 +98,14 @@ test('search filters filenames and keeps a keyboard return path', async ({ page 
 
 test('checkpoint restoration and mobile tasks keep focus in the active view', async ({ page }) => {
   await open(page, '#more');
-  await page.getByRole('button', { name: 'Rethink one decision.' }).press('Enter');
+  await page.getByRole('button', { name: 'Restore a checkpoint.' }).press('Enter');
   const history = page.locator('.instance[data-scene="history"]');
   const checkpoint = history.getByRole('button', { name: 'Try Prism' });
   await checkpoint.click();
   await history.getByRole('button', { name: 'Restore this version' }).press('Enter');
   await expect(checkpoint).toHaveAttribute('aria-current', 'true');
   await expect(checkpoint).toBeFocused();
-  await page.getByRole('button', { name: 'Check in on the go.' }).press('Enter');
+  await page.getByRole('button', { name: 'Track agent tasks.' }).press('Enter');
   const mobile = page.locator('.instance[data-scene="mobile"]');
   const task = mobile.getByRole('button', { name: /Motion design/ });
   await task.press('Enter');
