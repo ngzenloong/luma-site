@@ -13,7 +13,7 @@ const muted = style.getPropertyValue('--muted').trim();
 const radius = pixels(style.getPropertyValue('--frame-radius'));
 
 addons.setConfig({
-  sidebar: { showRoots: false },
+  sidebar: { showRoots: true, collapsedRoots: [] },
   layoutCustomisations: {
     showPanel: ({ storyId }, visible) =>
       storyId === 'overview--overview' ||
@@ -22,7 +22,8 @@ addons.setConfig({
       storyId?.startsWith('foundations--') ||
       storyId?.startsWith('foundations-brand--') ||
       storyId?.startsWith('skills--') ||
-      storyId?.startsWith('governance--') ||
+      storyId?.startsWith('brand-surfaces--') ||
+      storyId?.startsWith('governance-') ||
       storyId === 'content--editor' ||
       storyId === 'site--tour'
         ? false

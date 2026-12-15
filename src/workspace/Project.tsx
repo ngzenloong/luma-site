@@ -197,6 +197,13 @@ const stay = () => {};
 export function useVisit() {
   return useContext(Navigation).visit ?? stay;
 }
+export const demoButtons = {
+  header: { variant: 'service', serviceStatus: 'running', size: 'md' },
+  menu: { variant: 'service', serviceStatus: 'running', size: 'lg' },
+  reply: { variant: 'ghost', size: 'inline' },
+  closing: { variant: 'primary', size: 'lg' },
+} as const;
+
 export function useDemoAction() {
   const { openDemo } = useContext(Navigation);
   const { copy } = useProject();

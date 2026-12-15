@@ -30,10 +30,10 @@ export function Toolbar(props: ToolbarProps) {
             <span className="window-brand">
               <BrandText animate />
             </span>
-            <span className="window-project">
+            <h2 className="window-project">
               <Icon name="folder" size="md" />
               <span>{props.workspace}</span>
-            </span>
+            </h2>
           </>
         )}
       </div>

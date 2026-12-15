@@ -3,7 +3,7 @@ import { ContentEditor } from './ContentEditor';
 
 const meta = {
   id: 'content',
-  title: 'Experiences/Landing copy',
+  title: 'Agent workflow/Copy editor',
   component: ContentEditor,
   parameters: { layout: 'fullscreen', controls: { disable: true } },
 } satisfies Meta<typeof ContentEditor>;

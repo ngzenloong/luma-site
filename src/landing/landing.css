@@ -1,8 +1,10 @@
 .skip {
   position: absolute;
+  pointer-events: auto;
   left: calc(-1 * var(--skip-offset));
   top: var(--space-md);
-  padding: calc(2.5 * var(--space-1));
+  padding: var(--space-compact);
+  color: var(--ink);
   background: var(--surface);
   z-index: 2;
 }

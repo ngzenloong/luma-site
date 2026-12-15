@@ -75,6 +75,15 @@ export function CiGuide() {
         </p>
         <dl>
           <div>
+            <dt>Page delivery</dt>
+            <dd>
+              Read the initial HTML with JavaScript off. Check the sitemap, crawler rules, canonical
+              URLs and social card. Measure the opening scripts, styles and preloaded fonts against
+              the{' '}
+              <Link {...storyLink('governance-site-quality--site-quality')} label="site budgets" />.
+            </dd>
+          </div>
+          <div>
             <dt>System parity</dt>
             <dd>
               Open every story, follow internal links and compare shared controls, typography,

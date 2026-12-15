@@ -93,7 +93,7 @@
 }
 .entry > p,
 .visitor > output,
-.chat-log .agent-activity {
+.entry > .agent-activity {
   margin: 0;
   margin-inline-start: var(--entry-indent, var(--message-indent));
   max-width: var(--measure-message);

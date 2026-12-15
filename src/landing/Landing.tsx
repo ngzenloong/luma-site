@@ -4,7 +4,7 @@ import { Link } from '../ui/link/Link';
 import { Button } from '../ui/button/Button';
 import { TypeEntry } from './type-entry/TypeEntry';
 import { useContext, useRef, type CSSProperties } from 'react';
-import { Navigation, useDemoAction } from '../workspace/Project';
+import { demoButtons, Navigation, useDemoAction } from '../workspace/Project';
 import { SpatialLight } from '../rendering/aurora/SpatialLight';
 import { ToolShelf } from './ToolShelf';
 import { useChapterScroll } from './tour/useChapterScroll';
@@ -27,9 +27,6 @@ export function Landing({
     <GuestProject copy={copy} visit={(key) => tour.navigate(chapterIndex(key))}>
       <SiteHeader tour={tour} />
       <ScrollPage onHome={() => tour.navigate(-1)}>
-        <a className="skip" href="#more">
-          Skip the tour
-        </a>
         <main className="landing-grid">
           <div className="tour-track" style={{ '--tour-screens': tourScreens } as CSSProperties}>
             <Showcase tour={tour} hero={copy.hero} features={copy.features} />
@@ -51,11 +48,11 @@ function Closing({ heading, systemHref }: { heading: string; systemHref: string 
       <div className="closing-light" aria-hidden="true">
         <SpatialLight frame={frame} interaction={frame} scene="desktop" paused={covered} />
       </div>
-      <section className="closing" data-fade-group>
-        <h2 data-fade>
+      <section className="closing" aria-labelledby="closing-title" data-fade-group>
+        <h2 id="closing-title" data-fade>
           <TypeEntry emphasize>{heading}</TypeEntry>
         </h2>
-        {demo && <Button {...demo} variant="primary" size="lg" data-fade />}
+        {demo && <Button {...demo} {...demoButtons.closing} data-fade />}
       </section>
       <footer className="site-footer" data-fade-group>
         <Wordmark placement="footer" />

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { agents } from '../../src/demo/gallery';
 
 test('inspecting an agent opens the file named by its responsibility', async ({ page }) => {
   await page.goto('/#build');
@@ -34,17 +35,17 @@ test('writing during playback keeps the timeline and draft alive', async ({ page
   await expect(input).toHaveValue('Draft stays');
   await expect(stage.locator('.visitor')).toHaveCount(1);
 });
-test('all five roles draw distinct procedural light without image requests', async ({ page }) => {
+test('the demo roles draw distinct procedural light without image requests', async ({ page }) => {
   const bitmaps: string[] = [];
   page.on('request', (r) => {
     if (/(halo|prism|bloom|flare|flux|veil)\.webp/.test(r.url())) bitmaps.push(r.url());
   });
   await page.goto('/');
   const shapes = page.locator('.crew .bot-slot[data-rendered=true] canvas');
-  await expect(shapes).toHaveCount(5);
+  await expect(shapes).toHaveCount(agents.length);
   const drawings = await shapes.evaluateAll((nodes) =>
     nodes.map((n) => (n as HTMLCanvasElement).toDataURL()),
   );
-  expect(new Set(drawings).size).toBe(5);
+  expect(new Set(drawings).size).toBe(agents.length);
   expect(bitmaps).toEqual([]);
 });

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { DialogTrigger, Popover, Dialog } from 'react-aria-components';
 import { chapters } from '../../demo/chapters';
-import { useDemoAction } from '../../workspace/Project';
+import { demoButtons, useDemoAction } from '../../workspace/Project';
 import { Button, PressButton } from '../../ui/button/Button';
 import { Icon } from '../../ui/Icon';
 import { pixels } from '../../ui/foundations/css-values';
@@ -64,9 +64,7 @@ export function ChapterMenu({ index, navigate }: Props) {
             <div className="chapter-service">
               <Button
                 {...demo}
-                variant="service"
-                serviceStatus="running"
-                size="lg"
+                {...demoButtons.menu}
                 onPress={() => {
                   setOpen(false);
                   requestAnimationFrame(demo.onPress);

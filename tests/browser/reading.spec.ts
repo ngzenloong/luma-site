@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { chapters } from '../../src/demo/chapters';
+import copy from '../../src/content/landing.json' with { type: 'json' };
 
 test.describe('Continuous reading on touchscreens', () => {
   test.use({ hasTouch: true });
@@ -170,7 +171,7 @@ test.describe('Continuous reading on touchscreens', () => {
     await page.setViewportSize({ width: 820, height: 1180 });
     await page.goto('/#plan');
     const plan = page.locator('[data-route=plan]');
-    await expect(plan.locator('h2')).toBeInViewport();
+    await expect(plan.getByRole('heading', { name: copy.features.plan.heading })).toBeInViewport();
     await plan.getByRole('log').locator('[data-decision]').first().tap();
     await plan.locator('[data-field=art]').getByRole('button', { name: 'Prism' }).tap();
     await page.setViewportSize({ width: 1180, height: 820 });

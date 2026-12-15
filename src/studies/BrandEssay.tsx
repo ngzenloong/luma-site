@@ -1,5 +1,5 @@
 import { Link } from '../ui/link/Link';
-import { storyLink } from '../../.storybook/links';
+import { sources, storyLink } from '../../.storybook/links';
 import { Artwork } from './Photograph';
 import { useRef, useState } from 'react';
 import essay from './identity.md?raw';
@@ -10,7 +10,8 @@ import { LightPrint } from '../rendering/light-forms/LightPrint';
 import { ChoiceButton } from '../ui/button/ChoiceButton';
 import { Bot } from '../rendering/light-forms/Bot';
 import { forms } from '../rendering/light-forms/light-forms';
-import { agents } from '../demo/gallery';
+import LightPaths from '../rendering/light-forms/LightPaths';
+import pathSource from '../rendering/light-forms/LightPaths.tsx?raw';
 import { BrandText } from '../ui/Wordmark';
 import { ViewSwitcher } from '../ui/view-switcher/ViewSwitcher';
 import './studies.css';
@@ -76,7 +77,10 @@ export function Identity() {
         <div className="brand-chapter">
           <h2>{voices.title}</h2>
           <Prose text={voices.body} />
-          <Link {...storyLink('foundations-brand--agent-signatures')} label="Meet the agents" />
+          <Link
+            {...storyLink('foundations-brand--agent-signatures')}
+            label="Explore the drawing rules"
+          />
         </div>
         <div className="brand-forms">
           {forms.map(({ name, agent }) => (
@@ -154,20 +158,30 @@ export function References() {
     </main>
   );
 }
+const techniques = {
+  Halo: 'I let the brightest band sit just inside the rim. The eye reads the blue center as a hollow space, even though the whole shape is a flat circle.',
+  Prism:
+    'I cut a hexagon out of horizontal bands and offset two passes of color. At icon size, fewer bands keep the opening clear.',
+  Flare:
+    'A full burst looked too even. Leaving a wedge of darkness below the center gives the light a direction.',
+  Flux: 'I drew a fan of fine lines, then reflected it across a single bright point. The warm and cool halves meet at the narrowest part.',
+  Bloom:
+    'I rotated a single curved petal around a shared center. Its rounded edge gives the same spectrum a softer character.',
+};
+
 export function Signatures() {
   const [index, set] = useState(0);
+  const [view, setView] = useState<'Print' | 'Paths' | 'Motion'>('Print');
   const form = forms[index];
-  const role = agents.find((a) => a.id === form.agent)!;
   return (
     <main className="kit folio">
       <header className="kit-heading">
-        <h1>A new shape for every agent</h1>
+        <h1>Drawing with light</h1>
         <p>
-          I wanted to be able to add a new agent tomorrow and have it feel at home in luma. So I
-          built a skill that turns the way I draw light into a set of rules. The spectrum and soft
-          edges hold the family together. The silhouette belongs to the individual.
+          A new voice needs a shape you can recognize in a busy conversation. I keep the spectrum
+          and change the geometry. These studies show how a cut, a reflection or a repeated curve
+          gives the light a different character.
         </p>
-        <Link {...storyLink('skills--luma-light-forms')} label="Read the light forms skill" />
       </header>
       <div role="group" aria-label="Light form" className="folio-roster">
         {forms.map(({ agent, name }, i) => (
@@ -182,19 +196,49 @@ export function Signatures() {
       </div>
       <div className="folio-pair">
         <figure>
-          <LightPrint agent={form.agent} />
+          <div className="brand-gesture">
+            {view === 'Print' ? (
+              <LightPrint agent={form.agent} />
+            ) : view === 'Paths' ? (
+              <LightPaths name={form.name} />
+            ) : (
+              <LightSurface plan={{ ...defaults, edit: 'Soft' }} agent={form.agent} live />
+            )}
+          </div>
           <figcaption className="kit-meta">Living Light · {form.name}</figcaption>
         </figure>
         <div>
-          <h2>{role.name}</h2>
-          <p>{form.description}</p>
-          <div className="folio-speaker">
-            <Bot agent={form.agent} size="summary" />
-            {role.name} · {role.focus}
-          </div>
-          <p>At 24 px, can you still tell who’s speaking? That’s my first test for a new shape.</p>
+          <h2>{form.name}</h2>
+          <p>{techniques[form.name]}</p>
+          <ViewSwitcher
+            variant="filter"
+            label="Drawing stage"
+            items={['Print', 'Paths', 'Motion']}
+            selected={view}
+            onSelect={setView}
+          />
+          {view === 'Print' && (
+            <div className="folio-speaker">
+              <Bot agent={form.agent} size="summary" />
+              <span>Does the silhouette still read at message size?</span>
+            </div>
+          )}
+          {view === 'Paths' && (
+            <>
+              <pre className="drawing-source">{`<LightPaths name="${form.name}" />`}</pre>
+              <Link kind="external" href={sources.geometry} label="Read the drawing code" />
+            </>
+          )}
+          {view === 'Motion' && (
+            <p>
+              Move your pointer or drag the light. Notice how it settles after you let go. Reduced
+              motion keeps the print still.
+            </p>
+          )}
+          <Link {...storyLink('skills--luma-light-forms')} label="Design another light form" />
         </div>
       </div>
+      {view === 'Paths' && <pre className="drawing-source">{pathSource}</pre>}
     </main>
   );
 }

@@ -17,7 +17,7 @@ await build({
     rolldownOptions: { output: { entryFileNames: 'document.mjs' } },
   },
 });
-const { render } = await import('../node_modules/.luma/document.mjs');
+const { render, publicPages } = await import('../node_modules/.luma/document.mjs');
 const { output } = await build({
   ...config,
   build: {
@@ -27,8 +27,7 @@ const { output } = await build({
     rolldownOptions: { input: 'src/app/client.tsx' },
   },
 });
-const scripts = output.filter((file) => file.type === 'chunk');
-const entry = scripts.find((file) => file.isEntry);
+const entry = output.find((file) => file.type === 'chunk' && file.isEntry);
 const style = output.find((file) => file.fileName.endsWith('.css'));
 if (!entry || !style) throw Error('Missing landing script or stylesheet');
 
@@ -37,6 +36,17 @@ await writeFile(
   render({
     entry: '/' + entry.fileName,
     styles: '/' + style.fileName,
-    preload: scripts.filter((file) => !file.isEntry).map((file) => '/' + file.fileName),
+    preload: [...entry.imports, ...entry.dynamicImports].map((file) => '/' + file),
   }),
+);
+
+const sitemap = new URL('sitemap.xml', publicPages[0]);
+await writeFile('out/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${sitemap}\n`);
+await writeFile(
+  'out/sitemap.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${publicPages.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}
+</urlset>
+`,
 );

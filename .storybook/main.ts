@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import type { StorybookConfig } from '@storybook/react-vite';
 import { literalToken } from '../src/ui/foundations/css-values';
+import { systemUrl, shareImage, shareAlt } from '../src/app/site';
+
+const title = 'luma. Design system';
+const description =
+  'Explore how luma uses light to express attention, from the first impression on the website to the smallest gesture in the workspace.';
 
 const config = {
   framework: '@storybook/react-vite',
@@ -23,7 +28,21 @@ const config = {
       .map((name) => name + ':' + literalToken(palette, name) + ';')
       .join('');
     const radius = literalToken(shape, '--radius-square');
-    return head + '<style>:root{' + declarations + '--frame-radius:' + radius + ';}</style>';
+    return (
+      head +
+      `
+      <link rel="icon" href="./brand/luma-micro.svg" />
+      <link rel="canonical" href="${systemUrl}" />
+      <meta name="description" content="${description}" />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content="${title}" />
+      <meta property="og:description" content="${description}" />
+      <meta property="og:url" content="${systemUrl}" />
+      <meta property="og:image" content="${shareImage}" />
+      <meta property="og:image:alt" content="${shareAlt}" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <style>:root{${declarations}--frame-radius:${radius};}</style>`
+    );
   },
   storySorts: [
     {
@@ -32,10 +51,24 @@ const config = {
         'Brand',
         [
           'Identity',
-          'Agent signatures',
+          'Drawing with light',
           'Studies in light and space',
           'Experience design',
           'Reading rhythm',
+          'Across surfaces',
+        ],
+        'Experiences',
+        ['Landing page', 'Workbench'],
+        'Agent workflow',
+        ['Skills', ['Spatial composition', 'Luma light forms'], 'Copy editor'],
+        'Governance',
+        [
+          'How changes ship',
+          'CI and merge checks',
+          'Site quality',
+          'Spacing rules',
+          'Copy validation',
+          'Chat verification',
         ],
         'Foundations',
         [
@@ -72,22 +105,10 @@ const config = {
           'Toolbar',
           'Developer tools',
         ],
-        'Experiences',
-        ['Landing page', 'Workbench', 'Landing copy'],
-        'Skills',
-        ['Spatial composition', 'Luma light forms'],
-        'Governance',
-        [
-          'How changes ship',
-          'CI and merge checks',
-          'Spacing rules',
-          'Copy validation',
-          'Chat verification',
-        ],
       ],
     },
   ],
   typescript: { reactDocgen: false },
 } satisfies StorybookConfig;
 
-export default config;
+export default { ...config, title };

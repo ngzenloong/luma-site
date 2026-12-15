@@ -11,7 +11,7 @@ const meta = {
 export default meta;
 export const Identity: StoryObj<typeof meta> = { render: () => <IdentityPage /> };
 export const AgentSignatures: StoryObj<typeof meta> = {
-  name: 'Agent signatures',
+  name: 'Drawing with light',
   render: () => <Signatures />,
 };
 export const Studies: StoryObj<typeof meta> = {

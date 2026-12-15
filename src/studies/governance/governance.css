@@ -20,6 +20,10 @@
   margin-block: var(--space-8) var(--space-12);
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
+.review-pair > img {
+  height: auto;
+}
+.review-inputs h2,
 .review-request h2,
 .review-checks h2 {
   font: var(--title-weight) clamp(var(--type-title-base), 3vw, var(--type-display-md)) /

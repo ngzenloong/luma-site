@@ -52,6 +52,7 @@
   background: transparent;
 }
 [data-ui='view-switcher'][data-variant='tabs'] button {
+  min-inline-size: var(--target-min);
   height: 100%;
   transition:
     color var(--hover-time) var(--control-ease),

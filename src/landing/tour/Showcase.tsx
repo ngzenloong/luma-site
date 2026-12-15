@@ -7,7 +7,7 @@ import { Platforms } from '../opening/Platforms';
 import { ChapterMenu } from './ChapterMenu';
 import { Button } from '../../ui/button/Button';
 import { Workspace } from '../../workspace/Workspace';
-import { Navigation, useDemoAction } from '../../workspace/Project';
+import { demoButtons, Navigation, useDemoAction } from '../../workspace/Project';
 import { ChapterGuide, FeatureGuide } from './FeatureGuide';
 import { useOpening } from '../opening/useOpening';
 import { useWarmup } from './useWarmup';
@@ -84,7 +84,13 @@ export function SiteHeader({ tour }: { tour: Tour }) {
   const { index, navigate, go } = tour;
   return (
     <header className="site-header" ref={tour.header}>
-      <Wordmark onHome={(event) => go(event, -1)} />
+      <a className="skip" href="#more">
+        Skip the tour
+      </a>
+      <Wordmark
+        heading={tour.layout === 'tour' && !tour.opening}
+        onHome={(event) => go(event, -1)}
+      />
       <nav aria-label="Product chapters">
         {chapters.map((c, i) => (
           <a
@@ -99,9 +105,7 @@ export function SiteHeader({ tour }: { tour: Tour }) {
         ))}
       </nav>
       <ChapterMenu index={index} navigate={navigate} />
-      {demo && (
-        <Button {...demo} variant="service" serviceStatus="running" data-header-action data-fade />
-      )}
+      {demo && <Button {...demo} {...demoButtons.header} data-header-action data-fade />}
     </header>
   );
 }

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { script, type Panel } from '../../demo/gallery';
 import type { Gallery } from '../../demo/plan';
 import type { FileId, GalleryFiles } from '../../demo/gallery-files';
-import type { ChapterKey } from '../../demo/chapters';
+import { chapters, chapterIndex, type ChapterKey } from '../../demo/chapters';
 import { useProject } from '../Project';
 import { Icon } from '../../ui/Icon';
 import { CodeEditor, FileDiff } from './CodeEditor';
@@ -149,7 +149,10 @@ export function Output(props: OutputProps) {
   const { value: tab, exiting } = useFadeValue(panel, player.reduced);
   const shown = expanded ? 'Preview' : tab;
   return (
-    <section className="work-output" aria-label="Workspace output">
+    <section
+      className="work-output"
+      aria-label={chapters[chapterIndex(scene)].title + ' workspace output'}
+    >
       <ViewSwitcher
         label="Output views"
         hidden={expanded}
