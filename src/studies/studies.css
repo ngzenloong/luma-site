@@ -108,7 +108,7 @@
   color: var(--silver);
 }
 .folio-package {
-  margin-top: var(--space-10);
+  margin-block-end: var(--space-8);
   overflow-wrap: anywhere;
 }
 .folio-package pre {

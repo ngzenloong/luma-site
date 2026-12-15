@@ -23,7 +23,7 @@ const proposals = [
     agent: 'engineering',
     request: '“Give this button a custom style.”',
     response:
-      'TypeScript rejects an inline style on Button. Ask the agent to use a shared variant and size. If neither fits, review the change in the component first.',
+      'Button rejects an inline style at type-check time. Choose a shared variant and size, or review the missing use case in Button itself.',
     label: 'Inspect the button API',
     story: 'components-button--primary',
   },
@@ -32,7 +32,7 @@ const proposals = [
     agent: 'security',
     request: '“Let Button open the workspace itself.”',
     response:
-      'The workspace already uses Button. Importing the workspace back into Button creates a cycle. Oxlint catches the circular import. Pass the action from the page through onPress.',
+      'The workspace imports Button. Importing the workspace back into Button creates a cycle that Oxlint catches. Pass the action through onPress instead.',
     label: 'See the service button',
     story: 'components-button--service',
   },
@@ -41,7 +41,7 @@ const proposals = [
     agent: 'design',
     request: '“Match the gap to the icon size.”',
     response:
-      'Two tokens can look identical today. The spacing check catches a gap that would grow the next time someone enlarges an icon.',
+      'A gap tied to icon size grows with the icon. The spacing rule flags that dependency even when the two values happen to match.',
     label: 'Test the spacing rule',
     story: 'governance--spacing',
   },
@@ -73,8 +73,8 @@ function ReviewGuide() {
       <header className="kit-heading">
         <h1>How changes ship</h1>
         <p>
-          Give a coding agent a request and a behavior to preserve. Try a change below, then follow
-          it through automated checks and human review.
+          A small request to a coding agent can affect every screen. Pick a request to see the risk,
+          the check that catches it and a working example.
         </p>
       </header>
       <ViewSwitcher
@@ -101,8 +101,9 @@ function ReviewGuide() {
           page and Storybook. Only the Chrome cases are divided among them.
         </p>
         <p>
-          If a check fails, give the agent the failing case and the behavior to preserve. Verify the
-          fix on the next commit, then try it yourself in the preview.
+          If a check fails, I give the agent the failing case and the behavior to preserve. Once the
+          fix passes, I use the preview to judge what a test can miss, like a sudden flash as a
+          chapter changes.
         </p>
         <div className="kit-line">
           <Link {...storyLink('governance--ci')} label="Walk through every check" />

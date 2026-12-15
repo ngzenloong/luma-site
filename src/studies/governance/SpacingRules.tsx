@@ -34,8 +34,8 @@ export function SpacingRules() {
       <header className="kit-heading">
         <h1>What sets the gap?</h1>
         <p>
-          These three gaps look identical at first. Drag the slider to enlarge the icons, then
-          switch between declarations. Which gap stays independent?
+          All three choices start with the same gap. Enlarge the icons, then change the rule. Only
+          one keeps the gap independent and follows the spacing scale.
         </p>
       </header>
       <div className="review-pair">
@@ -80,7 +80,10 @@ export function SpacingRules() {
           <Slider label="Enlarge icons" max={icon} value={growth} onChange={setGrowth} />
         </figure>
       </div>
-      <p>The verdict uses the same two rules as CI. Only the illustration changes size.</p>
+      <p>
+        The illustration uses a magnified scale. The numbers show the CSS sizes, and the verdict
+        uses the same two rules as CI.
+      </p>
       <Link {...storyLink('foundations--space-and-shape')} label="Explore space and shape" />
     </main>
   );

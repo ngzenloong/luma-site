@@ -13,7 +13,12 @@ const meta = {
   argTypes: { question: { control: 'text' }, autoPlay: { control: 'boolean' } },
   decorators: [
     (Story, { name, parameters }) => (
-      <Specimen section="Experiences" title={name} note={parameters.note}>
+      <Specimen
+        section="Experiences"
+        title={name}
+        note={parameters.note}
+        related={parameters.related}
+      >
         <div className="kit-workspace">
           <Story />
         </div>
@@ -26,45 +31,56 @@ type Story = StoryObj<typeof meta>;
 export const TeamChat: Story = {
   name: 'Team chat',
   parameters: {
-    note: 'Open an agent’s file or type a message. This conversation is a working example from the landing page.',
+    related: ['Test a draft during playback', 'governance--chat'],
+    note: 'Select an agent to inspect its file. Open Plan to see how the team turns a brief into decisions.',
   },
   args: { scene: 'desktop', initialStep: 4 },
 };
 export const Decisions: Story = {
-  name: 'Opening study',
-  parameters: { note: 'Choose the first piece a visitor will see. Look for its name in PLAN.md.' },
+  name: 'Plan the gallery',
+  parameters: {
+    related: ['Compare choices and outputs', 'components-field--plan-answers'],
+    note: 'Choose a light, a gesture and a renderer. Each answer changes PLAN.md. On a narrow screen, open Output to read it.',
+  },
   args: { scene: 'plan', initialStep: 1 },
 };
 export const Files: Story = {
   name: 'File changes',
-  parameters: { note: 'Open Gallery.tsx from the conversation to read the diff.' },
+  parameters: {
+    related: ['Find a file by name', 'components-field--file-search'],
+    note: 'Gallery.tsx is open. Pick another file on the left to compare its changes. On a narrow screen, use Files to open the list.',
+  },
   args: { scene: 'cloud', initialStep: 1 },
 };
 export const Preview: Story = {
   name: 'Living Light preview',
   parameters: {
-    note: 'Move across the light, then use the arrows to see how the next piece responds.',
+    related: ['See how the forms are drawn', 'foundations-brand--agent-signatures'],
+    note: 'Drag the light, then use the arrows to try another shape. Open Code to see what powers the preview.',
   },
   args: { scene: 'cloud', initialStep: 4 },
 };
 export const Selection: Story = {
   name: 'Point and refine',
   parameters: {
-    note: 'Choose Softer release and replay the gesture. Watch what happens after you let go.',
+    related: ['Compare motion curves', 'foundations-motion--easing-curves'],
+    note: 'Choose Softer release, then compare Before and After. Replay the gesture and watch how long the light takes to settle.',
   },
   args: { scene: 'tools', initialStep: 2 },
 };
 export const Chart: Story = {
-  name: 'Local draw trace',
+  name: 'Rendering checks',
   parameters: {
-    note: 'Run the checks. The trace counts how often the preview draws after the pointer stops.',
+    related: ['Review the change', 'product-workbench--pull-request'],
+    note: 'A still image can keep using the GPU. Compare the two traces after the gesture ends, then run the checks again in your browser.',
   },
   args: { scene: 'team', initialStep: 5 },
 };
 export const PullRequest: Story = {
   name: 'Review changes',
   parameters: {
-    note: 'Open a file to review its changes. Run the checks before approving the pull request.',
+    related: ['Compare site and workspace actions', 'brand-surfaces--across-surfaces'],
+    note: 'Inspect a file, then return to PR. You can approve the demo change once the checks pass. Nothing is sent to GitHub.',
   },
   args: { scene: 'team', initialStep: 6 },
 };

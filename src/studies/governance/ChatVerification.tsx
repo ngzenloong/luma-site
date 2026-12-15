@@ -33,8 +33,8 @@ export function ChatVerification() {
       <header className="kit-heading">
         <h1>Can I keep typing?</h1>
         <p>
-          Send a message. Start a second one and leave it unsent. The first reply should arrive
-          once, and your draft should survive playback. Press Play if motion is reduced.
+          Load the sample and send it. Start a second message and leave it unsent. Watch for one
+          reply and check that your draft survives a replay.
         </p>
       </header>
       <GuestProject copy={copy} visit={setScene}>

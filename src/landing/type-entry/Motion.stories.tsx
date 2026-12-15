@@ -21,7 +21,11 @@ type Story = StoryObj<typeof meta>;
 export const EasingCurves: Story = {
   name: 'Easing curves',
   render: () => (
-    <Specimen section="Foundations" title="Easing curves">
+    <Specimen
+      section="Foundations"
+      title="Easing curves"
+      note="Set the slider to halfway. Switch curves to compare how far a control, a light and a camera move in the same fraction of time."
+    >
       <EasingStudy />
     </Specimen>
   ),
@@ -30,7 +34,11 @@ export const EasingCurves: Story = {
 export const OpeningAndChapters: Story = {
   name: 'Opening and chapters',
   render: () => (
-    <Specimen section="Foundations" title="Opening and chapters">
+    <Specimen
+      section="Foundations"
+      title="Opening and chapters"
+      note="Replay the opening to see the headline, light and workspace appear in order. Skip to the tools to see that rhythm spread across three windows."
+    >
       <OpeningStudy />
     </Specimen>
   ),
@@ -39,7 +47,11 @@ export const OpeningAndChapters: Story = {
 export const Tokens: Story = {
   name: 'Motion tokens',
   render: () => (
-    <Specimen section="Foundations" title="Motion tokens">
+    <Specimen
+      section="Foundations"
+      title="Motion tokens"
+      note="Try the feedback preview, then open a timing group to find the duration and easing behind each movement."
+    >
       <MotionTokens />
     </Specimen>
   ),
@@ -48,7 +60,12 @@ export const Tokens: Story = {
 function Replay() {
   const [run, setRun] = useState(0);
   return (
-    <Specimen section="Foundations" title="Headline reveal">
+    <Specimen
+      section="Foundations"
+      title="Headline reveal"
+      note="Replay the title and watch where each letter settles. The description fades in without changing its wording or line breaks."
+      related={['See the full opening', 'foundations-motion--opening-and-chapters']}
+    >
       <div className="kit-motion">
         <div key={run} className="kit-motion-copy">
           <h2 className="opening-headline">

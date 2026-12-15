@@ -249,6 +249,94 @@ test('plan answers share appearance and keep selection on pointer and keyboard i
   await expect(page.getByRole('figure')).toContainText('Drag sideways');
 });
 
+test('the site and workspace comparison uses the live controls at each scale', async ({
+  page,
+  context,
+}) => {
+  const live = await context.newPage();
+  await live.goto('/#review');
+  await page.goto(preview('brand-surfaces--across-surfaces'));
+  const pair = page.getByRole('region', { name: 'Compare actions' });
+  const link = pair.getByRole('link', { name: 'Design system', exact: true });
+  const approve = pair.getByRole('button', { name: 'Approve changes' });
+  const site = live
+    .getByRole('navigation', { name: 'Project', exact: true })
+    .getByRole('link', { name: 'Design system' });
+  const review = live
+    .locator('[data-route=review]')
+    .getByRole('button', { name: 'Approve changes' });
+  for (const action of [approve, review]) await expect(action).toBeEnabled({ timeout: 10000 });
+  await expect(link).toHaveAttribute('target', '_blank');
+  for (const [scale, width] of [
+    ['Desktop', 1440],
+    ['Tablet', 820],
+    ['Phone', 390],
+  ] as const) {
+    await live.setViewportSize({ width, height: 900 });
+    await pair.getByRole('button', { name: scale, exact: true }).click();
+    await expect(live.locator('.showcase')).toHaveAttribute(
+      'data-layout',
+      width === 1440 ? 'tour' : 'page',
+    );
+    for (const [sample, production, caption] of [
+      [link, site, 'Landing page'],
+      [approve, review, 'Workspace'],
+    ] as const) {
+      const actual = await appearance(production);
+      await expect.poll(() => appearance(sample)).toEqual(actual);
+      await expect(pair.getByRole('figure').filter({ hasText: caption })).toContainText(
+        actual.height + 'px high',
+      );
+    }
+  }
+  await approve.click();
+  await expect(pair.getByRole('button', { name: 'Approved', exact: true })).toBeDisabled();
+  await pair.getByRole('button', { name: 'Run checks' }).click();
+  await expect(approve).toBeDisabled();
+  await expect(approve).toBeEnabled({ timeout: 10000 });
+  await pair.getByRole('button', { name: 'Inspect shared tokens' }).click();
+  await expect(pair.getByText('--radius', { exact: true })).toBeVisible();
+});
+
+test('phone examples keep labels clear of their notes and follow the selected speaker', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(preview('brand-surfaces--across-surfaces'));
+  await page.evaluate(() => document.fonts.ready);
+  for (const item of await page.locator('.surface-actions figure').all()) {
+    const box = await item.locator('p').boundingBox();
+    for (const element of await item.locator('figcaption,button').all()) {
+      const heading = (await element.boundingBox())!;
+      expect(heading.y + heading.height).toBeLessThanOrEqual(box!.y);
+    }
+  }
+  await page.getByRole('button', { name: /Inspect QA/ }).click();
+  await expect(page.getByText('Team call · Bloom')).toBeVisible();
+  await expect(page.getByText(/cozy in here/)).toBeVisible();
+});
+
+test('switching control scales keeps the draft while the available space sets the layout', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1350, height: 900 });
+  await page.goto(preview('foundations-responsive-scale--desktop'));
+  const draft = page.getByRole('textbox', { name: 'Message the team' });
+  await draft.fill('Try a new opening');
+  const picker = page.getByRole('group', { name: 'Workspace scale' });
+  for (const size of ['Phone', 'Tablet', 'Desktop']) {
+    await picker.getByRole('button', { name: size }).click();
+    await expect(draft).toHaveValue('Try a new opening');
+    await expect(page.locator('.crew')).toHaveCSS(
+      'flex-direction',
+      size === 'Phone' ? 'row' : 'column',
+    );
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByText(/agent list sits above/)).toBeVisible();
+  await expect(draft).toHaveValue('Try a new opening');
+});
+
 test('the same workspace draft follows a visitor between product and marketing actions', async ({
   page,
 }) => {
@@ -280,6 +368,10 @@ test('the labeled field exposes the editor validation state and can recover', as
   const invalid = story.getByRole('textbox');
   await expect(invalid).toHaveAttribute('aria-invalid', 'true');
   await expect(story.getByText('Enter a button label.')).toBeVisible();
+  await invalid.fill('Try luma');
+  await expect(invalid).not.toHaveAttribute('aria-invalid', 'true');
+  await invalid.clear();
+  await expect(invalid).toHaveAttribute('aria-invalid', 'true');
   await page.getByRole('button', { name: 'Open addon panel' }).click();
   await page.getByRole('tab', { name: /^Controls/ }).click();
   await page.locator('[name=error]').fill('');

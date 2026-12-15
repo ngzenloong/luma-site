@@ -18,9 +18,8 @@ export function TypographyStudy() {
           <p className="opening-lead">{copy.hero.description}</p>
         </div>
         <p className="type-intent">
-          Rationalist sets the wordmark and headlines. A light title establishes the subject, a
-          heavier phrase carries the emphasis, and the lead describes the next step in a steady
-          weight.
+          Read just the heavier words. “One conversation” is the promise I wanted to leave with
+          someone who only glanced at the page.
         </p>
       </section>
 

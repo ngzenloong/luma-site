@@ -17,8 +17,13 @@ const meta = {
     isDisabled: { control: 'boolean' },
   },
   decorators: [
-    (Story, { name }) => (
-      <Specimen section="Components" title={name} note="Select one view at a time.">
+    (Story, { name, parameters }) => (
+      <Specimen
+        section="Components"
+        title={name}
+        note={parameters.note}
+        related={parameters.related}
+      >
         <Story />
       </Specimen>
     ),
@@ -40,6 +45,10 @@ export default meta;
 
 type Story = StoryObj<typeof ViewSwitcher<string>>;
 export const Selection: Story = {
+  parameters: {
+    note: 'Tabs switch the contents of one panel. A line above the active label marks the open view.',
+    related: ['Switch between code and preview', 'product-workbench--files'],
+  },
   name: 'Tabs',
   args: {
     variant: 'tabs',
@@ -49,6 +58,10 @@ export const Selection: Story = {
   },
 };
 export const CompactTabs: Story = {
+  parameters: {
+    note: 'Before and After share one preview. The shorter tab row leaves more space for the gesture you’re comparing.',
+    related: ['Replay the change', 'product-workbench--selection'],
+  },
   args: {
     variant: 'tabs',
     density: 'compact',
@@ -58,6 +71,10 @@ export const CompactTabs: Story = {
   },
 };
 export const Navigation: Story = {
+  parameters: {
+    note: 'These labels move between stages of the same project. The active chapter stays bright as the work changes.',
+    related: ['Open the workspace dialog', 'components-toolbar--dialog'],
+  },
   args: {
     variant: 'navigation',
     label: 'Workspace chapters',
@@ -66,6 +83,10 @@ export const Navigation: Story = {
   },
 };
 export const CompactNavigation: Story = {
+  parameters: {
+    note: 'A narrow workspace fits one pane at a time. Chat and Output switch panes without changing chapters.',
+    related: ['Try it in the workbench', 'product-workbench--preview'],
+  },
   args: {
     variant: 'navigation',
     density: 'compact',
@@ -75,6 +96,10 @@ export const CompactNavigation: Story = {
   },
 };
 export const Segmented: Story = {
+  parameters: {
+    note: 'Two views of the same work queue. Dashboard shows all tasks and Agent follows one run.',
+    related: ['Explore the task queue', 'product-tools--mobile'],
+  },
   args: {
     variant: 'segmented',
     label: 'Mobile views',
@@ -83,6 +108,10 @@ export const Segmented: Story = {
   },
 };
 export const Filter: Story = {
+  parameters: {
+    note: 'Use a filter when the view stays put and only the example changes. The options wrap on narrow screens.',
+    related: ['Switch viewport presets', 'foundations--grid'],
+  },
   args: {
     variant: 'filter',
     label: 'Example viewport',

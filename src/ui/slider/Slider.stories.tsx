@@ -14,7 +14,12 @@ const meta = {
   },
   decorators: [
     (Story, { args }) => (
-      <Specimen section="Components" title="Slider">
+      <Specimen
+        section="Components"
+        title="Percentage slider"
+        note="Drag to set a percentage, or use the arrow keys to move one percentage point at a time."
+        related={['Scrub an easing curve', 'foundations-motion--easing-curves']}
+      >
         <label>
           {args.label} · {args.value}%<Story />
         </label>

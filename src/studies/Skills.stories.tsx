@@ -23,20 +23,22 @@ export default meta;
 function Package({ name, source }: { name: Parameters<typeof skillArchive>[0]; source: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <footer className="folio-package">
-      <Link kind="download" href={skillArchive(name)} label={'Download ' + name + '.zip'} />
-      <Button
-        variant="secondary"
-        size="sm"
-        aria-expanded={open}
-        aria-controls={name}
-        onPress={() => setOpen(!open)}
-        label={open ? 'Hide SKILL.md' : 'Read SKILL.md'}
-      />
+    <div className="folio-package">
+      <div className="kit-line">
+        <Link kind="download" href={skillArchive(name)} label={'Download ' + name + '.zip'} />
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-expanded={open}
+          aria-controls={name}
+          onPress={() => setOpen(!open)}
+          label={open ? 'Hide SKILL.md' : 'Read SKILL.md'}
+        />
+      </div>
       <pre id={name} lang="en" hidden={!open}>
         {source}
       </pre>
-    </footer>
+    </div>
   );
 }
 
@@ -47,7 +49,7 @@ const spatialStudies = [
     source: sources.church,
     look: 'Follow the two narrow cuts in the concrete. How much of the wall does it take to hold your eye?',
     tryIt:
-      'Look at the gap between the chapter guide and the workspace in luma. It’s much wider than the gap between a title and its caption. That difference tells you which words belong together.',
+      'On desktop, look at the gap between the chapter guide and the workspace. It’s much wider than the gap between a title and its caption. That difference tells you which words belong together.',
   },
   {
     name: 'James Turrell',
@@ -118,18 +120,17 @@ function SpatialStudy() {
       <header className="kit-heading">
         <h1>Spatial composition</h1>
         <p>
-          Give a coding agent a page and a task. Ask where the eye lands first, then check the
-          distance to the next thing a visitor needs to see.
+          I wrote this skill to give a coding agent a way to critique a layout. It starts with the
+          visitor’s task and traces what they need to see next.
         </p>
       </header>
-      <DesignInfluences studies={spatialStudies} />
+      <Package name="spatial-composition" source={spatial} />
       <section className="folio-section">
-        <h2>How to use it</h2>
+        <h2>A prompt to try</h2>
         <div className="folio-prose">
           <p>
-            Share a page or screenshot and the task a visitor needs to complete. The skill traces
-            the reading path, identifies competing focal points and proposes a layout for each
-            screen size.
+            Give the agent the skill and a screenshot. Ask it to point out where two parts of the
+            page compete for attention.
           </p>
           <blockquote>
             Use $spatial-composition to review the landing page. Where would you show the demos
@@ -137,11 +138,11 @@ function SpatialStudy() {
           </blockquote>
           <Link
             {...storyLink('foundations-brand--experience-design')}
-            label="Compare the two layouts"
+            label="Compare the walkthrough and tools"
           />
         </div>
       </section>
-      <Package name="spatial-composition" source={spatial} />
+      <DesignInfluences studies={spatialStudies} />
     </main>
   );
 }
@@ -154,10 +155,11 @@ function LightStudy() {
       <header className="kit-heading">
         <h1>Light forms</h1>
         <p>
-          I start with the silhouette. A drawing can look beautiful at full size and disappear next
-          to a line of text. Try matching the small marks to the prints above them.
+          I use this skill to give a new agent a distinct silhouette. Each print below has a chat
+          icon underneath it. Can you still see the opening in Prism?
         </p>
       </header>
+      <Package name="luma-light-forms" source={light} />
       <div className="light-specimens">
         {openingForms.map(({ name, agent }) => (
           <figure key={agent}>
@@ -175,9 +177,8 @@ function LightStudy() {
           </figure>
         ))}
       </div>
-      <DesignInfluences studies={lightStudies} />
       <section className="folio-section">
-        <h2>Apply the skill</h2>
+        <h2>A prompt to try</h2>
         <div className="folio-prose">
           <p>
             Start with a role and the smallest size the mark needs to work at. The download includes
@@ -193,7 +194,7 @@ function LightStudy() {
           />
         </div>
       </section>
-      <Package name="luma-light-forms" source={light} />
+      <DesignInfluences studies={lightStudies} />
     </main>
   );
 }

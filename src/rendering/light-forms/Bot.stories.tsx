@@ -22,9 +22,22 @@ const meta = {
   decorators: [
     (Story, { args }) => (
       <Specimen
-        title="Bot"
+        title={
+          args.size === 'rail'
+            ? 'Agent in the list'
+            : args.size === 'participant'
+              ? 'Chat participant'
+              : 'Agent in the ' + args.size + ' slot'
+        }
         section="Components"
-        note="Change the agent or its placement. Activate the speaker to see a small turn and nod."
+        note={
+          args.size === 'participant'
+            ? 'Participants share a small space in the chat header. Toggle active to highlight the current speaker.'
+            : args.size === 'speaker'
+              ? 'Toggle active to see how the light moves while it speaks.'
+              : 'Change the agent in Controls. Each silhouette should still be recognizable beside a short label.'
+        }
+        related={['Compare the same shape at three sizes', 'brand-surfaces--across-surfaces']}
       >
         <div className="kit-example kit-bots">
           <div className="kit-line">

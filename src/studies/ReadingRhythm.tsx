@@ -28,7 +28,7 @@ const direction = {
 export function ReadingRhythm() {
   const frame = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(0);
-  const [arrival, setArrival] = useState<Arrival>('build');
+  const [arrival, setArrival] = useState<Arrival>();
   const visited = useRef(new Set([0]));
   function visit(index: number) {
     if (index === selected) return;
@@ -38,13 +38,13 @@ export function ReadingRhythm() {
   }
   const chapter = chapters[selected];
   const feature = copy.features[chapter.key];
-  const timing = rhythm[arrival];
+  const travel = arrival ? rhythm[arrival].travel : 0;
   return (
     <main className="kit identity" id="top">
-      <h1>Chapter transitions</h1>
+      <h1>Reading rhythm</h1>
       <p>
-        I’ve taken the workspace out of this study so you can see what the light does around it.
-        Switch from Build to Refine, then go back. The return trip is quicker.
+        I hid the workspace so you can watch the edges of the light. Choose Build, then Refine, then
+        Build again. The return trip is shorter.
       </p>
       <div className="identity-choices">
         <ViewSwitcher
@@ -69,7 +69,7 @@ export function ReadingRhythm() {
           )}
         </div>
         <div className="identity-aperture" ref={frame}>
-          <SpatialLight frame={frame} scene={chapter.key} duration={timing.travel} />
+          <SpatialLight frame={frame} scene={chapter.key} duration={travel} />
         </div>
       </div>
       <dl className="identity-values">
@@ -78,12 +78,12 @@ export function ReadingRhythm() {
           <dd>{profiles[chapter.key].name}</dd>
         </div>
         <div>
-          <dt>Target window ratio</dt>
-          <dd>{workspaceAspect} ∶ 1</dd>
+          <dt>{selected ? 'Target window ratio' : 'Opening layout'}</dt>
+          <dd>{selected ? workspaceAspect + ' ∶ 1' : 'App + CLI'}</dd>
         </div>
         <div>
-          <dt>Full motion timing</dt>
-          <dd>{timing.travel} ms</dd>
+          <dt>Camera travel</dt>
+          <dd>{travel ? travel + ' ms' : 'Initial view'}</dd>
         </div>
       </dl>
       <p>{direction[chapter.key]}</p>

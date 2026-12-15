@@ -129,7 +129,10 @@ export function MotionTokens() {
     <div className="motion-tokens">
       <section>
         <h2>Feedback in the workspace</h2>
-        <p>Run a sample check to see how activity turns into a result.</p>
+        <p>
+          This timing preview shows the checking state for two turns of the spinner. Reduced motion
+          skips the spin.
+        </p>
         <div className="motion-check">
           <Button
             label="Run checks"

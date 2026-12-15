@@ -12,11 +12,16 @@ const meta = {
   parameters: { controls: { include: ['label', 'selected'] } },
   argTypes: { label: { control: 'text' }, selected: { control: 'boolean' } },
   decorators: [
-    (Story, { name }) => (
+    (Story, { args }) => (
       <Specimen
         section="Components"
-        title={name}
-        note="Press the choice to change its selected state."
+        title={args.preview ? 'Choice with preview' : 'Text choice'}
+        note={
+          args.preview
+            ? 'A thumbnail lets you choose a shape before you know its name. Press Halo to compare its selected and unselected states.'
+            : 'A short verb is enough when the options describe gestures. Press Follow to toggle its selection.'
+        }
+        related={['See how a choice changes the plan', 'components-field--plan-answers']}
       >
         <div className="kit-example">
           <Story />

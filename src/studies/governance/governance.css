@@ -127,3 +127,20 @@
     min-block-size: var(--specimen-control-max);
   }
 }
+
+.budget-values {
+  margin: 0;
+  width: 100%;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--study-col-base)), 1fr));
+}
+.budget-values dt {
+  font-size: var(--type-body-sm);
+  color: var(--muted);
+}
+.budget-values dd {
+  margin: 0;
+  font: var(--title-weight) var(--type-title-lg)/var(--leading-body) var(--display);
+  font-variant-numeric: tabular-nums;
+}

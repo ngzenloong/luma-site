@@ -167,7 +167,7 @@ export function GridStudy() {
         {layout?.tour
           ? layout.firstColumn === 3
             ? 'On wide screens, two outer columns on each side keep the headline and workspace together. Navigation stays on column three.'
-            : 'Follow Plan. The navigation moves from column two to three as the guide takes the first two columns.'
+            : 'The opening shares a left edge with the menu. In Plan the caption takes two columns, so the menu moves to the third.'
           : 'The page scrolls normally. Each caption sits above its example.'}
       </p>
       <Link kind="external" href={landingStory + '&grid=1'} label="Open full-size grid" />
