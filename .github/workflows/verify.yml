@@ -48,6 +48,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install locked dependencies
+        id: install
         run: npm ci
       - name: Lint React hooks and module dependencies
         id: lint
@@ -62,6 +63,7 @@ jobs:
         id: build
         run: npm run build
       - name: Check Chrome availability
+        id: chrome
         run: google-chrome --version
       # Give each browser the runner's CPU for canvas, WebGL and scroll timing.
       - name: Verify interactions in Chrome · group ${{ matrix.shard }} of 4
@@ -84,8 +86,10 @@ jobs:
           SCREENSHOTS: ${{ steps.images.outputs.artifact-url }}
         run: |
           {
-            echo '### Browser group ${{ matrix.shard }} of 4 · ${{ steps.browser.outcome }}'
-            echo 'Local files **${{ steps.files.outcome }}** · Downloads **${{ steps.downloads.outcome }}** · Lint **${{ steps.lint.outcome }}** · Format **${{ steps.format.outcome }}** · System tests **${{ steps.unit.outcome }}** · Types and build **${{ steps.build.outcome }}**'
+            echo '### Chrome tests (${{ matrix.shard }}/4) · ${{ steps.browser.outcome }}'
+            echo '- Tracked files **${{ steps.files.outcome }}** · Skill downloads **${{ steps.downloads.outcome }}** · Clean install **${{ steps.install.outcome }}**'
+            echo '- Lint **${{ steps.lint.outcome }}** · Formatting **${{ steps.format.outcome }}** · System tests **${{ steps.unit.outcome }}**'
+            echo '- Types and both builds **${{ steps.build.outcome }}** · Chrome availability **${{ steps.chrome.outcome }}**'
             echo
             if [[ -s "$RUNNER_TEMP/browser.json" ]]; then
               jq -r '

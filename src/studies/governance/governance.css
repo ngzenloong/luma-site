@@ -38,6 +38,7 @@
 .review-checks {
   border-block-start: var(--stroke-ui);
   padding-block-start: var(--space-8);
+  margin-block-start: var(--space-8);
 }
 .review-checks dl {
   display: grid;
@@ -54,6 +55,7 @@
 }
 .review-checks dt code {
   display: block;
+  overflow-wrap: anywhere;
   font: var(--weight-regular) var(--type-caption)/var(--leading-body) var(--mono);
   color: var(--muted);
 }

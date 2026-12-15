@@ -79,6 +79,7 @@ const sections = [
     description: 'See which changes CI blocks and what reviewers check by hand.',
     links: [
       ['How changes ship', 'governance--review'],
+      ['CI and merge checks', 'governance--ci'],
       ['Spacing rules', 'governance--spacing'],
       ['Copy validation', 'governance--copy'],
       ['Chat verification', 'governance--chat'],

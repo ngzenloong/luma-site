@@ -6,6 +6,7 @@ import { Link } from '../../ui/link/Link';
 import { ViewSwitcher } from '../../ui/view-switcher/ViewSwitcher';
 import { SpacingRules } from './SpacingRules';
 import { CopyValidation } from './CopyValidation';
+import { CiGuide } from './CiGuide';
 import { ChatVerification } from './ChatVerification';
 import './governance.css';
 
@@ -96,68 +97,24 @@ function ReviewGuide() {
       <section className="review-checks">
         <h2>Reading a pull request</h2>
         <p>
-          All four GitHub checks run the same source checks and build the site and Storybook.
-          “Chrome tests (2/4)” means the second group of browser tests. The four groups run in
-          parallel.
+          Four required checks run in parallel. Each verifies the source and builds both the landing
+          page and Storybook. Only the Chrome cases are divided among them.
         </p>
-        <dl>
-          <div>
-            <dt>
-              Lint and types <code>npm run lint</code>
-              <code>npm run typecheck</code>
-            </dt>
-            <dd>
-              Oxlint checks hook usage and import cycles. Prettier checks formatting. TypeScript
-              checks the component APIs.
-            </dd>
-          </div>
-          <div>
-            <dt>
-              System rules <code>npm test</code>
-            </dt>
-            <dd>
-              Tests catch spacing tied to icon sizes, local styling of shared controls, incomplete
-              dialogue and broken playback sequences.
-            </dd>
-          </div>
-          <div>
-            <dt>
-              Build and packaging <code>npm run build</code>
-            </dt>
-            <dd>
-              The build validates the landing copy and produces both surfaces. Separate CI steps
-              reject tracked local files and compare each skill download with its source.
-            </dd>
-          </div>
-          <div>
-            <dt>
-              Browser behavior <code>npm run test:browser</code>
-            </dt>
-            <dd>
-              Playwright opens the built stories, compares controls with the site and exercises
-              keyboard input, resizing, motion and renderer fallbacks.
-            </dd>
-          </div>
-          <div>
-            <dt>Human review</dt>
-            <dd>
-              Open the PR preview and compare the phone, tablet and desktop screenshots. Judge
-              spacing, legibility and pacing. Interrupt a transition and check where focus lands.
-            </dd>
-          </div>
-        </dl>
         <p>
-          Open the run summary to see the cases and screenshots. If a check fails, give the agent
-          the failing case and verify the fix on the next commit. Merging requires all four checks
-          to pass, a branch up to date with main and resolved review conversations.
+          If a check fails, give the agent the failing case and the behavior to preserve. Verify the
+          fix on the next commit, then try it yourself in the preview.
         </p>
-        <Link kind="external" href={sources.verification} label="See verification runs on GitHub" />
+        <div className="kit-line">
+          <Link {...storyLink('governance--ci')} label="Walk through every check" />
+          <Link kind="external" href={sources.verification} label="See runs on GitHub" />
+        </div>
       </section>
     </main>
   );
 }
 
 export const Review: Story = { name: 'How changes ship', render: () => <ReviewGuide /> };
+export const Ci: Story = { name: 'CI and merge checks', render: () => <CiGuide /> };
 export const Spacing: Story = { name: 'Spacing rules', render: () => <SpacingRules /> };
 export const Copy: Story = { name: 'Copy validation', render: () => <CopyValidation /> };
 export const Chat: Story = { name: 'Chat verification', render: () => <ChatVerification /> };

@@ -185,6 +185,7 @@ test('New stories fit narrow and wide screens', async ({ page }) => {
       'skills--spatial-composition',
       'skills--luma-light-forms',
       'governance--review',
+      'governance--ci',
       'governance--spacing',
       'governance--copy',
       'governance--chat',

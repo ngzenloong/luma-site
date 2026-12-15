@@ -34,7 +34,7 @@ A useful prompt tells a coding agent what must stay true. [Governance](https://l
 - [Edit a headline](https://luma.zhenlong.design/storybook/?path=/story/governance--copy). Try the content rule that runs before the page is built.
 - [Interrupt a conversation](https://luma.zhenlong.design/storybook/?path=/story/governance--chat). Send one message and keep typing while the reply arrives.
 
-Each of the four required [GitHub checks](https://github.com/ngzenloong/luma-site/actions/workflows/verify.yml) runs lint, design rules, type checks and both builds. Only the browser tests are split. For example, “Chrome tests (2/4)” runs the second group. Expand the run summary to see individual cases, then review the screenshots and PR preview for visual balance and motion.
+[CI and merge checks](https://luma.zhenlong.design/storybook/?path=/story/governance--ci) explains the four required jobs. Each checks the repository and downloads, runs lint, formatting and system tests, then type-checks and builds both surfaces. Only the Chrome tests are split. Expand a suite in the [run summary](https://github.com/ngzenloong/luma-site/actions/workflows/verify.yml) to see individual cases. Review the screenshots and Vercel preview for visual balance and motion.
 
 ## Run locally
 
