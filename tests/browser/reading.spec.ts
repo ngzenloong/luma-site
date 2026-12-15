@@ -235,7 +235,10 @@ test('resizing across the tour boundary keeps the tool shelf at its reading posi
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#more');
   const more = page.locator('#more');
-  await expect(more).toBeInViewport();
+  // The static shell can reach #more before the desktop tour owns the scroll position.
+  await expect(page.locator('.showcase')).toHaveAttribute('data-layout', 'tour');
+  await expect(more.locator('[data-ui=spotlight-open]')).toBeInViewport();
+  await page.evaluate(() => document.fonts.ready);
   const top = (await more.boundingBox())!.y;
   for (const [width, height] of [
     [820, 1180],
