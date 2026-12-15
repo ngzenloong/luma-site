@@ -1,5 +1,16 @@
 import { milliseconds } from '../../ui/foundations/css-values.ts';
 import { timeline } from '../../demo/rhythm.ts';
+
+// A slow script may arrive after the static page has already shown this copy.
+export function visibleFallback(node: HTMLElement) {
+  const animation = node
+    .getAnimations()
+    .find((motion) => motion instanceof CSSAnimation && motion.animationName === 'wait-for-entry');
+  if (!animation || !(animation.effect?.getComputedTiming().progress ?? 0)) return;
+  const box = node.getBoundingClientRect();
+  if (box.bottom > 0 && box.top < innerHeight) return animation;
+}
+
 function substitute(letter: string, seed: number) {
   if (!/^[a-z]$/i.test(letter)) return letter;
   const alphabet = /[iljtfr]/i.test(letter)

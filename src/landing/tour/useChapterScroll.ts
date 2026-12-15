@@ -206,7 +206,9 @@ export function useChapterScroll() {
     navigate(next);
   }
 
-  useEffect(() => {
+  // In the phone layout, inserting the chapters moves the tools by several screens.
+  // Restore the reading anchor in the same paint as the layout change.
+  useLayoutEffect(() => {
     if (!layout) return;
     const panel = pin.current!;
     const track = panel.parentElement!;

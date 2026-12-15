@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { CopyEmphasis } from '../CopyEmphasis';
 import { morphTitle, type titleLayout } from './title-morph';
-import { revealText } from './text-reveal';
+import { revealText, visibleFallback } from './text-reveal';
 import './type-entry.css';
 
 type Props = {
@@ -27,6 +27,13 @@ export function TypeEntry({ lines, children, active, emphasize, morphFrom, delay
     if (active === false) return;
     animation.current?.stop();
     animation.current = undefined;
+    const fallback = pending && !morphFrom && visibleFallback(source);
+    if (fallback) {
+      const settle = () => source.setAttribute('data-ready', '');
+      if (fallback.playState === 'finished') settle();
+      else fallback.finished.then(settle, () => {});
+      return;
+    }
     let observer: IntersectionObserver | undefined;
     const unwatch = () => {
       observer?.disconnect();
@@ -35,24 +42,12 @@ export function TypeEntry({ lines, children, active, emphasize, morphFrom, delay
     const stop = () => {
       animation.current?.stop();
       animation.current = undefined;
+      if (pending) source.setAttribute('data-ready', '');
       unwatch();
     };
     const show = () => {
       if (preference.matches) return;
-      if (pending) {
-        const fallback = source
-          .getAnimations()
-          .find(
-            (motion) => motion instanceof CSSAnimation && motion.animationName === 'wait-for-entry',
-          );
-        if (!morphFrom && fallback && (fallback.effect?.getComputedTiming().progress ?? 0) > 0) {
-          const settle = () => source.setAttribute('data-ready', '');
-          if (fallback.playState === 'finished') settle();
-          else fallback.finished.then(settle, () => {});
-          return;
-        }
-        source.setAttribute('data-ready', '');
-      }
+      if (pending) source.setAttribute('data-ready', '');
       animation.current = morphFrom
         ? morphTitle(source, cursor, morphFrom)
         : revealText(source, cursor, delay);
