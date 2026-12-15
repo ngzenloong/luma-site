@@ -97,6 +97,15 @@ const groups = [
         purpose: 'Show who is working and when the next reply is coming.',
       },
       {
+        action: 'Developer tools entry',
+        duration: '--window-entry',
+        secondary: '--entry-step',
+        suffix: ' stagger',
+        ease: '--ease',
+        purpose:
+          'Each window follows its light by two beats. Columns start one beat apart. Stacked tools enter as you scroll.',
+      },
+      {
         action: 'Tool focus',
         duration: '--tool-expand',
         ease: '--ease',
