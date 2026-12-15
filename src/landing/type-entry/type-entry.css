@@ -61,6 +61,7 @@
 .type-entry:has(> [data-morphing]) {
   overflow: visible;
 }
+.reveal-source[data-waiting],
 .reveal-source[data-morphing] {
   opacity: 0;
 }

@@ -97,13 +97,11 @@ const groups = [
         purpose: 'Show who is working and when the next reply is coming.',
       },
       {
-        action: 'Developer tools entry',
-        duration: '--window-entry',
-        secondary: '--entry-step',
-        suffix: ' stagger',
-        ease: '--ease',
+        action: 'Developer tools stagger',
+        duration: '--entry-step',
+        ease: '--ease-light / --ease',
         purpose:
-          'The lights come on from left to right, then the windows follow in the same order. Stacked tools enter individually.',
+          'Lights sweep left to right, then the windows follow. Titles use the same interval. Stacked tools play once as you reach them.',
       },
       {
         action: 'Tool focus',

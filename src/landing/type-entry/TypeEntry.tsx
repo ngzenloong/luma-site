@@ -28,10 +28,14 @@ export function TypeEntry({ lines, children, active, emphasize, morphFrom, delay
     animation.current?.stop();
     animation.current = undefined;
     let observer: IntersectionObserver | undefined;
+    const unwatch = () => {
+      observer?.disconnect();
+      delete source.dataset.waiting;
+    };
     const stop = () => {
       animation.current?.stop();
       animation.current = undefined;
-      observer?.disconnect();
+      unwatch();
     };
     const show = () => {
       if (preference.matches) return;
@@ -60,9 +64,11 @@ export function TypeEntry({ lines, children, active, emphasize, morphFrom, delay
     if (active) {
       show();
     } else {
+      // The observer runs after layout. Reserve the text without first painting it in full.
+      source.dataset.waiting = '';
       observer = new IntersectionObserver((entries) => {
         if (entries.at(-1)?.isIntersecting) {
-          observer?.disconnect();
+          unwatch();
           show();
         }
       });
@@ -71,7 +77,7 @@ export function TypeEntry({ lines, children, active, emphasize, morphFrom, delay
     preference.addEventListener('change', stop);
     return () => {
       animation.current?.freeze();
-      observer?.disconnect();
+      unwatch();
       preference.removeEventListener('change', stop);
     };
   }, [content, active, delay, morphFrom]);

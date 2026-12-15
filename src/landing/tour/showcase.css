@@ -56,6 +56,8 @@ html[data-grid]::after {
 }
 @media (scripting: enabled) {
   .showcase:not([data-layout]):has(> .initial-chapter:target) {
+    /* Keep the tools below the fold until the requested chapter has a layout. */
+    min-block-size: 100svh;
     visibility: hidden;
   }
   .showcase:has(> .initial-chapter:target) .stage-stack {

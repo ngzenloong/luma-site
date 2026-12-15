@@ -44,6 +44,15 @@ export function OpeningStudy() {
               if (doc) visitSection(doc, 'plan');
             }}
           />
+          <Button
+            label="Skip to tools"
+            size="sm"
+            variant="ghost"
+            isDisabled={!doc}
+            onPress={() => {
+              if (doc) visitSection(doc, 'more');
+            }}
+          />
         </div>
         <ol className="opening-phases" aria-label="Entrance order">
           {openingPhases.map((name) => (

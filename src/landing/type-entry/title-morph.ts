@@ -70,7 +70,8 @@ export function morphTitle(source: HTMLElement, trail: HTMLElement, from: Layout
     group.style.removeProperty('--action-offset');
     group.style.removeProperty('--action-alpha');
   }
-  function render(now: number) {
+  function render() {
+    const now = performance.now();
     const time = Math.min(1, (now - start) / timeline.copy.morphMs);
     if (time >= 1) {
       stop();
@@ -166,6 +167,6 @@ export function morphTitle(source: HTMLElement, trail: HTMLElement, from: Layout
     },
     { signal },
   );
-  render(start);
+  render();
   return { stop, freeze: stop };
 }

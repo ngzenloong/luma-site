@@ -142,7 +142,7 @@ test('typography and color examples render the actual hierarchy and status color
   );
 });
 
-test('the entrance sequence controls replay the actual landing page and navigate to Plan', async ({
+test('the entrance study visits Plan and the tools before replaying the actual opening', async ({
   page,
 }) => {
   await page.goto(story('foundations-motion--opening-and-chapters'));
@@ -153,6 +153,8 @@ test('the entrance sequence controls replay the actual landing page and navigate
   await page.getByRole('button', { name: 'Continue to Plan' }).click();
   await expect(scene).toHaveAttribute('data-intro', 'false');
   await expect(specimen.locator('[data-route=plan]')).toBeVisible();
+  await page.getByRole('button', { name: 'Skip to tools' }).click();
+  await expect(specimen.getByRole('heading', { name: 'Developer tools' })).toBeInViewport();
   await page.getByRole('button', { name: 'Replay opening' }).click();
   await expect(scene).toHaveAttribute('data-intro', 'true');
 });

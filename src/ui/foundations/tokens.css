@@ -56,7 +56,6 @@
   --compact-stage: clamp(554px, 72svh, 670px);
   --aurora-reach: 240px;
   --aurora-inset: clamp(48px, min(15vw, 14svh), 96px);
-  --entry-step: 90ms;
 }
 @media (min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
   :root {

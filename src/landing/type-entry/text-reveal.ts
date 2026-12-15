@@ -69,7 +69,9 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
     group?.style.removeProperty('--action-offset');
   }
 
-  function render(now: number) {
+  function render() {
+    // A frame timestamp can predate the observer callback that started this reveal.
+    const now = performance.now();
     const time = Math.max(0, (now - begin) / timeline.copy.titleMs);
     const { glyphs, height, width } = layout;
     if (time >= 1 || !glyphs.length) {
@@ -162,7 +164,7 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
   }
   trail.replaceChildren(...slots);
   trail.setAttribute('data-moving', '');
-  render(performance.now());
+  render();
   if (document.fonts.status === 'loading') {
     void document.fonts.ready.then(() => {
       if (!events.signal.aborted) {

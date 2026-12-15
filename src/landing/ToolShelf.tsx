@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PressButton } from '../ui/button/Button';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { toolKeys, type ToolKey } from '../demo/chapters';
@@ -91,8 +91,8 @@ export function ToolShelf({
   if (reduced && animate) setAnimate(false);
 
   // Only warmup and playback track visibility after the first entrance.
-  useEffect(() => {
-    if (!enabled || !animate) return;
+  useLayoutEffect(() => {
+    if (!animate) return;
     const parts = shelf.current!.querySelectorAll<HTMLElement>('[data-fade]');
     const entry = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
@@ -104,7 +104,7 @@ export function ToolShelf({
     });
     for (const part of parts) {
       part.dataset.reveal = 'pending';
-      entry.observe(part);
+      if (enabled) entry.observe(part);
     }
     return () => {
       entry.disconnect();
