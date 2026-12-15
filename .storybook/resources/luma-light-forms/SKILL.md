@@ -31,7 +31,7 @@ const recipe = { form: 5, palette: 'Solar', seed: 241, structure: 54, glow: 54, 
 window.LumaForms.paint(canvas, recipe, 0);
 ```
 
-The final argument is loop phase in [0, 1). Keep seed fixed while animating. Use a slow cycle, stop offscreen and hold phase zero for reduced motion. Set structure, glow and grain from 0 to 100. Pass a custom seven-color array as colors when necessary. The order is oxide red, tangerine, warm paper, pale ice, sky, deep blue and lilac.
+The final argument is loop phase in [0, 1). Keep seed fixed while animating. Use a slow cycle, stop offscreen and hold phase zero for reduced motion. The numeric IDs below select drawing recipes. The gallery has its own display order. Signature is a starting point for new forms. Set structure, glow and grain from 0 to 100. Pass a custom seven-color array as colors when necessary. The order is oxide red, tangerine, warm paper, pale ice, sky, deep blue and lilac.
 
 ## Shape grammar
 
@@ -39,7 +39,8 @@ The final argument is loop phase in [0, 1). Keep seed fixed while animating. Use
 - **0 Prism** builds two offset prints of a horizontally sliced hexagonal annulus. Keep the inner aperture open. Let the pale duplicate slip out at the sides. Preserve the transition from oxide through paper to blue.
 - **1 Halo** builds a filled disk with an off-axis blue well, compressed ivory and orange edge bands, and a faint diffuse outer field. Keep a broad interior. Core radius and origin can drift independently.
 - **2 Flare** draws tapered rays around a missing lower wedge. Preserve the warm star at the apex, cool tips and soft violet middle. Change ray density with structure.
-- **3 Veil** turns the print into two opposed vertical facets around a diamond opening. **4 Bloom** softens Flare into six broad lobes at the default structure.
+- **3 Flux** draws two fans of curved lines through one bright point. Draw the warm fan above and the cool fan below. Reduce the number of strokes at icon sizes to keep the edges distinct.
+- **4 Bloom** draws six rounded petals at the default structure. Keep the warm center visible between the cool tips.
 - For another relative, change the silhouette or cutting rule first. Keep a single clear mass, a dark field and one high-value light source. Avoid thin glowing outlines, tangled orbital lines and stock neon glows.
 
 ## Finish and compare

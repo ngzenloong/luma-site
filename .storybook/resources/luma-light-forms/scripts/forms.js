@@ -11,7 +11,7 @@
     Ember: ['#9e180e','#ff5927','#fff1c1','#feb579','#e15832','#75152b','#fca99b'],
     Silver:['#525354','#b8b9ba','#fcfcf8','#d1d3d6','#91969b','#35393e','#bdc7d4']
   };
-  const forms = ['Prism','Halo','Flare','Veil','Bloom'];
+  const forms = ['Prism','Halo','Flare','Flux','Bloom'];
   const initial = {form:0, palette:'Solar', seed:241, structure:54, glow:54, grain:22};
   function random(seed) {
     let x=(seed ^ 0xd9b4ec5)>>>0;
@@ -160,31 +160,25 @@
     c.beginPath();c.moveTo(0,.042);c.lineTo(-1.4*sin(gap),1.4*cos(gap));c.lineTo(1.4*sin(gap),1.4*cos(gap));c.closePath();c.fillStyle=back;c.fill();
   }
 
-  function veil(c,p,t,k,g,R){
-    const n=2*round(14+16*k), gap=1.55/n, phase=R()*TAU;
-    const drift=.037*sin(t+phase);
-    const colors=gradient(c.createLinearGradient(-.78,0,.78,0),[
-      [0,tone(p[5],.6)],[.18,p[4]],[.34,p[3]],[.5,p[2]],[.67,mix(p[2],p[1],.55)],[.84,p[1]],[1,tone(p[0],.72)]
-    ]);
-    for(let i=0;i<n;i++){
-      const x=(i-(n-1)/2)*gap, d=abs(x)/.775;
-      const outer=.85*(1-.72*d), inner=.52*(1-d)**2.25;
-      const bend=.105*sin(d*3.4+drift*4), shift=(x>0?1:-1)*(.093+bend*.38);
-      for(const sign of [-1,1]){
-        const h=outer-inner;
-        const y=sign===1?inner:-outer;
-        c.fillStyle='#ebe5e1';
-        c.globalAlpha=.38+.45*d;
-        c.fillRect(x-gap*.32,y+shift,gap*.64,h);
-        c.fillStyle=colors;
-        c.globalAlpha=.97;
-        c.fillRect(x-gap*.32,y-shift*.6,gap*.64,h);
-        c.fillStyle=colors;
-        c.globalAlpha=.33;
-        c.fillRect(x-gap*.32,y+shift,gap*.64,h);
+  function flux(c,p,t,k,g,R) {
+    const diameter=min(c.canvas.width,c.canvas.height);
+    const n=min(round(10+20*k),max(4,Math.floor(diameter*.2)));
+    const drift=.035*sin(t+R()*TAU);
+    for(const sign of [-1,1]){
+      c.strokeStyle=gradient(c.createLinearGradient(0,0,0,sign*.75),[
+        [0,'#fffbed'],[.26,sign>0?p[3]:mix(p[1],p[2],.6)],
+        [.75,sign>0?p[4]:p[1]],[1,sign>0?p[5]:p[0]]
+      ]);
+      c.lineWidth=max(.02,.352/n);
+      for(let i=-n;i<=n;i++){
+        const u=i/n,x=.69*u,y=sign*(.76-.22*u*u);
+        c.beginPath();
+        c.moveTo(.05*u,0);
+        c.bezierCurveTo(-.14*u+drift,sign*.3,x*.93,y*.82,x,y);
+        c.stroke();
       }
     }
-    c.globalAlpha=1;
+    disk(c,0,0,.47,[[0,'#fff'],[.14,p[2]],[.38,p[2]+'8c'],[1,p[1]+'00']]);
   }
 
   function bloom(c,p,t,k,g,R){
@@ -271,7 +265,7 @@
     lc.save();
     lc.fillStyle=back; lc.fillRect(0,0,w,h);
       lc.translate(w/2,h/2);lc.scale(scale,scale);
-      [prism,halo,flare,veil,bloom,signature][s.form](lc,p,t,k,g,R);
+      [prism,halo,flare,flux,bloom,signature][s.form](lc,p,t,k,g,R);
     lc.restore();
     c.save();
     c.fillStyle=back;c.fillRect(0,0,w,h);

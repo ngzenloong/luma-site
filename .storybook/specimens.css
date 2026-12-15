@@ -63,6 +63,7 @@
   }
 }
 .kit-motion {
+  padding-block: min(12svh, var(--space-16));
   display: grid;
   justify-items: start;
   gap: var(--space-8);
@@ -99,9 +100,6 @@
 }
 .kit[data-section] .kit-heading {
   margin-block-end: var(--space-6);
-}
-.kit-motion {
-  padding-block: min(12svh, var(--space-16));
 }
 .kit-motion-copy {
   max-inline-size: var(--measure-headline);

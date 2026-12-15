@@ -38,9 +38,6 @@
   align-content: start;
   gap: var(--space-1);
 }
-.editor-grid select {
-  display: none;
-}
 .edit-fields {
   display: grid;
   gap: var(--space-6);
@@ -49,6 +46,7 @@
   min-width: 0;
 }
 .editor-grid select {
+  display: none;
   width: 100%;
   min-width: 0;
   background: var(--panel);
