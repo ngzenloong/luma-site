@@ -125,7 +125,6 @@
 }
 .entry [data-ui='file'] {
   width: calc(100% - var(--entry-indent, var(--message-indent)));
-  justify-content: flex-start;
 }
 .brief-bubble,
 .entry[data-speaker='brief'],

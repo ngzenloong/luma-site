@@ -245,10 +245,8 @@
 .brand-signature {
   grid-column: 2;
   grid-row: 1;
-  text-align: center;
-  font: var(--title-weight)
-    clamp(var(--type-display-max), 9vw, var(--type-study-title))/var(--leading-title) var(--display);
-  letter-spacing: var(--tracking-display);
+  display: flex;
+  justify-content: center;
 }
 @media (max-width: 720px) {
   .brand-voices,

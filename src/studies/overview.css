@@ -24,10 +24,6 @@
 .system-lights figcaption {
   color: var(--silver);
 }
-.system-overview .brand-type {
-  color: var(--ink);
-  font-size: clamp(var(--type-display-sm), 5vw, var(--type-display-max));
-}
 .system-intro {
   margin-block-start: clamp(var(--space-8), 7vh, var(--space-16));
   display: grid;

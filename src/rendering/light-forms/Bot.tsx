@@ -5,11 +5,10 @@ import { followLight } from './light-motion';
 import type { AgentId } from '../../demo/gallery';
 import './bot.css';
 
-type BotProps = {
-  agent: AgentId;
-  size: 'rail' | 'participant' | 'message' | 'choice' | 'summary' | 'task' | 'speaker';
-  active?: boolean;
-};
+type BotProps = { agent: AgentId } & (
+  | { size: 'rail' | 'message' | 'choice' | 'summary' | 'task'; active?: never }
+  | { size: 'participant' | 'speaker'; active?: boolean }
+);
 
 export function Bot(props: BotProps) {
   return <LightIcon key={props.agent} {...props} />;

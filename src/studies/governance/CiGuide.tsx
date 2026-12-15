@@ -50,8 +50,9 @@ export function CiGuide() {
               System tests <code>npm test</code>
             </dt>
             <dd>
-              Tests cover design tokens, shared controls, touch targets, copy limits, conflicting
-              edits, conversation timing, scroll positions and rendering at rest.
+              Tests flag page styles that reach into protected component selectors or write private
+              sizing variables. They also reject single-option radio controls in story definitions
+              and check copy, scrolling and playback.
             </dd>
           </div>
           <div>
@@ -93,8 +94,9 @@ export function CiGuide() {
           <div>
             <dt>System parity</dt>
             <dd>
-              Open every story, follow internal links and compare shared controls, typography,
-              colors and motion with the site. Check the skill links and downloads.
+              Open every story and check its links. Compare live controls at different widths.
+              Switch the external link from text to icon and back without a reload. Verify its
+              accessible name, destination, available controls and generated code.
             </dd>
           </div>
           <div>

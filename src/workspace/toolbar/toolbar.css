@@ -30,8 +30,7 @@
   padding-inline-end: var(--space-3);
   border-inline-end: var(--stroke-size) solid var(--ui-border);
   color: var(--ink);
-  font: var(--weight-regular) var(--type-wordmark-sm)/1 var(--display);
-  letter-spacing: var(--tracking-wordmark);
+  display: flex;
 }
 .window-project {
   min-width: 0;

@@ -28,7 +28,7 @@ export function Toolbar(props: ToolbarProps) {
         ) : (
           <>
             <span className="window-brand">
-              <BrandText animate />
+              <BrandText variant="toolbar" animate />
             </span>
             <h2 className="window-project">
               <Icon name="folder" size="md" />

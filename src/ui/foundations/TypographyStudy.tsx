@@ -9,9 +9,7 @@ export function TypographyStudy() {
     <div className="visual-study">
       <section className="type-opening" aria-label="Landing typography specimen">
         <div className="type-hero">
-          <span className="type-wordmark">
-            <BrandText />
-          </span>
+          <BrandText />
           <h2 className="opening-headline">
             <CopyEmphasis>{copy.hero.first + ' ' + copy.hero.second}</CopyEmphasis>
           </h2>
@@ -62,7 +60,7 @@ export function TypographyStudy() {
             <dt>
               Wordmark <small>Rationalist Regular · 400</small>
             </dt>
-            <dd className="type-wordmark">
+            <dd>
               <BrandText />
             </dd>
           </div>

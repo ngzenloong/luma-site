@@ -74,12 +74,6 @@
 .code-review strong {
   color: var(--ink);
 }
-.terminal-dock .preview-terminal[data-docked] {
-  flex: none;
-  min-height: 0;
-  height: clamp(var(--terminal-dock-min), 37%, var(--terminal-dock-max));
-  border-top: var(--stroke);
-}
 .terminal-task {
   display: flex;
   align-items: center;

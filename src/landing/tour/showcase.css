@@ -288,14 +288,6 @@ html:has(.site-header) {
   transition-duration: var(--copy-fade);
   pointer-events: none;
 }
-.platforms button {
-  transition:
-    color var(--control-time) var(--control-ease),
-    opacity var(--press-time) var(--ease);
-}
-.platforms button[data-pressed] {
-  opacity: var(--opacity-platform-pressed);
-}
 @media (prefers-reduced-motion: no-preference) {
   .showcase[data-first-entry] .entry-row :is(.platforms button, .reel-caption, .reel-window) {
     animation: intro-option var(--copy-entry) var(--ease)

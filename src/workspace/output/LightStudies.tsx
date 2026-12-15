@@ -49,7 +49,7 @@ export function LightStudies({ artwork, onChange, plan, live, gesture, select }:
       }}
     >
       <div className="study-header">
-        <BrandText />
+        <BrandText variant="gallery" />
       </div>
       <div
         className="study-art"

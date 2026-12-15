@@ -83,7 +83,7 @@ export const Overview: StoryObj<typeof meta> = {
     <main className="kit system-overview">
       <header>
         <h1>
-          <BrandText animate /> Design system
+          <BrandText variant="masthead" animate /> Design system
         </h1>
         <div className="kit-line">
           <Link {...storyLink('site--tour')} label="View landing page" />

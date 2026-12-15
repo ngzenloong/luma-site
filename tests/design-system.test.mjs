@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import ts from 'typescript';
 import { literalToken, milliseconds, pixels } from '../src/ui/foundations/css-values.ts';
 import { literalLength, misplacedSize } from '../src/ui/foundations/style-rules.ts';
@@ -22,25 +22,46 @@ function walk(node, visit) {
   ts.forEachChild(node, (child) => walk(child, visit));
 }
 
+// The owning component may style its slots. Consumers only get its public props.
+const controlSheets = new Map([
+  ['btn', 'src/ui/button/button.css'],
+  ['icon-button', 'src/ui/button/button.css'],
+  ['choice', 'src/ui/button/choice-button.css'],
+  ['field', 'src/ui/field/field.css'],
+  ['link', 'src/ui/link/link.css'],
+  ['slider', 'src/ui/slider/slider.css'],
+  ['status', 'src/ui/status/status.css'],
+  ['view-switcher', 'src/ui/view-switcher/view-switcher.css'],
+  ['mini-row', 'src/workspace/tools/tool-row.css'],
+]);
+
 test('shared controls own their appearance across site, app and component previews', () => {
+  const owners = new Set([...controlSheets.values(), 'src/rendering/light-forms/bot.css']);
   for (const [file, css] of styles) {
+    for (const [, slot] of css.matchAll(/\[\s*data-ui\s*=\s*['"]?([\w-]+)/g)) {
+      const owner = controlSheets.get(slot);
+      if (owner) assert.equal(file, owner, file + ' styles ' + slot + ' outside ' + owner);
+    }
+    if (!owners.has(file))
+      assert.doesNotMatch(
+        css,
+        /\[\s*data-(?:variant|align|size|icon-size|tone|density|service-status)(?=[\s=\]])/,
+        file,
+      );
     if (file !== 'src/ui/button/button.css')
       assert.doesNotMatch(
         css,
-        /\[data-ui=['"](?:icon-button|btn)['"]\]|\[data-service-status\b|--(?:icon-button-width|icon-button-height|button-height|button-pad)\s*:/,
+        /\[\s*data-service-status\b|--(?:control-icon-size|icon-button-width|icon-button-height|button-height|button-pad|button-border)\s*:/,
         file,
       );
-    if (file !== 'src/ui/link/link.css') assert.doesNotMatch(css, /\[data-ui=['"]link['"]\]/, file);
+    if (file !== 'src/ui/icon.css')
+      assert.doesNotMatch(css, /\[\s*data-(?:glyph|icon)(?=[\s=\]])|--glyph-size\s*:/, file);
+    if (file !== 'src/ui/wordmark.css')
+      assert.doesNotMatch(css, /\.brand-(?:type|period)\b|\[\s*data-wordmark\b/, file);
     if (file !== 'src/ui/control-label.css')
       assert.doesNotMatch(css, /\[data-control-label\]|\.control-label-(?:run|baseline)\b/, file);
-    if (!['src/ui/button/button.css', 'src/landing/tour/chapter-menu.css'].includes(file))
-      assert.doesNotMatch(css, /--control-icon-size\s*:/, file);
     if (file !== 'src/ui/field/field.css')
-      assert.doesNotMatch(css, /\[data-ui=['"]field['"]\]|\[data-field-frame\b/, file);
-    if (file !== 'src/ui/view-switcher/view-switcher.css')
-      assert.doesNotMatch(css, /\[data-ui=['"]view-switcher['"]\]/, file);
-    if (file !== 'src/ui/button/choice-button.css')
-      assert.doesNotMatch(css, /\[data-ui=['"]choice['"]\]/, file);
+      assert.doesNotMatch(css, /\[\s*data-field-frame\b/, file);
     if (file === 'src/workspace/modal.css') assert.doesNotMatch(css, /\btextarea\b/, file);
     if (file === 'src/content/editor/editor.css')
       assert.doesNotMatch(css, /\.editor-grid\s+nav\s+(?:button|\[aria-pressed\b)/, file);
@@ -54,8 +75,7 @@ test('shared controls own their appearance across site, app and component previe
         /\.(?:window-bar|window-actions|playhead|playback-control|window-brand)\b/,
         file,
       );
-    if (file !== 'src/ui/status/status.css')
-      assert.doesNotMatch(css, /\.status-spinner\b|\[data-ui=['"]status['"]\]/, file);
+    if (file !== 'src/ui/status/status.css') assert.doesNotMatch(css, /\.status-spinner\b/, file);
     if (file === '.storybook/specimens.css')
       assert.doesNotMatch(
         css,
@@ -63,6 +83,31 @@ test('shared controls own their appearance across site, app and component previe
         file,
       );
     if (file !== foundations + 'globals.css') assert.doesNotMatch(css, /!important\b/, file);
+  }
+});
+
+test('Storybook radio controls offer at least two distinct choices', () => {
+  for (const script of scripts.filter(({ fileName }) => /\.stories\.tsx?$/.test(fileName))) {
+    walk(script, (node) => {
+      if (!ts.isObjectLiteralExpression(node)) return;
+      const props = node.properties.filter(ts.isPropertyAssignment);
+      const value = (name) => props.find((p) => p.name.text === name)?.initializer;
+      const control = value('control');
+      const options = value('options');
+      if (!control || !options || !ts.isArrayLiteralExpression(options)) return;
+      const type = ts.isObjectLiteralExpression(control)
+        ? control.properties.find((p) => ts.isPropertyAssignment(p) && p.name.text === 'type')
+            ?.initializer
+        : control;
+      if (!['radio', 'inline-radio'].includes(type?.text)) return;
+      if (options.elements.some(ts.isSpreadElement)) return;
+      const choices = new Set(options.elements.map((item) => item.text ?? item.getText(script)));
+      const { line } = script.getLineAndCharacterOfPosition(options.getStart(script));
+      assert.ok(
+        choices.size > 1,
+        script.fileName + ':' + (line + 1) + ' needs a second option or a fixed prop',
+      );
+    });
   }
 });
 
@@ -159,7 +204,7 @@ test('shared CSS variables resolve to a token, local value or a runtime property
 
 test('shared UI components do not take consumer class or style overrides', () => {
   const controls =
-    /^(?:Button|Link|ChoiceButton|IconButton|PressButton|ViewSwitcher|Field|Form|Icon|IconSwap|Toolbar|ControlLabel|Bot|Status)$/;
+    /^(?:Button|Link|ChoiceButton|IconButton|PressButton|ViewSwitcher|Field|Form|Icon|IconSwap|Toolbar|ControlLabel|Bot|Status|Wordmark|BrandText|Slider|ToolRow)$/;
   for (const script of scripts.filter((file) => file.fileName.endsWith('.tsx'))) {
     const names = new Map();
     for (const declaration of script.statements.filter(ts.isImportDeclaration)) {
@@ -184,7 +229,25 @@ test('shared UI components do not take consumer class or style overrides', () =>
         if (!ts.isJsxAttribute(prop) || !ts.isIdentifier(prop.name)) continue;
         const name = prop.name.text;
         const location = script.fileName + ' <' + node.tagName.text + '> ' + name;
+        if (name === 'data-ui' && prop.initializer) {
+          const slot = ts.isJsxExpression(prop.initializer)
+            ? prop.initializer.expression
+            : prop.initializer;
+          const owner = slot && ts.isStringLiteralLike(slot) && controlSheets.get(slot.text);
+          if (owner)
+            assert.equal(
+              dirname(script.fileName),
+              dirname(owner),
+              location + ' reuses a private slot',
+            );
+        }
         if (exported) {
+          if (exported !== 'PressButton' && exported !== 'Form')
+            assert.doesNotMatch(
+              name,
+              /^data-(?:ui|variant|align|size|icon-size|tone|density|service-status|wordmark|glyph)$/,
+              location + ' bypasses the component API',
+            );
           assert.ok(!['className', 'style', 'render'].includes(name), location);
           if (
             (exported === 'Icon' || exported === 'IconSwap') &&

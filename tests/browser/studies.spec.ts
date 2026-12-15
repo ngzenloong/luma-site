@@ -194,6 +194,11 @@ test('Link examples navigate and download without changing the control type', as
 });
 test('Governance connects a spacing proposal to the enforced token rule', async ({ page }) => {
   await page.goto(story('governance--review'));
+  await page.getByRole('button', { name: 'Variants', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Switch link variants' })).toHaveAttribute(
+    'href',
+    /components-link--external$/,
+  );
   await page.getByRole('button', { name: 'Lint', exact: true }).click();
   await expect(page.getByText(/Oxlint catches/)).toBeVisible();
   await page.getByRole('button', { name: 'Spacing', exact: true }).click();

@@ -26,11 +26,6 @@
   align-self: flex-start;
   min-block-size: var(--compact-row-height);
 }
-.study-header .brand-type {
-  font: var(--weight-medium) clamp(var(--type-lead-lg), 4.8cqi, var(--type-title-mobile-max))/1
-    var(--display);
-  letter-spacing: var(--tracking-gallery);
-}
 .study-art {
   position: relative;
   margin-block: var(--study-overlap) 0;

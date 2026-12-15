@@ -1,13 +1,32 @@
 .brand {
   display: flex;
   align-items: center;
-  font: var(--weight-regular) var(--wordmark-size)/1 var(--display);
-  letter-spacing: var(--tracking-wordmark);
   min-height: var(--target-touch);
   color: var(--white);
 }
 .brand-type {
   white-space: nowrap;
+  font: var(--weight-regular) var(--wordmark-size)/1 var(--display);
+  letter-spacing: var(--tracking-wordmark);
+}
+.brand-type[data-wordmark='toolbar'] {
+  font-size: var(--type-wordmark-sm);
+}
+.brand-type[data-wordmark='gallery'] {
+  font: var(--weight-medium) clamp(var(--type-lead-lg), 4.8cqi, var(--type-title-mobile-max))/1
+    var(--display);
+  letter-spacing: var(--tracking-gallery);
+}
+.brand-type[data-wordmark='masthead'] {
+  color: var(--ink);
+  font: var(--title-weight)
+    clamp(var(--type-display-sm), 5vw, var(--type-display-max))/var(--leading-title) var(--display);
+  letter-spacing: var(--tracking-display);
+}
+.brand-type[data-wordmark='signature'] {
+  font: var(--title-weight)
+    clamp(var(--type-display-max), 9vw, var(--type-study-title))/var(--leading-title) var(--display);
+  letter-spacing: var(--tracking-display);
 }
 .brand-type[data-blink] .brand-period {
   animation: luma-period var(--period-time) steps(1, end) infinite;

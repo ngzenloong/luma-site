@@ -56,11 +56,11 @@ export function Faces({
           data-active={active === a.id}
           onPress={() => select(a.id)}
         >
-          <Bot
-            agent={a.id}
-            size={hero ? 'rail' : 'participant'}
-            active={!hero && active === a.id}
-          />
+          {hero ? (
+            <Bot agent={a.id} size="rail" />
+          ) : (
+            <Bot agent={a.id} size="participant" active={active === a.id} />
+          )}
           {hero && (
             <>
               <span className="crew-label">

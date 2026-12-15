@@ -61,6 +61,12 @@
 .platforms button {
   min-height: var(--summary-height);
   gap: var(--space-icon);
+  transition:
+    color var(--control-time) var(--control-ease),
+    opacity var(--press-time) var(--ease);
+}
+.platforms button[data-pressed] {
+  opacity: var(--opacity-platform-pressed);
 }
 .platforms button:is([data-hovered], [data-focus-visible], [aria-pressed='true']) {
   color: var(--ink);
@@ -69,7 +75,7 @@
 .platforms .control-label {
   line-height: 1;
 }
-.platforms svg {
+[data-platform-mark] {
   display: block;
   flex: none;
   max-width: none;
@@ -78,16 +84,16 @@
   height: var(--platform-web);
   translate: 0 var(--platform-baseline);
 }
-.platforms [data-platform='Terminal'] svg {
+[data-platform-mark='Terminal'] {
   width: var(--platform-terminal);
   height: var(--platform-terminal);
 }
-.platforms [data-platform='macOS'] svg {
+[data-platform-mark='macOS'] {
   width: var(--platform-apple);
   height: var(--platform-apple);
   translate: 0 var(--platform-apple-baseline);
 }
-.platforms [data-platform='GitHub'] svg {
+[data-platform-mark='GitHub'] {
   width: var(--platform-github);
   height: var(--platform-github);
   translate: 0 var(--platform-github-baseline);

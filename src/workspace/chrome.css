@@ -39,7 +39,7 @@ summary:where([data-workspace-action]) {
 }
 .activity-feed {
   display: grid;
-  gap: calc(1.5 * var(--space-1));
+  gap: var(--space-3);
   color: var(--ui-dim);
   font-size: var(--ui-small);
 }
@@ -69,6 +69,7 @@ summary:where([data-workspace-action]) {
 }
 [data-ui='file'] {
   display: flex;
+  justify-content: flex-start;
   align-items: center;
   gap: calc(1.5 * var(--space-1));
   padding: 0 calc(2.5 * var(--space-1));
