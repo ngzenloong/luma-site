@@ -18,33 +18,26 @@ const meta = {
   },
   parameters: { controls: { include: ['label', 'value', 'multiline', 'error', 'isDisabled'] } },
   decorators: [
-    (Story, { name, parameters }) => (
-      <Specimen
-        section="Components"
-        title={name + ' field'}
-        note={parameters.note}
-        related={['Try the copy editor', 'content--editor']}
-      >
-        <div className="kit-example">
-          <Story />
-        </div>
-      </Specimen>
-    ),
+    function ControlledExample(Story, { args, name, parameters }) {
+      const [, update] = useArgs();
+      const onChange = (value: string) => {
+        args.onChange(value);
+        if (parameters.requiredMessage)
+          update({ value, error: value.trim() ? '' : parameters.requiredMessage });
+        else update({ value });
+      };
+      return (
+        <Specimen
+          section="Components"
+          title={name + ' field'}
+          note={parameters.note}
+          related={['Try the copy editor', 'content--editor']}
+        >
+          <div className="kit-example">{Story({ args: { ...args, onChange } })}</div>
+        </Specimen>
+      );
+    },
   ],
-  render: function Render(args, { parameters }) {
-    const [, update] = useArgs();
-    return (
-      <Field
-        {...args}
-        onChange={(value) => {
-          args.onChange(value);
-          if (parameters.requiredMessage)
-            update({ value, error: value.trim() ? '' : parameters.requiredMessage });
-          else update({ value });
-        }}
-      />
-    );
-  },
 } satisfies Meta<typeof Field>;
 export default meta;
 type Story = StoryObj<typeof Field>;

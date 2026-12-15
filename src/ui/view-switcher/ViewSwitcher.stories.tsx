@@ -17,29 +17,24 @@ const meta = {
     isDisabled: { control: 'boolean' },
   },
   decorators: [
-    (Story, { name, parameters }) => (
-      <Specimen
-        section="Components"
-        title={name}
-        note={parameters.note}
-        related={parameters.related}
-      >
-        <Story />
-      </Specimen>
-    ),
+    function ControlledExample(Story, { args, name, parameters }) {
+      const [, update] = useArgs();
+      const onSelect = (selected: string, index: number) => {
+        args.onSelect(selected, index);
+        update({ selected });
+      };
+      return (
+        <Specimen
+          section="Components"
+          title={name}
+          note={parameters.note}
+          related={parameters.related}
+        >
+          {Story({ args: { ...args, onSelect } })}
+        </Specimen>
+      );
+    },
   ],
-  render: function Render(args) {
-    const [, update] = useArgs();
-    return (
-      <ViewSwitcher
-        {...args}
-        onSelect={(selected, index) => {
-          args.onSelect(selected, index);
-          update({ selected });
-        }}
-      />
-    );
-  },
 } satisfies Meta<typeof ViewSwitcher<string>>;
 export default meta;
 

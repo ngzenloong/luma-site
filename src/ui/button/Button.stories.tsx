@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState, type ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
+import { useState } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 import { Button } from './Button';
 import { Specimen } from '../../../.storybook/Specimen';
@@ -15,38 +16,33 @@ const meta = {
     isDisabled: { control: 'boolean' },
     serviceStatus: { control: 'inline-radio', options: ['running', 'offline'] },
   },
-  render: function PressExample(args) {
-    const [last, setLast] = useState({ count: 0, input: '' });
-    return (
-      <div className="kit-line">
-        <Button
-          {...args}
-          onPress={(event) => {
-            args.onPress?.(event);
-            setLast(({ count }) => ({ count: count + 1, input: event.pointerType }));
-          }}
-        />
-        <output className="kit-meta">
-          {last.count
-            ? 'onPress · ' + last.input + ' · ' + last.count
-            : 'Try a click or the Enter key.'}
-        </output>
-      </div>
-    );
-  },
   decorators: [
-    (Story, { name, parameters }) => (
-      <Specimen
-        section="Components"
-        title={name + ' button'}
-        note={parameters.note}
-        related={parameters.related}
-      >
-        <div className="kit-example">
-          <Story />
-        </div>
-      </Specimen>
-    ),
+    function PressExample(Story, { args, name, parameters }) {
+      const [last, setLast] = useState({ count: 0, input: '' });
+      const onPress: ComponentProps<typeof Button>['onPress'] = (event) => {
+        args.onPress?.(event);
+        setLast(({ count }) => ({ count: count + 1, input: event.pointerType }));
+      };
+      return (
+        <Specimen
+          section="Components"
+          title={name + ' button'}
+          note={parameters.note}
+          related={parameters.related}
+        >
+          <div className="kit-example">
+            <div className="kit-line">
+              {Story({ args: { ...args, onPress } })}
+              <output className="kit-meta">
+                {last.count
+                  ? 'onPress · ' + last.input + ' · ' + last.count
+                  : 'Try a click or the Enter key.'}
+              </output>
+            </div>
+          </div>
+        </Specimen>
+      );
+    },
   ],
 } satisfies Meta<typeof Button>;
 

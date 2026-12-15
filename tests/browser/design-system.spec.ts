@@ -104,6 +104,25 @@ for (const updated of [true, false]) {
   );
 }
 
+test('button feedback records input without putting the demo counter in the code sample', async ({
+  page,
+}) => {
+  await page.goto('/storybook/?path=/story/components-button--primary');
+  const story = page.frameLocator('#storybook-preview-iframe');
+  const button = story.getByRole('button', { name: 'Approve changes' });
+  await button.click();
+  await expect(story.getByRole('status')).toContainText('mouse · 1');
+  await button.press('Enter');
+  await expect(story.getByRole('status')).toContainText('keyboard · 2');
+  await page.getByRole('tab', { name: 'Code', exact: true }).click();
+  const code = page.getByRole('tabpanel');
+  await expect(code).toContainText('label="Approve changes"');
+  await expect(code).toContainText('onPress=');
+  await expect(code).not.toContainText('<output');
+  await page.getByRole('tab', { name: /^Actions/ }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('onPress');
+});
+
 test('Link stories bind real props to controls, preview, code and press events', async ({
   page,
 }) => {
