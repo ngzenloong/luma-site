@@ -16,7 +16,6 @@ type Props = {
 export function TypeEntry({ lines, children, active, emphasize, morphFrom, delay = 0 }: Props) {
   const text = useRef<HTMLSpanElement>(null);
   const trail = useRef<HTMLSpanElement>(null);
-  const animation = useRef<ReturnType<typeof revealText>>(undefined);
   const chunks = lines ?? [children ?? ''];
   const content = chunks.join('\n');
   useLayoutEffect(() => {
@@ -25,8 +24,6 @@ export function TypeEntry({ lines, children, active, emphasize, morphFrom, delay
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     const pending = !source.hasAttribute('data-ready');
     if (active === false) return;
-    animation.current?.stop();
-    animation.current = undefined;
     const fallback = pending && !morphFrom && visibleFallback(source);
     if (fallback) {
       const settle = () => source.setAttribute('data-ready', '');
@@ -34,21 +31,21 @@ export function TypeEntry({ lines, children, active, emphasize, morphFrom, delay
       else fallback.finished.then(settle, () => {});
       return;
     }
+    let finish: (() => void) | undefined;
     let observer: IntersectionObserver | undefined;
     const unwatch = () => {
       observer?.disconnect();
       delete source.dataset.waiting;
     };
     const stop = () => {
-      animation.current?.stop();
-      animation.current = undefined;
+      finish?.();
       if (pending) source.setAttribute('data-ready', '');
       unwatch();
     };
     const show = () => {
-      if (preference.matches) return;
       if (pending) source.setAttribute('data-ready', '');
-      animation.current = morphFrom
+      if (preference.matches || document.hidden) return;
+      finish = morphFrom
         ? morphTitle(source, cursor, morphFrom)
         : revealText(source, cursor, delay);
     };
@@ -71,7 +68,7 @@ export function TypeEntry({ lines, children, active, emphasize, morphFrom, delay
     }
     preference.addEventListener('change', stop);
     return () => {
-      animation.current?.freeze();
+      finish?.();
       unwatch();
       preference.removeEventListener('change', stop);
     };

@@ -6,6 +6,7 @@ import {
   completion,
   type ChapterKey,
 } from '../../src/demo/chapters';
+import copy from '../../src/content/landing.json' with { type: 'json' };
 import { chapterStop } from '../../src/landing/tour/stage';
 
 test.use({ reducedMotion: 'no-preference', viewport: { width: 1440, height: 900 } });
@@ -310,6 +311,41 @@ function titleSequence(page: Page) {
     return { counts, entries };
   });
 }
+
+test('leaving the window settles chapter text before another frame can run', async ({ page }) => {
+  await open(page, 'plan');
+  const guide = page.locator('.chapter-guide');
+  const result = await guide.evaluate(async (root) => {
+    // Inspect the same turn as the interruption. Waiting for visibility would
+    // also pass if the animation eventually finished after the visitor returned.
+    const entry = new Promise<HTMLElement>((resolve) => {
+      const observer = new MutationObserver(() => {
+        const row = root.querySelector<HTMLElement>('[data-expanded=true]');
+        if (!row?.querySelector('[aria-controls=guide-build] [data-moving]')) return;
+        observer.disconnect();
+        resolve(row);
+      });
+      observer.observe(root, { childList: true, subtree: true });
+    });
+    document.querySelector<HTMLAnchorElement>('header a[href="#build"]')!.click();
+    const row = await entry;
+    window.dispatchEvent(new Event('blur'));
+    return {
+      clipped: getComputedStyle(row.querySelector('.reveal-source')!).clipPath,
+      temporaryLetters: root.querySelectorAll('[data-moving] i').length,
+      description: row.querySelector('p')?.textContent,
+    };
+  });
+  expect(result).toEqual({
+    clipped: 'none',
+    temporaryLetters: 0,
+    description: copy.features.cloud.description,
+  });
+  await settled(page, 'cloud');
+  await expect(guide.locator('[aria-expanded=true]')).toHaveAccessibleName(
+    copy.features.cloud.heading,
+  );
+});
 
 test('switching chapters fades the outgoing letters at their current brightness', async ({
   page,

@@ -1,4 +1,4 @@
-import { measure } from './text-reveal';
+import { measure, watchTextInterruptions } from './text-reveal';
 import { power3Out, timeline } from '../../demo/rhythm';
 
 type Glyph = ReturnType<typeof measure>['glyphs'][number];
@@ -56,10 +56,11 @@ export function morphTitle(source: HTMLElement, trail: HTMLElement, from: Layout
     );
     return { a, b, slots };
   });
-  const events = new AbortController();
+  const events = watchTextInterruptions(stop);
   let request = 0;
   let start = performance.now();
   function stop() {
+    if (events.signal.aborted) return;
     cancelAnimationFrame(request);
     events.abort();
     active.delete(source);
@@ -140,14 +141,6 @@ export function morphTitle(source: HTMLElement, trail: HTMLElement, from: Layout
   trail.setAttribute('data-moving', '');
   trail.style.setProperty('--cursor-alpha', '0');
   const { signal } = events;
-  window.addEventListener('resize', stop, { signal });
-  window.addEventListener(
-    'keydown',
-    (event) => {
-      if (event.key === 'Tab') stop();
-    },
-    { signal },
-  );
   action?.addEventListener(
     'pointerdown',
     (event) => {
@@ -157,16 +150,14 @@ export function morphTitle(source: HTMLElement, trail: HTMLElement, from: Layout
       const resume = () => {
         window.removeEventListener('pointerup', resume);
         window.removeEventListener('pointercancel', resume);
-        window.removeEventListener('blur', resume);
         start += performance.now() - paused;
         request = requestAnimationFrame(render);
       };
       window.addEventListener('pointerup', resume, { signal });
       window.addEventListener('pointercancel', resume, { signal });
-      window.addEventListener('blur', resume, { signal });
     },
     { signal },
   );
   render();
-  return { stop, freeze: stop };
+  return stop;
 }
