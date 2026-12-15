@@ -41,7 +41,10 @@ async function checkAccessibility(page: Page) {
     const { violations } = await (
       window as typeof window & { axe: typeof import('axe-core') }
     ).axe.run(document, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+      runOnly: {
+        type: 'tag',
+        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
+      },
     });
     return violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)]);
   });
@@ -255,8 +258,14 @@ test('resizing between the page and pinned desktop keeps the plan in view', asyn
 });
 
 for (const [screen, path, selector] of [
+  ['the opening', '/', '.deck-title h1'],
   ['Plan conversation', '/#plan', '[data-layer=active] .chat-log [data-decision]'],
   ['the embedded gallery', '/#build', '.gallery-sheet .light-surface[data-ready=true]'],
+  [
+    'the design system overview',
+    '/storybook/iframe.html?id=overview--overview&viewMode=story',
+    '.system-overview',
+  ],
   [
     'the workbench diff',
     '/storybook/iframe.html?id=product-workbench--files&viewMode=story&globals=a11y.manual:!true',
@@ -270,3 +279,13 @@ for (const [screen, path, selector] of [
     await checkAccessibility(page);
   });
 }
+
+test('the phone reading view has usable targets and distinct chapter landmarks', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#build');
+  await page.getByRole('region', { name: 'Build workspace output' }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await checkAccessibility(page);
+});

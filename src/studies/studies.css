@@ -63,6 +63,19 @@
   align-items: center;
   margin-block: var(--space-4);
 }
+.form-paths {
+  width: 100%;
+  fill: none;
+  stroke: var(--silver);
+  stroke-width: var(--hair);
+}
+.drawing-source {
+  max-inline-size: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--type-body-sm)/var(--leading-body) var(--mono);
+  color: var(--silver);
+}
 .folio-package {
   margin-top: var(--space-10);
   overflow-wrap: anywhere;

@@ -1,5 +1,15 @@
 import { expect, test, type Locator } from '@playwright/test';
 
+const sections = [
+  'Brand',
+  'Experiences',
+  'Agent workflow',
+  'Governance',
+  'Foundations',
+  'Components',
+  'Patterns',
+];
+
 const preview = (id: string) => '/storybook/iframe.html?viewMode=story&id=' + id;
 
 test('every published story renders and its internal links resolve', async ({ page, request }) => {
@@ -36,24 +46,63 @@ test('every published story renders and its internal links resolve', async ({ pa
 });
 
 test('the overview opens first and links to each top-level section', async ({ page }) => {
+  // Storybook virtualizes rows below the viewport.
+  await page.setViewportSize({ width: 1440, height: 1650 });
   await page.goto('/storybook/');
   await expect(page).toHaveURL(/path=\/story\/overview--overview/);
+  for (const name of sections) {
+    await expect(page.getByRole('row', { name, exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  }
   const frame = page.frameLocator('#storybook-preview-iframe');
   const directory = frame.getByRole('navigation', { name: 'Design system' });
-  await expect(directory.getByRole('heading')).toHaveText([
-    'Brand',
-    'Foundations',
-    'Components',
-    'Patterns',
-    'Experiences',
-    'Skills',
-    'Governance',
-  ]);
+  await expect(directory.getByRole('heading')).toHaveText(sections);
   await directory.getByRole('link', { name: 'Link', exact: true }).click();
   await expect(page).toHaveURL(/components-link--external$/);
   await page.getByRole('link', { name: 'luma design system' }).click();
   await expect(directory).toBeVisible();
 });
+
+for (const updated of [true, false]) {
+  test(
+    updated
+      ? 'an old Storybook tab recovers the requested story after deployment'
+      : 'a missing module in the same build stays visible without a reload loop',
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 1650 });
+      let loads = 0;
+      await page.route('**/storybook/iframe.html*', async (route) => {
+        if (!route.request().isNavigationRequest()) return route.continue();
+        loads++;
+        if (!updated || loads > 1) return route.continue();
+        const response = await route.fetch();
+        // Give the open tab a different module URL without building Storybook twice.
+        const body = (await response.text()).replace(/(src="[^"]+\.js)"/g, '$1?previous"');
+        await route.fulfill({ response, body });
+      });
+      await page.route('**/storybook/assets/Field.stories-*.js', (route) =>
+        loads === 1 ? route.fulfill({ status: 404 }) : route.continue(),
+      );
+      const preview = page.frameLocator('#storybook-preview-iframe');
+      await page.goto('/storybook/?path=/story/overview--overview');
+      await expect(preview.getByRole('navigation', { name: 'Design system' })).toBeVisible();
+      await page.getByRole('row', { name: 'Text field', exact: true }).click();
+      await page.getByRole('row', { name: 'Single line', exact: true }).click();
+      await expect(page).toHaveURL(/components-text-field--labeled/);
+      if (updated) {
+        await expect(preview.getByRole('textbox', { name: 'Button label' })).toBeVisible();
+        expect(loads).toBe(2);
+      } else {
+        await expect(
+          preview.getByText(/Failed to fetch dynamically imported module/).first(),
+        ).toBeVisible();
+        expect(loads).toBe(1);
+      }
+    },
+  );
+}
 
 test('Link stories bind real props to controls, preview, code and press events', async ({
   page,
@@ -82,7 +131,9 @@ test('Link stories bind real props to controls, preview, code and press events',
     }[kind];
     await panel.locator('[name=label]').fill(label);
     await expect(link).toHaveText(label);
-    await panel.locator('[name=href]').fill(href);
+    const destination = panel.locator('[name=href]');
+    await destination.fill(href);
+    await destination.press('Tab');
     await expect(link).toHaveAttribute('href', href);
     await page.getByRole('tab', { name: 'Code', exact: true }).click();
     await expect(panel).toContainText('kind="' + kind + '"');
@@ -103,17 +154,8 @@ test('the catalog puts Overview first and groups examples by purpose', async ({ 
   const response = await request.get('/storybook/index.json');
   expect(response.ok()).toBe(true);
   const { entries }: { entries: Record<string, { title: string }> } = await response.json();
-  const sections = new Set(Object.values(entries).map(({ title }) => title.split('/')[0]));
-  expect([...sections]).toEqual([
-    'Overview',
-    'Brand',
-    'Foundations',
-    'Components',
-    'Patterns',
-    'Experiences',
-    'Skills',
-    'Governance',
-  ]);
+  const catalog = new Set(Object.values(entries).map(({ title }) => title.split('/')[0]));
+  expect([...catalog]).toEqual(['Overview', ...sections]);
   for (const id of ['identity', 'agent-signatures', 'studies', 'experience-design', 'rhythm']) {
     expect(entries['foundations-brand--' + id].title).toBe('Brand');
   }
@@ -125,7 +167,7 @@ test('the catalog puts Overview first and groups examples by purpose', async ({ 
   expect(entries['components-field--message'].title).toBe('Patterns/Input flows');
   expect(entries['product-workbench--team-chat'].title).toBe('Experiences/Workbench');
   expect(entries['site--tour'].title).toBe('Experiences/Landing page');
-  expect(entries['content--editor'].title).toBe('Experiences/Landing copy');
+  expect(entries['content--editor'].title).toBe('Agent workflow/Copy editor');
 });
 
 test('switching views keeps one selection per group by pointer and keyboard', async ({ page }) => {
@@ -170,12 +212,32 @@ test('plan answers share appearance and keep selection on pointer and keyboard i
   await expect.poll(() => appearance(selected)).toEqual(expected);
   await art.getByRole('button', { name: 'Prism' }).click();
   await expect(selected).toHaveText('Prism');
+  await expect(page.getByRole('figure')).toContainText('Prism');
+  await expect(page.locator('main pre')).toContainText('Open with Prism');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Space');
   await expect(selected).toHaveText('Flare');
   await expect(
     page.getByRole('group', { name: 'Motion' }).getByRole('button', { pressed: true }),
   ).toHaveText('Follow');
+  await page.getByRole('button', { name: 'Refract' }).click();
+  await expect(page.locator('main pre')).toContainText('Refract');
+  await expect(page.getByRole('figure')).toContainText('Drag sideways');
+});
+
+test('the same workspace draft follows a visitor between product and marketing actions', async ({
+  page,
+}) => {
+  await page.goto(preview('brand-surfaces--across-surfaces'));
+  const actions = page.getByRole('button', { name: 'Try luma' });
+  const dialog = page.getByRole('dialog');
+  const draft = dialog.getByRole('textbox', { name: 'Message the team' });
+  await actions.first().click();
+  await draft.fill('Keep this draft');
+  await page.keyboard.press('Escape');
+  await expect(actions.first()).toBeFocused();
+  await actions.last().click();
+  await expect(draft).toHaveValue('Keep this draft');
 });
 
 test('the labeled field exposes the editor validation state and can recover', async ({ page }) => {

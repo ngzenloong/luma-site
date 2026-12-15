@@ -95,18 +95,6 @@
     block-size: var(--compact-stage);
     translate: none;
   }
-  [data-route='plan'] {
-    --hue: var(--poster-plan);
-  }
-  [data-route='build'] {
-    --hue: var(--poster-build);
-  }
-  [data-route='refine'] {
-    --hue: var(--poster-refine);
-  }
-  [data-route='review'] {
-    --hue: var(--poster-review);
-  }
   @media (orientation: landscape) {
     .deck-slide .guide-copy {
       margin-block-end: clamp(var(--space-2xl), 4svh, var(--caption-gap-max));

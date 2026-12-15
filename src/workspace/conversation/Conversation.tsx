@@ -6,7 +6,7 @@ import { agents, script, lineFor, type Beat, type AgentId, type Panel } from '..
 import { choices, less, type Gallery, type Plan, type Decision } from '../../demo/plan';
 import type { FileId, FileView, GalleryFiles } from '../../demo/gallery-files';
 import { chapters, chapterIndex, type ChapterKey } from '../../demo/chapters';
-import { useDemoAction, useProject, useVisit, type ProjectMessage } from '../Project';
+import { demoButtons, useDemoAction, useProject, useVisit, type ProjectMessage } from '../Project';
 import type { Playback } from '../playback/useJourney';
 import { exchange } from '../../rendering/light-forms/light-motion';
 import { ScrollArea } from '../ScrollArea';
@@ -208,7 +208,7 @@ function MessageActions({
             label="Open preview"
             onPress={() => open('Gallery')}
           />
-          {demo && <Action {...demo} variant="ghost" size="inline" />}
+          {demo && <Action {...demo} {...demoButtons.reply} />}
         </div>
       );
     default:
@@ -218,14 +218,14 @@ function MessageActions({
 
 export function ActivityLine({ text }: { text: string }) {
   return (
-    <output className="agent-activity">
+    <span className="agent-activity">
       {text}
       <span className="thinking" aria-hidden="true">
         <i />
         <i />
         <i />
       </span>
-    </output>
+    </span>
   );
 }
 
@@ -289,10 +289,10 @@ function MessageLog({
         <small>{[message.target, message.mode, message.profile].filter(Boolean).join(' · ')}</small>
       </div>
       <Author by={message.by} />
-      {message.reply ? <output>{message.reply}</output> : <ActivityLine text="Reading" />}
-      {message.reply && message.id === 1 && demo && (
-        <Action {...demo} variant="ghost" size="inline" />
-      )}
+      <output aria-live="polite" aria-atomic="true">
+        {message.reply || <ActivityLine text="Reading" />}
+      </output>
+      {message.reply && message.id === 1 && demo && <Action {...demo} {...demoButtons.reply} />}
     </div>
   ));
 }
@@ -401,7 +401,10 @@ export function Conversation(props: Props) {
   return (
     <>
       {hero && <Faces active={active} selected={selected} select={choose} hero />}
-      <section className="collaboration-main" aria-label="Conversation">
+      <section
+        className="collaboration-main"
+        aria-label={chapters[lastStage].title + ' conversation'}
+      >
         <div className="discussion-header">
           <PressButton
             layout="inline"

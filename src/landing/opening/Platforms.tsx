@@ -3,7 +3,7 @@ import { timeline } from '../../demo/rhythm';
 import { useFadeValue } from '../../ui/useFadeValue';
 import { memo, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, PressButton } from '../../ui/button/Button';
-import { Navigation } from '../../workspace/Project';
+import { Navigation, useProject } from '../../workspace/Project';
 import { titleLayout } from '../type-entry/title-morph';
 import { TypeEntry } from '../type-entry/TypeEntry';
 import { PlatformMark } from './PlatformMark';
@@ -47,6 +47,7 @@ export const Platforms = memo(function Platforms({
   firstEntry,
 }: Pick<LandingCopy, 'hero'> & { visible: boolean; firstEntry: boolean }) {
   const { openDemo, covered } = useContext(Navigation);
+  const { held } = useProject();
   const [{ presented, origin }, setPresentation] = useState<{
     presented?: keyof typeof instructions;
     origin?: ReturnType<typeof titleLayout>;
@@ -220,7 +221,7 @@ export const Platforms = memo(function Platforms({
             );
           })}
         </div>
-        <BrandReel visible={visible} />
+        <BrandReel visible={visible && !covered && !held} />
       </div>
     </div>
   );

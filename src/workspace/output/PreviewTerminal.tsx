@@ -2,7 +2,7 @@ import { Form } from 'react-aria-components';
 import { Field } from '../../ui/field/Field';
 import { IconButton } from '../../ui/button/Button';
 import { useLayoutEffect, useRef } from 'react';
-import { branch, type Panel } from '../../demo/gallery';
+import { agents, branch, type Panel } from '../../demo/gallery';
 import { type Gallery } from '../../demo/plan';
 import { useProject, useProjectInputs } from '../Project';
 import { fileOrder, type GalleryFiles } from '../../demo/gallery-files';
@@ -38,7 +38,7 @@ export function PreviewTerminal({
     '$ luma init living-light',
     'Creating workspace…',
     'Branch  ' + branch,
-    '5 agents connected',
+    agents.length + ' agents connected',
     'Ready for planning',
   ].slice(0, paired ? Math.min(5, step + 2) : 5);
   if (!paired && stage !== 'plan')

@@ -12,7 +12,11 @@ import { LightPrint } from '../rendering/light-forms/LightPrint';
 import { Photograph } from './Photograph';
 import './studies.css';
 
-const meta = { title: 'Skills', parameters: { controls: { disable: true } } } satisfies Meta;
+const meta = {
+  id: 'skills',
+  title: 'Agent workflow/Skills',
+  parameters: { controls: { disable: true } },
+} satisfies Meta;
 export default meta;
 function Package({ name, source }: { name: Parameters<typeof skillArchive>[0]; source: string }) {
   const [open, setOpen] = useState(false);
@@ -89,8 +93,6 @@ function SpatialInfluences() {
   );
 }
 
-const openingForms = forms.slice(0, 3);
-
 function SpatialStudy() {
   return (
     <main className="kit folio">
@@ -120,6 +122,8 @@ function SpatialStudy() {
     </main>
   );
 }
+
+const openingForms = forms.slice(0, 3);
 
 function LightStudy() {
   return (
@@ -155,7 +159,7 @@ function LightStudy() {
           </p>
           <Link
             {...storyLink('foundations-brand--agent-signatures')}
-            label="Compare all five agents"
+            label="Explore the drawing techniques"
           />
         </div>
       </section>

@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { forms } from '../../src/rendering/light-forms/light-forms';
 import { limits } from '../../src/content/limits';
 const story = (id: string) => '/storybook/iframe.html?viewMode=story&id=' + id;
 test('Brand connects the identity, photographs and rationale', async ({ page }) => {
   await page.goto(story('foundations-brand--identity'));
   await expect(page.locator('main h1')).toHaveText('What shape could intelligence take?');
   await expect(page.locator('.folio-sky canvas')).toHaveAttribute('data-ready', 'true');
-  await expect(page.locator('.brand-forms figure')).toHaveCount(5);
+  await expect(page.locator('.brand-forms figure')).toHaveCount(forms.length);
   const gesture = page.locator('.brand-gesture .light-surface');
   await gesture.scrollIntoViewIfNeeded();
   await expect(gesture).toHaveAttribute('data-ready', 'true');
@@ -168,7 +169,10 @@ test('Governance shows real chat activity without overwriting the next draft', a
   await expect(input).not.toHaveValue('');
   await input.press('Enter');
   await input.fill('Keep this draft');
+  const reply = page.getByRole('log').getByRole('status');
+  await expect(reply).toHaveAttribute('aria-live', 'polite');
   await expect(page.getByText('Sent 1 · Replies 1 · Draft in progress')).toBeVisible();
+  await expect(reply).toContainText('sound');
   await expect(input).toHaveValue('Keep this draft');
   await expect(sample).toBeDisabled();
 });
@@ -210,9 +214,17 @@ test('Brand owns the light studies and Foundations links only to design rules', 
 }) => {
   await page.goto(story('foundations-brand--agent-signatures'));
   const roster = page.getByRole('group', { name: 'Light form' });
-  await expect(roster.locator('[data-ui=choice] canvas')).toHaveCount(5);
-  await roster.getByRole('button', { name: 'Prism' }).click();
-  await expect(page.locator('.folio-pair h2')).toHaveText('Engineering');
+  await expect(roster.locator('[data-ui=choice] canvas')).toHaveCount(forms.length);
+  await page.getByRole('button', { name: 'Paths' }).click();
+  for (const { name } of forms) {
+    await roster.getByRole('button', { name }).click();
+    await expect(page.locator('.folio-pair h2')).toHaveText(name);
+    await expect(page.locator('.drawing-source').first()).toContainText(name);
+    await expect(page.locator('.drawing-source').last()).toContainText('lightGeometry');
+    await expect(page.locator('.form-paths path').first()).toBeAttached();
+  }
+  await page.getByRole('button', { name: 'Motion', exact: true }).click();
+  await expect(page.locator('.folio-pair .light-surface')).toHaveAttribute('data-ready', 'true');
   await page.goto(story('foundations--overview'));
   const links = page.getByRole('navigation', { name: 'Foundations' }).getByRole('link');
   await expect(links).toHaveCount(6);

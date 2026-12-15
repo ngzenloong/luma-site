@@ -12,77 +12,63 @@ export default meta;
 const sections = [
   {
     name: 'Brand',
-    description: 'How light gives each agent a voice.',
+    description: 'Shape, color and timing let a voice feel familiar before you read its name.',
     links: [
-      ['Identity', 'foundations-brand--identity'],
-      ['Agent signatures', 'foundations-brand--agent-signatures'],
-      ['Studies in light and space', 'foundations-brand--studies'],
-      ['Experience design', 'foundations-brand--experience-design'],
-      ['Reading rhythm', 'foundations-brand--rhythm'],
-    ],
-  },
-  {
-    name: 'Foundations',
-    description: 'The rules behind the page and the product.',
-    links: [
-      ['Grid', 'foundations--grid'],
-      ['Color', 'foundations--color'],
-      ['Typography', 'foundations--typography'],
-      ['Space and shape', 'foundations--space-and-shape'],
-      ['Responsive scale', 'foundations-responsive-scale--desktop'],
-      ['Motion', 'foundations-motion--easing-curves'],
-    ],
-  },
-  {
-    name: 'Components',
-    description: 'Inspect a control, change its props and try it.',
-    links: [
-      ['Button', 'components-button--primary'],
-      ['Link', 'components-link--external'],
-      ['Choice', 'components-choice--text'],
-      ['Slider', 'components-slider--percentage'],
-      ['Text field', 'components-text-field--labeled'],
-      ['View switcher', 'components-view-switcher--selection'],
-      ['Bot', 'product-bot--expressions'],
-      ['Status', 'components-status--running'],
-    ],
-  },
-  {
-    name: 'Patterns',
-    description: 'How controls work together to complete a task.',
-    links: [
-      ['Input flows', 'components-field--message'],
-      ['Plan answers', 'components-field--plan-answers'],
-      ['Toolbar', 'components-toolbar--workspace'],
-      ['Developer tools', 'product-tools--history'],
+      ['Design intent', 'foundations-brand--identity'],
+      ['Drawing with light', 'foundations-brand--agent-signatures'],
     ],
   },
   {
     name: 'Experiences',
-    description: 'Follow one brief from the first message to review.',
+    description: 'Follow a brief into the workspace. Change a decision and inspect the result.',
     links: [
-      ['Landing page', 'site--tour'],
-      ['Workbench', 'product-workbench--team-chat'],
-      ['Landing copy', 'content--editor'],
+      ['Team chat', 'product-workbench--team-chat'],
+      ['Review a change', 'product-workbench--pull-request'],
     ],
   },
   {
-    name: 'Skills',
-    description: 'Design guidance you can give a coding agent.',
+    name: 'Agent workflow',
+    description: 'Give an agent repeatable design instructions, then try an edit.',
     links: [
       ['Spatial composition', 'skills--spatial-composition'],
       ['Light forms', 'skills--luma-light-forms'],
+      ['Copy editor', 'content--editor'],
     ],
   },
   {
     name: 'Governance',
-    description: 'See which changes CI blocks and what reviewers check by hand.',
+    description:
+      'Try a change that looks right but fails a rule. See what still needs human review.',
     links: [
-      ['How changes ship', 'governance--review'],
+      ['Guardrails', 'governance--review'],
       ['CI and merge checks', 'governance--ci'],
-      ['Spacing rules', 'governance--spacing'],
-      ['Copy validation', 'governance--copy'],
-      ['Chat verification', 'governance--chat'],
+      ['Site quality', 'governance-site-quality--site-quality'],
+    ],
+  },
+  {
+    name: 'Foundations',
+    description: 'See how the same grid becomes a pinned tour or a continuous page.',
+    links: [
+      ['Resize the grid', 'foundations--grid'],
+      ['Explore motion', 'foundations-motion--easing-curves'],
+    ],
+  },
+  {
+    name: 'Components',
+    description:
+      'Compare how the site and the product use the same controls at different densities.',
+    links: [
+      ['Across surfaces', 'brand-surfaces--across-surfaces'],
+      ['Button', 'components-button--primary'],
+      ['Link', 'components-link--external'],
+    ],
+  },
+  {
+    name: 'Patterns',
+    description: 'Trace a choice through the plan, the files and the drawing.',
+    links: [
+      ['Agent handoff', 'components-field--plan-answers'],
+      ['Command line', 'components-field--terminal'],
     ],
   },
 ] as const;
@@ -94,15 +80,30 @@ export const Overview: StoryObj<typeof meta> = {
         <h1>
           <BrandText animate /> Design system
         </h1>
-        <div className="system-lights" aria-hidden="true">
-          {forms.map(({ agent }) => (
-            <LightPrint key={agent} agent={agent} />
-          ))}
+        <div className="kit-line">
+          <Link {...storyLink('governance--review')} label="Guardrails" />
+          <Link {...storyLink('site--tour')} label="Try the demo" />
         </div>
       </header>
+      <div className="system-intro">
+        <h2>Can light show attention?</h2>
+        <p>
+          I wanted intelligence to feel present without giving it a face. A light leans toward your
+          pointer, then takes a moment to settle. That response became the starting point for luma’s
+          identity, its website and the interface inside it.
+        </p>
+      </div>
+      <div className="system-lights">
+        {forms.map(({ agent, name }) => (
+          <figure key={agent}>
+            <LightPrint agent={agent} />
+            <figcaption>{name}</figcaption>
+          </figure>
+        ))}
+      </div>
       <nav aria-label="Design system">
         {sections.map(({ name, description, links }) => (
-          <section key={name} data-section={name}>
+          <section key={name}>
             <h2>{name}</h2>
             <p>{description}</p>
             <ul>

@@ -14,7 +14,7 @@ For luma, I imagined an intelligence made of light.
 
 Watch an aurora for a while and a single fold starts to stand out. You can follow it with your eye even as the rest of the sky moves.
 
-That’s the relationship I wanted between luma and its agents. The aurora gives them a world in common. Each agent takes a shape of its own, as if it had a mind of its own.
+That’s the relationship I wanted between luma and its agents. The aurora gives them a world in common. A different silhouette makes each voice easy to follow, even as the team changes.
 
 ### A sign of attention
 

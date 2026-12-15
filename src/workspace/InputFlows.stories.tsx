@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { choices, defaults } from '../demo/plan';
+import { choices, defaults, hints } from '../demo/plan';
+import { galleryFiles } from '../demo/gallery-files';
+import { LightSurface } from '../rendering/light-forms/LightSurface';
+import { Link } from '../ui/link/Link';
+import { storyLink } from '../../.storybook/links';
+import './handoff.css';
 import { Bot } from '../rendering/light-forms/Bot';
 import { formFor } from '../rendering/light-forms/light-forms';
 import { ChoiceButton } from '../ui/button/ChoiceButton';
@@ -69,35 +74,56 @@ export const PlanAnswers: Story = {
   name: 'Plan answers',
   render: function PlanChoices() {
     const [plan, setPlan] = useState(defaults);
+    const files = galleryFiles(plan);
     return (
       <Specimen
         section="Patterns"
-        title="Plan choices"
-        note="Each answer updates one decision in the plan."
+        title="One decision, three handoffs"
+        note="Choose the opening artwork and its gesture. Engineering records the plan, Design draws the light and Content changes the hint."
       >
-        <div className="kit-example">
-          {(['art', 'motion'] as const).map((field) => (
-            <div
-              className="kit-line"
-              role="group"
-              aria-label={field === 'art' ? 'Artwork' : 'Motion'}
-              key={field}
-            >
-              {choices[field].map((value) => (
-                <ChoiceButton
-                  key={value}
-                  label={value}
-                  selected={plan[field] === value}
-                  preview={
-                    field === 'art' ? <Bot size="choice" agent={formFor(value).agent} /> : undefined
-                  }
-                  onPress={() => {
-                    setPlan({ ...plan, [field]: value });
-                  }}
-                />
-              ))}
+        <div className="plan-handoff">
+          <div className="plan-decisions">
+            {(['art', 'motion'] as const).map((field) => (
+              <div
+                className="kit-line"
+                role="group"
+                aria-label={field === 'art' ? 'Artwork' : 'Motion'}
+                key={field}
+              >
+                {choices[field].map((value) => (
+                  <ChoiceButton
+                    key={value}
+                    label={value}
+                    selected={plan[field] === value}
+                    preview={
+                      field === 'art' ? (
+                        <Bot size="choice" agent={formFor(value).agent} />
+                      ) : undefined
+                    }
+                    onPress={() => {
+                      setPlan({ ...plan, [field]: value });
+                    }}
+                  />
+                ))}
+              </div>
+            ))}
+            <div aria-live="polite">
+              <h2>{files.plan.path}</h2>
+              <pre>{files.plan.after.join('\n')}</pre>
             </div>
-          ))}
+            <Link
+              {...storyLink('product-workbench--decisions')}
+              label="See the question in context"
+            />
+          </div>
+          <figure>
+            <div className="plan-art">
+              <LightSurface agent={formFor(plan.art).agent} plan={plan} live />
+            </div>
+            <figcaption>
+              {plan.art} · {hints[plan.motion]}
+            </figcaption>
+          </figure>
         </div>
       </Specimen>
     );

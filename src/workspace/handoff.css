@@ -1,0 +1,37 @@
+.plan-handoff {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-8);
+  max-inline-size: var(--specimen-max);
+}
+.plan-decisions {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+}
+.plan-decisions h2,
+.plan-decisions pre {
+  font: var(--type-body-sm)/var(--leading-body) var(--mono);
+}
+.plan-decisions pre {
+  margin-block-start: var(--space-2);
+  color: var(--silver);
+  white-space: pre-wrap;
+}
+.plan-handoff figure {
+  width: min(100%, var(--specimen-side));
+  justify-self: center;
+  text-align: center;
+}
+.plan-art {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+@media (max-width: 760px) {
+  .plan-handoff {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -19,6 +19,22 @@ async function expectVisibleFocus(page: Page) {
     .toBeTruthy();
 }
 
+test('the first Tab bypasses the tour and reaches the tools by keyboard', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page);
+  const skip = page.getByRole('link', { name: 'Skip the tour' });
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  const tools = page.getByRole('region', { name: 'Developer tools' });
+  await expect(tools).toBeFocused();
+  await expect(tools).toBeInViewport();
+  await page.keyboard.press('Tab');
+  await expect(tools.getByRole('button', { name: 'Jump to the source.' })).toBeFocused();
+  await expectVisibleFocus(page);
+});
+
 test('Tab follows focus beyond the pinned tour with motion enabled', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });

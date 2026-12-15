@@ -1,14 +1,16 @@
 # luma.
 
-A design engineering study of how light and space shape attention.
+A design study of how light can signal attention across a website and a software interface.
 
-[Experience the site](https://luma.zhenlong.design/) · [Explore the design system](https://luma.zhenlong.design/storybook/) · [Read the design studies](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--studies) · [How changes ship](https://luma.zhenlong.design/storybook/?path=/story/governance--review)
+[Experience the site](https://luma.zhenlong.design/) · [Design system](https://luma.zhenlong.design/storybook/) · [Drawing with light](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--agent-signatures) · [How changes ship](https://luma.zhenlong.design/storybook/?path=/story/governance--review)
 
 ## What shape could intelligence take?
 
 A slight turn of the head can tell you someone is listening. I wondered how much of that recognition I could keep if I took the face away.
 
 [![Halo, Prism, Flare, Flux and Bloom, drawn from a single spectrum of light.](.github/living-light.png)](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--identity)
+
+The prints above are studies in a shared visual language. To give a new voice its own identity, I keep the spectrum and change the silhouette.
 
 Bring your pointer close to [Halo](https://luma.zhenlong.design/storybook/?path=/story/foundations-brand--identity). It leans in. Pull away and it takes a little longer to settle. That difference in timing is the gesture luma grew from.
 
@@ -25,6 +27,9 @@ James Turrell’s *Dividing the Light* suggested a way to signal change without 
 | Recognition at a glance | [Code draws each silhouette](src/rendering/light-forms) from a shared spectrum. | [Distinct canvas output](tests/browser/dispatch.spec.ts) |
 | A clear reading path | The [page grid](src/landing/tour) pairs each caption with its workspace, side by side or stacked. | [Responsive reading](tests/browser/reading.spec.ts) |
 | Consistent interactions | The site, [demo](src/workspace) and Storybook share [tokens and controls](src/ui). | [Component parity](tests/browser/design-system.spec.ts) |
+| A usable first visit | The [document](src/app/document.tsx) ships readable HTML and a share card. Keyboard users can skip the tour. | [Search, accessibility and loading](https://luma.zhenlong.design/storybook/?path=/story/governance-site-quality--site-quality) |
+
+In the demo, [change a plan](https://luma.zhenlong.design/storybook/?path=/story/components-field--plan-answers) and watch the drawing and instructions change together. In [Across surfaces](https://luma.zhenlong.design/storybook/?path=/story/brand-surfaces--across-surfaces), start a draft from the marketing page and reopen it from a conversation.
 
 ## Review a change
 

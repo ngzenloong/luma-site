@@ -97,11 +97,11 @@ test('every file link, character and prompt matches the active gallery and copy'
   }
 });
 
-test('the gallery has a plan and five agents with distinct file ownership', () => {
+test('the demo assigns a distinct project file to each participating agent', () => {
   const files = galleryFiles(defaults);
   assert.equal(Object.keys(files).length, 6);
   assert.equal(files.plan.path, 'PLAN.md');
-  assert.equal(new Set(agents.map((a) => files[a.file].path)).size, 5);
+  assert.equal(new Set(agents.map((a) => files[a.file].path)).size, agents.length);
   assert.ok(Object.values(files).every((f) => f.after.length));
   assert.ok(
     agents.every((a) =>
