@@ -1,14 +1,11 @@
 @media not all and (min-width: 1080px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
   .showcase {
     --page-gap: var(--reading-gap);
-    --inset: var(--page-edge);
+    --inset: var(--gutter);
     --software-width: var(--workspace-max-width);
     block-size: auto;
     overflow: visible;
     grid-template-rows: var(--nav-height) auto auto;
-    --page-edge: var(--gutter);
-    --reading-indent: clamp(0px, calc(32vw - var(--reading-offset)), var(--col));
-    --opening-edge: calc(var(--page-edge) + var(--reading-indent));
   }
   .showcase .copy-stack {
     grid-row: 2;
@@ -19,7 +16,6 @@
   .showcase .deck-copy {
     grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1fr);
-    margin-inline: var(--reading-indent);
   }
   .showcase .workspace-grid,
   .stage-stack .deck-slide,
@@ -76,7 +72,7 @@
     grid-template-columns: var(--content-tracks);
     column-gap: var(--gx);
     align-items: baseline;
-    margin: 0 var(--page-edge) clamp(var(--space-3xl), 4vw, var(--caption-gap-max));
+    margin: 0 var(--gutter) clamp(var(--space-3xl), 4vw, var(--caption-gap-max));
     width: auto;
     z-index: 1;
     overflow: visible;
@@ -93,10 +89,7 @@
   .deck-slide .stage {
     position: relative;
     block-size: auto;
-    padding: var(--aurora-inset) var(--page-edge);
-  }
-  .deck-slide[data-route='demo'] .stage {
-    padding-inline: var(--opening-edge);
+    padding: var(--aurora-inset) var(--gutter);
   }
   .deck-slide .stage-content {
     block-size: var(--compact-stage);

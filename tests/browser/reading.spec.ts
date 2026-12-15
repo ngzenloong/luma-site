@@ -111,6 +111,7 @@ test.describe('Continuous reading on touchscreens', () => {
   for (const [width, height] of [
     [390, 844],
     [820, 1180],
+    [1035, 1230],
     [1366, 1024],
   ]) {
     test('all five chapters stay in the document at ' + width + 'px', async ({ page }) => {
@@ -121,6 +122,14 @@ test.describe('Continuous reading on touchscreens', () => {
       await expect(page.locator('.pin-spacer, .tour-ruler, .deck-slide[inert]')).toHaveCount(0);
       await expect(root.locator('.deck-slide .demo-window')).toHaveCount(5);
       await page.evaluate(() => document.fonts.ready);
+      const edges = async (selector: string) =>
+        root.locator(selector).evaluate((node) => {
+          const { left, right } = node.getBoundingClientRect();
+          return [Math.round(left), Math.round(right)];
+        });
+      const opening = await edges('.deck-copy');
+      const workspace = await edges('[data-route=demo] .guest-workspace');
+      expect(await edges('[data-route=demo] .preview-terminal')).toEqual(workspace);
       if (process.env.CI && width < 1080)
         await page.screenshot({ path: test.info().outputPath('reading-' + width + '.png') });
       const boxes = await root.locator('.deck-slide').evaluateAll((sections) =>
@@ -145,6 +154,10 @@ test.describe('Continuous reading on touchscreens', () => {
         );
         if (i) await expect(section.locator('.guide-copy')).toBeInViewport();
         await expect(section.locator('.app-window').first()).toBeInViewport();
+        if (i) {
+          expect(await edges('[data-route=' + link + '] .guide-copy')).toEqual(opening);
+          expect(await edges('[data-route=' + link + '] .guest-workspace')).toEqual(workspace);
+        }
       }
       await expect(root.locator('.guest-workspace:visible')).toHaveCount(5);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -222,7 +235,10 @@ test('resizing across the tour boundary keeps the tool shelf at its reading posi
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#more');
   const more = page.locator('#more');
-  await expect(more).toBeInViewport();
+  // The static shell can reach #more before the desktop tour owns the scroll position.
+  await expect(page.locator('.showcase')).toHaveAttribute('data-layout', 'tour');
+  await expect(more.locator('[data-ui=spotlight-open]')).toBeInViewport();
+  await page.evaluate(() => document.fonts.ready);
   const top = (await more.boundingBox())!.y;
   for (const [width, height] of [
     [820, 1180],
@@ -237,6 +253,48 @@ test('resizing across the tour boundary keeps the tool shelf at its reading posi
       width < 1080 || height < 600 ? 'page' : 'tour',
     );
     await expect.poll(async () => Math.abs((await more.boundingBox())!.y - top)).toBeLessThan(3);
+  }
+});
+
+test('opening and closing the chapter menu keeps a scrolled page in place', async ({
+  playwright,
+  baseURL,
+}) => {
+  // Headless Chrome hides scrollbars by default, masking changes in viewport units.
+  const browser = await playwright.chromium.launch({
+    channel: 'chrome',
+    ignoreDefaultArgs: ['--hide-scrollbars'],
+  });
+  try {
+    const page = await browser.newPage({
+      baseURL,
+      hasTouch: true,
+      viewport: { width: 490, height: 985 },
+    });
+    await page.goto('/#build');
+    const app = page.locator('[data-route=build] .guest-workspace');
+    await expect(app).toBeInViewport();
+    await page.evaluate(() => document.fonts.ready);
+    const position = () =>
+      page.evaluate(() => ({
+        scroll: scrollY,
+        boxes: Array.from(
+          document.querySelectorAll(
+            '.site-header .brand, [data-route=build] :is(.guide-copy, .guest-workspace)',
+          ),
+          (node) => node.getBoundingClientRect().toJSON(),
+        ),
+      }));
+    const before = await position();
+    const menu = page.getByRole('dialog', { name: 'Product chapters' });
+    await page.getByRole('button', { name: 'Menu', exact: true }).tap();
+    await expect(menu).toBeVisible();
+    expect(await position()).toEqual(before);
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    expect(await position()).toEqual(before);
+  } finally {
+    await browser.close();
   }
 });
 

@@ -12,6 +12,10 @@
   margin-inline-end: calc(-1 * var(--space-xxs));
 }
 @media (max-width: 850px) {
+  /* Match the popover's scroll lock without reserving space for overlay scrollbars. */
+  html:has(.site-header) {
+    overflow-y: scroll;
+  }
   header.site-header > nav,
   header.site-header > [data-header-action] {
     display: none;
