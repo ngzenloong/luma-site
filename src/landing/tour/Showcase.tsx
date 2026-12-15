@@ -90,7 +90,8 @@ export function SiteHeader({ tour }: { tour: Tour }) {
   const { index, navigate, go } = tour;
   return (
     <header className="site-header" ref={tour.header}>
-      <a className="skip" href="#more" onClick={(event) => go(event, 'more')}>
+      {/* WebKit can skip native links on Tab unless they opt into sequential focus. */}
+      <a className="skip" href="#more" tabIndex={0} onClick={(event) => go(event, 'more')}>
         Skip the tour
       </a>
       <Wordmark
