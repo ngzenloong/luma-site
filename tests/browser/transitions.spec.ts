@@ -217,7 +217,11 @@ test('the first focused frame stays fixed while the lights and workspace change'
     if (key === 'cloud') {
       const prior = page.locator('.chapter-guide button').first();
       await expect(prior).toHaveCSS('font-weight', '300');
-      await expect(page.locator('.chapter-guide .guide-copy').first()).toHaveCSS('opacity', '0.54');
+      await expect(page.locator('.chapter-guide .guide-copy').first()).toHaveCSS('opacity', '1');
+      await expect(prior).toHaveCSS(
+        'color',
+        await page.locator('.reel-caption').evaluate((node) => getComputedStyle(node).color),
+      );
     }
   }
   expect(sizes.size).toBe(1);
@@ -551,7 +555,13 @@ test('each guide choice reaches its scroll stop while the aperture stays pinned'
     const actual = (await aperture.boundingBox())!;
     for (const field of ['x', 'y', 'width', 'height'] as const)
       expect(actual[field]).toBeCloseTo(bounds![field], 3);
-    await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(button).toHaveCSS(
+      'color',
+      await page
+        .locator('.opening-headline')
+        .first()
+        .evaluate((node) => getComputedStyle(node).color),
+    );
     await expect(button).toHaveCSS('font-weight', '300');
     await expect(button.locator('.copy-emphasis').first()).toHaveCSS('font-weight', '500');
     const positions = await titlePositions();

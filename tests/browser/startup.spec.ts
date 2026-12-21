@@ -107,7 +107,7 @@ test.describe('first interaction', () => {
   }) => {
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     await beforeHydration(page, async () => {
-      await button('Web').click();
+      await page.getByRole('banner').getByRole('button', { name: 'Try luma' }).click();
       await button('GitHub').click();
     });
     const dialog = page.getByRole('dialog', { name: 'Pull request demo' });
@@ -116,11 +116,11 @@ test.describe('first interaction', () => {
     await expect(dialog).toHaveCount(0);
     await expect(button('GitHub')).toBeFocused();
     await beforeHydration(page, async () => {
-      await button('macOS').click();
+      await button('Download for Mac (preview)').click();
       await page.keyboard.press('Escape');
     });
     await page.locator('.showcase[data-layout]').waitFor();
-    await expect(button('macOS')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.platform-notice')).toHaveCount(0);
   });
 });
 
@@ -221,7 +221,7 @@ for (const width of [1440, 390]) {
         });
         await expect(page.locator('html')).toHaveAttribute(
           'data-options',
-          'Terminal,macOS,Web,GitHub,reel-caption,reel-window',
+          'macOS,docs,Terminal,GitHub,reel-caption,reel-window',
         );
         const order = (await page.locator('html').getAttribute('data-opening-trace'))?.split(',');
         expect(order?.filter((name) => name !== 'end:window-arrive')).toEqual([

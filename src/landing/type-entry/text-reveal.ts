@@ -49,7 +49,7 @@ export function measure(source: HTMLElement) {
       });
     }
   }
-  return { glyphs, height, width: box.width, boxHeight: box.height };
+  return { glyphs, height, boxHeight: box.height };
 }
 
 // A background page may not get another animation frame. Leave the real
@@ -73,12 +73,11 @@ export function watchTextInterruptions(stop: () => void) {
 export function revealText(source: HTMLElement, trail: HTMLElement, delay: number) {
   let layout = measure(source);
   if (!layout.glyphs.length) return;
-  const group = source.closest<HTMLElement>('[data-follow-caret]');
   const events = watchTextInterruptions(stop);
   const style = getComputedStyle(source);
   const order = Number(style.getPropertyValue('--entry-order'));
   const stagger = order ? order * milliseconds(style.getPropertyValue('--entry-step')) : 0;
-  let begin = performance.now() + delay + stagger;
+  const begin = performance.now() + delay + stagger;
   const slots = Array.from({ length: 3 }, () => document.createElement('i'));
   let request = 0;
   let previous = -1;
@@ -92,14 +91,13 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
     trail.removeAttribute('data-moving');
     trail.removeAttribute('style');
     source.style.removeProperty('clip-path');
-    group?.style.removeProperty('--action-offset');
   }
 
   function render() {
     // A frame timestamp can predate the observer callback that started this reveal.
     const now = performance.now();
     const time = Math.max(0, (now - begin) / timeline.copy.titleMs);
-    const { glyphs, height, width } = layout;
+    const { glyphs, height } = layout;
     if (time >= 1 || !glyphs.length) {
       stop();
       return;
@@ -117,12 +115,6 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
     trail.style.setProperty('--cursor-x', edge + 'px');
     trail.style.setProperty('--cursor-y', tip.y + 'px');
     trail.style.setProperty('--cursor-alpha', String(now < begin ? 0 : gap));
-    if (group) {
-      const offset =
-        index === glyphs.length - 1 && cursor >= glyphs.length ? 0 : Math.min(0, edge - width);
-      group.style.setProperty('--action-offset', offset + 'px');
-    }
-
     if (count !== previous || seed !== previousSeed) {
       const next = glyphs[locked];
       if (!next) source.style.removeProperty('clip-path');
@@ -153,36 +145,15 @@ export function revealText(source: HTMLElement, trail: HTMLElement, delay: numbe
     request = requestAnimationFrame(render);
   }
 
-  let pressedAt: number | undefined;
-  function resume() {
-    if (pressedAt === undefined) return;
-    begin += performance.now() - pressedAt;
-    pressedAt = undefined;
-    request = requestAnimationFrame(render);
-  }
   const eventsInCapture = { signal: events.signal, capture: true, passive: true };
   window.addEventListener(
     'focusin',
     ({ target }) => {
-      if (pressedAt !== undefined) return;
       if (target instanceof Element && target.closest('.deck-copy, .site-header')) return;
       stop();
     },
     eventsInCapture,
   );
-  if (group) {
-    group.addEventListener(
-      'pointerdown',
-      ({ target }) => {
-        if (!(target instanceof Element) || !target.closest('button')) return;
-        pressedAt = performance.now();
-        cancelAnimationFrame(request);
-      },
-      eventsInCapture,
-    );
-    window.addEventListener('pointerup', resume, eventsInCapture);
-    window.addEventListener('pointercancel', resume, eventsInCapture);
-  }
   trail.replaceChildren(...slots);
   trail.setAttribute('data-moving', '');
   render();

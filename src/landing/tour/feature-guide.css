@@ -43,7 +43,7 @@
 }
 
 .chapter-guide:not([data-complete]) .guide-copy[data-past='true'][data-expanded='false'] {
-  opacity: var(--opacity-chapter-past);
+  --chapter-title: var(--muted);
 }
 
 .chapter-guide h2 {
@@ -62,7 +62,7 @@
   width: 100%;
   min-height: var(--target-touch);
   padding-block: var(--row-pad);
-  color: var(--guide-label);
+  color: var(--chapter-title, var(--silver));
   letter-spacing: inherit;
   transition: color var(--control-time) var(--control-ease);
 }
@@ -72,7 +72,7 @@
 .chapter-guide button[data-hovered],
 .chapter-guide button[data-focus-visible],
 .chapter-guide button[aria-expanded='true'] {
-  color: var(--white);
+  color: var(--ink);
 }
 .guide-toggle {
   inline-size: var(--glyph-lg);
@@ -113,6 +113,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .guide-description > span {
     --brightness: clamp(0%, (var(--guide-light) - var(--position) * 0.955) * 2200%, 100%);
-    color: color-mix(in srgb, var(--guide-muted), var(--ink) var(--brightness));
+    color: color-mix(in srgb, var(--muted), var(--silver) var(--brightness));
   }
 }

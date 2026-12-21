@@ -17,8 +17,9 @@ const palette = [
   {
     title: 'Signal',
     colors: [
-      ['ink', 'Primary text'],
-      ['muted', 'Supporting text'],
+      ['ink', 'Headings and active controls'],
+      ['silver', 'Descriptions and navigation'],
+      ['muted', 'Captions and subdued states'],
       ['blue', 'Keyboard focus'],
       ['green', 'Passed check'],
       ['red', 'Failed check'],

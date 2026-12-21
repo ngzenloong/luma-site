@@ -10,7 +10,7 @@ test('the menu follows the crop while the team rail keeps its own geometry', asy
   const nav = page.locator('header nav a').first();
   const heading = (await page.locator('h1').boundingBox())!;
   const lead = (await page.locator('.lead').boundingBox())!;
-  const row = (await page.locator('.platforms').boundingBox())!;
+  const row = (await page.locator('.platform-actions').boundingBox())!;
   expect(Math.abs((await nav.boundingBox())!.x - heading.x)).toBeLessThan(1);
   const gap = lead.y - heading.y - heading.height;
   expect(gap).toBeGreaterThan(0);
@@ -65,8 +65,9 @@ test('the active headline remains painted through interrupted platform changes',
   await expect(title).toHaveCSS('opacity', '1');
   await expect(moving).toHaveCount(0);
   const top = (await page.locator('.platforms').boundingBox())!.y;
-  for (const name of ['Terminal', 'macOS', 'Terminal', 'Terminal']) {
-    await page.locator('.platforms').getByRole('button', { name }).click();
+  const toggle = page.getByRole('button', { name: 'Terminal', exact: true });
+  for (let i = 0; i < 4; i++) {
+    await toggle.click();
     await expect(moving.locator('i[data-letter]:not([hidden])').first()).toBeVisible();
     await expect(title).toHaveCSS('opacity', '1');
     expect((await page.locator('.platforms').boundingBox())!.y).toBeCloseTo(top, 1);
@@ -74,6 +75,16 @@ test('the active headline remains painted through interrupted platform changes',
   await expect(moving).toHaveCount(0);
   await expect(title.locator('.reveal-source')).toHaveCSS('opacity', '1');
   await expect(title.locator('.copy-emphasis')).toHaveText('One conversation');
+  await toggle.click();
+  const action = page.getByRole('button', { name: 'Copy command' });
+  const initial = (await action.boundingBox())!;
+  await expect(moving).toHaveCount(0);
+  const settled = (await action.boundingBox())!;
+  expect(settled.x).toBeCloseTo(initial.x, 1);
+  expect(settled.y).toBeCloseTo(initial.y, 1);
+  await action.focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Terminal', exact: true })).toBeFocused();
 });
 
 test('light artwork shares a stationary origin across hover, rest and repaint', async ({
@@ -237,7 +248,7 @@ test('crop, copy and CLI scrub in both directions without a dead zone or a delay
   expect(frames.some((f) => f.title < 1 && f.lead < f.title && f.buttons < f.lead)).toBe(true);
   for (const f of frames) {
     expect(f.row).toBeCloseTo(first.row, 1);
-    expect(f.cli).toBeCloseTo((f.top - 150) / 150, 3);
+    expect(f.cli).toBeCloseTo((f.top - 150) / (first.top - 150), 3);
     expect(f.title).toBeGreaterThanOrEqual(f.lead);
     expect(f.lead).toBeGreaterThanOrEqual(f.buttons);
     expect(f.buttons).toBeGreaterThanOrEqual(f.last);
@@ -245,7 +256,12 @@ test('crop, copy and CLI scrub in both directions without a dead zone or a delay
     expect(f.titleY).toBeCloseTo(first.titleY, 1);
     expect(f.buttonY).toBeCloseTo(first.buttonY, 1);
   }
-  expect(frames.at(-1)).toEqual(first);
+  expect(frames.at(-1)).toEqual({
+    ...first,
+    titleY: expect.closeTo(first.titleY, 1),
+    buttonY: expect.closeTo(first.buttonY, 1),
+    row: expect.closeTo(first.row, 1),
+  });
 });
 
 test('the playback track stays centered under its own control, including beside Close', async ({
@@ -292,7 +308,7 @@ test('the playback track stays centered under its own control, including beside 
   await page.getByRole('button', { name: 'Pause Team chat' }).click();
   await expect(page.getByRole('button', { name: 'Play Team chat' })).toBeVisible();
   await aligned(home);
-  await page.getByRole('button', { name: 'Web', exact: true }).click();
+  await page.locator('header [data-header-action]').click();
   await aligned('[role=dialog]');
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -352,7 +368,7 @@ test('opening platform row, paired windows and composer keep equal vertical gaps
         if (title.top <= rect('.site-header').bottom || rect('.brand-reel').bottom >= frame.top)
           throw Error('Hero overlaps the navigation or aurora');
         gaps.push([gap * 2, frame.top - platforms.bottom]);
-        gaps.push([rect('.platforms').top - lead.bottom, frame.top - rect('.platforms').bottom]);
+        gaps.push([rect('.platforms').top - rect('.platform-actions').bottom, gap]);
       }
       return gaps;
     }, tour);

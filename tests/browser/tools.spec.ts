@@ -140,7 +140,7 @@ test('the landing page ends with project links and a linked author credit', asyn
   const profile = footer.getByRole('link', { name: 'Zhenlong on LinkedIn' });
   await expect(profile).toHaveAttribute('href', 'https://www.linkedin.com/in/zhenlongwu/');
   await expect(profile.locator('svg')).toHaveAttribute('data-icon', 'linkedin');
-  await expect(design).toHaveAttribute('href', '/storybook/');
+  await expect(design).toHaveAttribute('href', '/storybook/?path=/story/overview--overview');
   expect((await request.get('/storybook/')).status()).toBe(200);
   expect((await request.get('/unknown-page/', { headers: { Accept: 'text/html' } })).status()).toBe(
     404,

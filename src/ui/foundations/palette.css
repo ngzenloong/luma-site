@@ -21,8 +21,9 @@
   --blue: #89bcff;
   --sea: #77d8bb;
   --apricot: #ffac70;
-  --ring: 0 0 0 var(--stroke-size) oklch(1 0 0 / 0.12);
-  --ring-hover: 0 0 0 var(--stroke-size) oklch(1 0 0 / 0.24);
+  --ring-color: oklch(1 0 0 / 0.12);
+  --ring: 0 0 0 var(--stroke-size) var(--ring-color);
+  --ring-hover-color: oklch(1 0 0 / 0.24);
   --toolbar-surface: #0c0c0e;
   --art-edge: #ffffff36;
   --art-ground: #030303;
@@ -47,8 +48,6 @@
   --grid-column-ink: #84f7ee91;
   --grid-row-ink: #ffae79ac;
   --grid-tint: #84f7ee09;
-  --guide-label: #c4c4c4;
-  --guide-muted: #898a92;
   --header-bg: rgb(0 0 0 / 0.96);
   --input-active: #5a6170;
   --input-edge: #27272c;

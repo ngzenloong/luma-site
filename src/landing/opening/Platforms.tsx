@@ -1,8 +1,10 @@
 import { installCommand as command } from '../../app/site';
+import { createPortal } from 'react-dom';
 import { timeline } from '../../demo/rhythm';
 
 import { useFadeValue } from '../../ui/useFadeValue';
 import { memo, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link } from '../../ui/link/Link';
 import { Button, PressButton } from '../../ui/button/Button';
 import { Navigation, useProject } from '../../workspace/Project';
 import { titleLayout } from '../type-entry/title-morph';
@@ -12,44 +14,37 @@ import { BrandReel } from './BrandReel';
 import type { LandingCopy } from '../../content/schema';
 import './platforms.css';
 
-const platforms = ['Terminal', 'macOS', 'Web', 'GitHub'] as const;
-const instructions = {
-  Terminal: [command, 'Example install command for the luma CLI.'],
-  macOS: ['Download for macOS', 'Desktop preview for Apple silicon and Intel.'],
-} as const;
-
 export function OpeningLead({
   description,
   enter,
-  feedback,
-  hideFeedback,
+  reserve,
 }: {
   description: string;
   enter: boolean;
-  feedback?: string;
-  hideFeedback?: boolean;
+  reserve?: string;
 }) {
   return (
-    <div className="lead opening-lead" data-enter={enter || undefined} aria-live="polite">
+    <div
+      className="lead opening-lead"
+      data-reserve={reserve}
+      data-enter={enter || undefined}
+      aria-live="polite"
+    >
       <p>{description}</p>
-      {feedback && (
-        <span className="platform-notice" data-fading={hideFeedback}>
-          {feedback}
-        </span>
-      )}
     </div>
   );
 }
 
 export const Platforms = memo(function Platforms({
   hero,
+  systemHref,
   visible,
   firstEntry,
-}: Pick<LandingCopy, 'hero'> & { visible: boolean; firstEntry: boolean }) {
+}: Pick<LandingCopy, 'hero'> & { systemHref: string; visible: boolean; firstEntry: boolean }) {
   const { openDemo, covered } = useContext(Navigation);
   const { held } = useProject();
   const [{ presented, origin }, setPresentation] = useState<{
-    presented?: keyof typeof instructions;
+    presented?: 'Terminal';
     origin?: ReturnType<typeof titleLayout>;
   }>({});
   const { value: descriptionPlatform, exiting: switching } = useFadeValue(presented);
@@ -61,9 +56,11 @@ export const Platforms = memo(function Platforms({
   );
   const group = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const title = presented ? instructions[presented][0] : hero.first + ' ' + hero.second;
-  const description = descriptionPlatform ? instructions[descriptionPlatform][1] : hero.description;
-  function select(next?: keyof typeof instructions) {
+  const title = presented ? command : hero.first + ' ' + hero.second;
+  const description = descriptionPlatform
+    ? 'Example install command for the luma CLI.'
+    : hero.description;
+  function select(next?: 'Terminal') {
     copyAttempt.current++;
     setNotice(undefined);
     const source = heading.current?.querySelector<HTMLElement>('.reveal-source');
@@ -81,6 +78,7 @@ export const Platforms = memo(function Platforms({
     [visible, covered],
   );
 
+  if (notice && (!visible || covered)) setNotice(undefined);
   useEffect(() => {
     if (!notice) return;
     const id = window.setTimeout(() => setNotice(undefined), timeline.noticeMs);
@@ -112,7 +110,7 @@ export const Platforms = memo(function Platforms({
         event.target.closest('.guest-workspace, [role=dialog]')
       )
         return;
-      if (document.activeElement?.closest('[data-title-action]')) {
+      if (document.activeElement?.closest('[data-platform-action][data-platform=Terminal]')) {
         group.current
           ?.querySelector<HTMLButtonElement>('[aria-pressed=true]')
           ?.focus({ preventScroll: true });
@@ -127,11 +125,7 @@ export const Platforms = memo(function Platforms({
     };
   }, [presented, visible]);
 
-  async function activate() {
-    if (presented === 'macOS') {
-      setNotice({ text: 'Download preview' });
-      return;
-    }
+  async function copyCommand() {
     const attempt = ++copyAttempt.current;
     try {
       await navigator.clipboard.writeText(command);
@@ -156,7 +150,7 @@ export const Platforms = memo(function Platforms({
       data-switching={switching}
       data-platform={presented}
     >
-      <div className="deck-title" data-follow-caret={presented || undefined}>
+      <div className="deck-title">
         <h1 className="opening-headline" ref={heading} aria-label={title}>
           <TypeEntry
             active
@@ -167,62 +161,63 @@ export const Platforms = memo(function Platforms({
             {title}
           </TypeEntry>
         </h1>
-        {presented && (
-          <div data-title-action="">
-            <Button
-              label={presented === 'Terminal' ? 'Copy' : 'Download'}
-              aria-label={
-                presented === 'Terminal' ? 'Copy install command' : 'Download for macOS (preview)'
-              }
-              onPress={activate}
-            />
-          </div>
-        )}
       </div>
       <OpeningLead
+        reserve={descriptionPlatform ? hero.description : undefined}
         description={description}
         enter={firstEntry && !presented}
-        feedback={feedback}
-        hideFeedback={hideFeedback}
       />
       <div className="entry-row">
+        <div className="platform-actions">
+          <div data-platform-action="" data-platform={presented ?? 'macOS'}>
+            <div className="platform-option" aria-hidden={!!presented}>
+              <Button
+                label="Download for Mac"
+                aria-label="Download for Mac (preview)"
+                onPress={() =>
+                  setNotice({ text: 'Luma is a concept. Select Try luma to explore the demo.' })
+                }
+              />
+            </div>
+            <div className="platform-option" aria-hidden={!presented}>
+              <Button label="Copy command" onPress={copyCommand} />
+            </div>
+          </div>
+          <div data-platform-action="" data-platform="docs">
+            <Link kind="external" href={systemHref} variant="secondary" label="Read docs" />
+          </div>
+        </div>
         <div className="platforms" ref={group} role="group" aria-label="Choose a platform">
-          {platforms.map((item) => {
-            const label = (
-              <>
-                <PlatformMark name={item} />
-                <span className="control-label">{item}</span>
-              </>
-            );
-            if (item === 'Web' || item === 'GitHub')
-              return (
-                <PressButton
-                  layout="inline"
-                  key={item}
-                  aria-haspopup="dialog"
-                  data-platform={item}
-                  onPress={() => openDemo?.(item === 'Web' ? 'web' : 'github')}
-                >
-                  {label}
-                </PressButton>
-              );
-            return (
-              <PressButton
-                layout="inline"
-                key={item}
-                data-platform={item}
-                aria-pressed={item === presented}
-                onPress={() => {
-                  select(presented === item ? undefined : item);
-                }}
-              >
-                {label}
-              </PressButton>
-            );
-          })}
+          <PressButton
+            layout="inline"
+            data-platform="Terminal"
+            aria-pressed={!!presented}
+            onPress={() => select(presented ? undefined : 'Terminal')}
+          >
+            <PlatformMark name="Terminal" />
+            <span className="control-label">Terminal</span>
+          </PressButton>
+          <PressButton
+            layout="inline"
+            data-platform="GitHub"
+            aria-haspopup="dialog"
+            onPress={() => openDemo?.('github')}
+          >
+            <PlatformMark name="GitHub" />
+            <span className="control-label">GitHub</span>
+          </PressButton>
         </div>
         <BrandReel visible={visible && !covered && !held} />
       </div>
+      {feedback &&
+        visible &&
+        !covered &&
+        createPortal(
+          <div role="status" className="platform-notice" data-fading={hideFeedback}>
+            {feedback}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 });

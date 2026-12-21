@@ -118,10 +118,11 @@ export function SiteHeader({ tour }: { tour: Tour }) {
 }
 
 export function Showcase({
+  systemHref,
   hero,
   features,
   tour,
-}: Pick<LandingCopy, 'hero' | 'features'> & { tour: Tour }) {
+}: Pick<LandingCopy, 'hero' | 'features'> & { tour: Tour; systemHref: string }) {
   const { layout, pin, ruler, page, opening, preview, retainedIndex } = tour;
   const { covered } = useContext(Navigation);
   const frame = useRef<HTMLDivElement>(null);
@@ -152,7 +153,12 @@ export function Showcase({
       style={timing}
     >
       <div className="copy-stack deck-grid" inert={!intro}>
-        <Platforms hero={hero} visible={intro} firstEntry={phase !== 'done'} />
+        <Platforms
+          systemHref={systemHref}
+          hero={hero}
+          visible={intro}
+          firstEntry={phase !== 'done'}
+        />
       </div>
       <div className="workspace-grid">
         {layout === 'tour' && (

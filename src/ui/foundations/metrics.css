@@ -62,7 +62,6 @@
   --type-caption: 12px;
   --type-code: 11.5px;
   --type-command-max: 51px;
-  --type-command-reserve: 100px;
   --type-compact: 12.5px;
   --type-display-base: 38px;
   --type-display-lg: 46px;
@@ -150,7 +149,6 @@
   --stroke-size: 1px;
   --specimen-panel: 680px;
   --specimen-side: 420px;
-  --summary-height: 38px;
   --tool-log-height: 331px;
   --tool-log-touch: 390px;
   --tool-max: 460px;
@@ -234,12 +232,9 @@
   --reel-figma-trim: -0.95em;
   --reel-cursor: 1.21em;
   --platform-gap-compact: 0.38em;
-  --platform-web: 1.18em;
   --platform-terminal: 1.22em;
-  --platform-apple: 1.1em;
   --platform-github: 1.08em;
   --platform-baseline: -0.035em;
-  --platform-apple-baseline: -0.105em;
   --platform-github-baseline: -0.015em;
   --study-overlap: -1em;
   --study-inset: 0.3em;

@@ -44,9 +44,6 @@ export function morphTitle(source: HTMLElement, trail: HTMLElement, from: Layout
   if (!from.lines.length || !to.lines.length) return;
   const group = source.closest<HTMLElement>('.deck-title')!;
   const offset = source.getBoundingClientRect().top - group.getBoundingClientRect().top;
-  const action = group.querySelector<HTMLElement>('[data-title-action]');
-  const available =
-    group.clientWidth - (action?.offsetWidth ?? 0) - parseFloat(getComputedStyle(group).columnGap);
   const rows = Array.from({ length: Math.max(from.lines.length, to.lines.length) }, (_, i) => {
     const a = from.lines[i],
       b = to.lines[i];
@@ -58,7 +55,7 @@ export function morphTitle(source: HTMLElement, trail: HTMLElement, from: Layout
   });
   const events = watchTextInterruptions(stop);
   let request = 0;
-  let start = performance.now();
+  const start = performance.now();
   function stop() {
     if (events.signal.aborted) return;
     cancelAnimationFrame(request);
@@ -68,8 +65,6 @@ export function morphTitle(source: HTMLElement, trail: HTMLElement, from: Layout
     trail.removeAttribute('data-moving');
     trail.removeAttribute('style');
     source.removeAttribute('data-morphing');
-    group.style.removeProperty('--action-offset');
-    group.style.removeProperty('--action-alpha');
   }
   function render() {
     const now = performance.now();
@@ -127,12 +122,6 @@ export function morphTitle(source: HTMLElement, trail: HTMLElement, from: Layout
       }
       if (count) lines.push({ y, width, glyphs });
     }
-    const end = lines[0].width;
-    group.style.setProperty('--action-offset', Math.min(available, end) - to.lines[0].width + 'px');
-    group.style.setProperty(
-      '--action-alpha',
-      String(Math.max(0, Math.min(1, (available - end + 6) / 24))),
-    );
     active.set(source, { lines, height, size, family });
     request = requestAnimationFrame(render);
   }
@@ -140,24 +129,6 @@ export function morphTitle(source: HTMLElement, trail: HTMLElement, from: Layout
   source.setAttribute('data-morphing', '');
   trail.setAttribute('data-moving', '');
   trail.style.setProperty('--cursor-alpha', '0');
-  const { signal } = events;
-  action?.addEventListener(
-    'pointerdown',
-    (event) => {
-      if (!event.isPrimary) return;
-      const paused = performance.now();
-      cancelAnimationFrame(request);
-      const resume = () => {
-        window.removeEventListener('pointerup', resume);
-        window.removeEventListener('pointercancel', resume);
-        start += performance.now() - paused;
-        request = requestAnimationFrame(render);
-      };
-      window.addEventListener('pointerup', resume, { signal });
-      window.addEventListener('pointercancel', resume, { signal });
-    },
-    { signal },
-  );
   render();
   return stop;
 }
