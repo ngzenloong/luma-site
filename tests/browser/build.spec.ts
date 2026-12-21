@@ -14,11 +14,10 @@ test('platform actions preserve the page and return to the original introduction
   const heading = page.getByRole('heading', { level: 1 });
   const intro = await heading.innerText();
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
-  await click('macOS');
-  await expect(heading).toHaveText('Download for macOS');
-  await click('Download for macOS (preview)');
-  await expect(page.locator('.platform-notice')).toHaveText('Download preview');
-  await click('macOS');
+  await click('Download for Mac (preview)');
+  await expect(page.locator('.platform-notice')).toHaveText(
+    'Luma is a concept. Select Try luma to explore the demo.',
+  );
   await expect(heading).toHaveText(intro);
   await click('Terminal');
   await page.evaluate(() =>
@@ -30,11 +29,15 @@ test('platform actions preserve the page and return to the original introduction
       },
     }),
   );
-  await click('Copy install command');
+  await click('Copy command');
   await expect(page.locator('body')).toHaveAttribute('data-copied', 'npm install -g @luma/cli');
   await expect(page.locator('.platform-notice')).toHaveText('Copied');
-  for (const name of ['Web', 'GitHub']) {
-    await click(name);
+  for (const name of ['Try luma', 'GitHub']) {
+    const trigger =
+      name === 'GitHub'
+        ? page.getByRole('button', { name, exact: true })
+        : page.locator('header [data-header-action]');
+    await trigger.click();
     const dialog = page.getByRole('dialog', {
       name: name === 'GitHub' ? 'Pull request demo' : 'Team chat demo',
     });
@@ -45,7 +48,7 @@ test('platform actions preserve the page and return to the original introduction
     );
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
-    await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
+    await expect(trigger).toBeFocused();
     await expect(heading).toHaveText('npm install -g @luma/cli');
     await expect(page.locator('.showcase')).toHaveAttribute('data-intro', 'true');
   }
@@ -69,16 +72,16 @@ test('a clipboard result belongs to the latest attempt on the same platform visi
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
   const notice = page.locator('.platform-notice');
   await click('Terminal');
-  await click('Copy install command');
-  await click('macOS');
+  await click('Copy command');
+  await click('Terminal');
   await click('Terminal');
   await writes.evaluate(async (requests) => {
     requests[0].resolve();
     await new Promise(requestAnimationFrame);
   });
   await expect(notice).toHaveCount(0);
-  await click('Copy install command');
-  await click('Copy install command');
+  await click('Copy command');
+  await click('Copy command');
   await writes.evaluate((requests) => requests[2].resolve());
   await expect(notice).toHaveText('Copied');
   await writes.evaluate(async (requests) => {
@@ -187,7 +190,7 @@ test('Web starts chapters where work begins, GitHub opens the PR, and neither ch
   await open(page, 'demo');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await button('Pause Team chat').click();
-  await button('Web').click();
+  await page.locator('header [data-header-action]').click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('button', { name: 'Pause Team chat' })).toBeVisible();
   await dialog

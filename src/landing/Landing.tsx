@@ -15,7 +15,8 @@ import type { LandingCopy } from '../content/schema';
 
 export function Landing({
   copy,
-  systemHref = process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:6006/' : '/storybook/',
+  systemHref = (process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:6006/' : '/storybook/') +
+    '?path=/story/overview--overview',
 }: {
   copy: LandingCopy;
   systemHref?: string;
@@ -27,7 +28,12 @@ export function Landing({
       <ScrollPage>
         <main className="landing-grid">
           <div className="tour-track" style={{ '--tour-screens': tourScreens } as CSSProperties}>
-            <Showcase tour={tour} hero={copy.hero} features={copy.features} />
+            <Showcase
+              systemHref={systemHref}
+              tour={tour}
+              hero={copy.hero}
+              features={copy.features}
+            />
             {!tour.layout && (
               <div className="initial-chapters">
                 {chapters.map(({ key, link, title }) => (

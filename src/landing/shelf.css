@@ -14,7 +14,8 @@
   grid-template-columns: subgrid;
   grid-row: span 6;
   align-content: center;
-  --tool-copy-color: var(--ink);
+  --tool-title: var(--ink);
+  --tool-description: var(--silver);
   --tool-base: calc(3 * var(--col) - var(--gx));
   --tool-inset: clamp(var(--tool-inset-min), 3.35vw, var(--tool-inset-max));
   --grow: min(
@@ -46,7 +47,7 @@
 }
 [data-ui='tool-title-trigger'][data-focus-visible] {
   outline: none;
-  color: var(--white);
+  color: var(--ink);
   text-shadow: 0 0 var(--space-md) var(--focus-glow);
 }
 .mini-section {
@@ -109,7 +110,8 @@
   }
   .landing-grid:has(> .miniatures .tool-frame:hover) {
     .mini-section:not(:has(> .tool-frame:hover)) {
-      --tool-copy-color: var(--silver);
+      --tool-title: var(--silver);
+      --tool-description: var(--muted);
     }
     .workspace-grid > .spatial-light,
     .tool-frame:not(:hover) .tool-aperture > .spatial-light,
@@ -185,7 +187,7 @@
   min-height: var(--target-touch);
   text-align: start;
   letter-spacing: inherit;
-  color: var(--tool-copy-color);
+  color: var(--tool-title);
 }
 .tool-note {
   position: relative;
@@ -194,7 +196,7 @@
   max-width: var(--measure-tool);
   min-height: 3lh;
   font-size: clamp(var(--type-body-md), 1.1vw, var(--type-tool-description-max));
-  color: var(--tool-copy-color);
+  color: var(--tool-description);
   line-height: var(--leading-lead);
 }
 .tool-window {

@@ -71,18 +71,18 @@ test('tool windows and captions follow the light without resizing or reflowing',
   const palette = await shelf.evaluate((root) => {
     const probe = document.createElement('span');
     root.append(probe);
-    const colors = ['--ink', '--silver'].map((token) => {
+    const colors = ['--ink', '--silver', '--muted'].map((token) => {
       probe.style.color = 'var(' + token + ')';
       return getComputedStyle(probe).color;
     });
     probe.remove();
     return colors;
   });
-  const [bright, dim] = palette;
+  const [heading, body, muted] = palette;
   const scenes = ['search', 'history', 'mobile'];
   const tones = (focused?: number) =>
     scenes.flatMap((_, index) =>
-      Array(2).fill(focused === undefined || index === focused ? bright : dim),
+      focused === undefined || index === focused ? [heading, body] : [body, muted],
     );
   const colors = () =>
     shelf
@@ -326,7 +326,10 @@ test('scrollback holds the conversation until the reader returns to the latest m
   const thumb = await rail.locator('i').boundingBox();
   const railBox = await rail.boundingBox();
   await page.mouse.move(thumb!.x + 2, thumb!.y + 4);
+  await expect(rail).toBeVisible();
+  expect(await rail.evaluate((node) => node.matches(':hover'))).toBe(true);
   await page.mouse.down();
+  await expect(rail).toHaveAttribute('data-dragging', '');
   await page.mouse.move(thumb!.x + 2, railBox!.y + railBox!.height, { steps: 5 });
   await page.mouse.up();
   await expect(demo).toHaveAttribute('data-playback', 'playing');

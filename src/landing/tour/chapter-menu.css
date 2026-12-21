@@ -67,9 +67,6 @@
 }
 
 @media (max-width: 850px) {
-  .site-header {
-    background: var(--header-bg);
-  }
   .site-header::after {
     content: '';
     position: absolute;

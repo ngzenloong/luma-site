@@ -594,6 +594,30 @@ async function labelInk(control: Locator) {
   });
 }
 
+test('the hero button and docs link share an outline box and optically centered text', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const download = page.getByRole('button', { name: 'Download for Mac (preview)' });
+  const docs = page.getByRole('link', { name: 'Read docs' });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const control of [download, docs]) {
+      await control.hover();
+      await expect(control).toHaveCSS('box-shadow', 'none');
+      const ink = await labelInk(control);
+      expect(ink.centerError).toBeLessThan(0.1);
+    }
+  }
+  const [overview] = await Promise.all([page.waitForEvent('popup'), docs.click()]);
+  await expect(overview).toHaveURL(/\/storybook\/\?path=\/story\/overview--overview$/);
+  await expect(
+    overview.frameLocator('#storybook-preview-iframe').locator('#storybook-root'),
+  ).not.toBeEmpty();
+  await overview.close();
+});
+
 test('Try luma uses the shared service button in the header and mobile menu', async ({
   page,
   context,

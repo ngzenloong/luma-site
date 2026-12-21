@@ -2,7 +2,6 @@
   display: flex;
   align-items: center;
   grid-column: 1 / -1;
-  gap: clamp(var(--space-panel), 1.7vw, var(--space-region));
   min-height: var(--opening-title-height);
   min-width: 0;
 }
@@ -13,19 +12,25 @@
   letter-spacing: var(--tracking-tight);
   white-space: nowrap;
 }
-.deck-title [data-title-action] {
-  display: inline-flex;
-  flex: none;
-  margin-block: calc(-1 * var(--space-narrow));
-  translate: var(--action-offset, 0px) 0;
-  opacity: var(--action-alpha, 1);
+.platform-actions {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-column: 1 / -1;
+  justify-self: start;
+  gap: var(--space-3);
 }
-.deck-copy[data-platform] .lead {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  align-content: start;
-  gap: 0 var(--space-md);
+/* Reserve the wider action so switching to the CLI keeps adjacent targets still. */
+.platform-option {
+  display: grid;
+  grid-area: 1 / 1;
+}
+.platform-option[aria-hidden='true'] {
+  visibility: hidden;
+}
+[data-platform-action] {
+  display: grid;
+  align-items: center;
+  min-block-size: var(--target-touch);
 }
 .platform-notice[data-fading='true'] {
   opacity: 0;
@@ -36,20 +41,35 @@
   }
 }
 .platform-notice {
-  transition: opacity var(--copy-fade) var(--ease);
+  position: fixed;
+  z-index: 40;
+  inset-inline: var(--gutter);
+  inset-block-end: max(var(--space-xl), env(safe-area-inset-bottom));
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: var(--page-width);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--stroke-ui);
+  border-radius: var(--window-radius);
+  box-shadow: var(--window-shadow);
+  background: var(--ui-raised);
   color: var(--ink);
-  font-size: var(--type-label);
+  font-size: var(--type-body-sm);
+  pointer-events: none;
+  transition: opacity var(--copy-fade) var(--ease);
 }
 .entry-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-column: 1 / -1;
   align-items: center;
-  gap: var(--space-5);
+  row-gap: var(--hero-copy-gap);
+  column-gap: var(--space-2);
   font: var(--weight-medium) var(--platform-size)/var(--leading-control) var(--sans);
   color: var(--silver);
 }
 .platforms {
+  align-self: stretch;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -59,7 +79,7 @@
   min-width: 0;
 }
 .platforms button {
-  min-height: var(--summary-height);
+  min-height: var(--target-touch);
   gap: var(--space-icon);
   transition:
     color var(--control-time) var(--control-ease),
@@ -80,18 +100,11 @@
   flex: none;
   max-width: none;
   overflow: visible;
-  width: var(--platform-web);
-  height: var(--platform-web);
   translate: 0 var(--platform-baseline);
 }
 [data-platform-mark='Terminal'] {
   width: var(--platform-terminal);
   height: var(--platform-terminal);
-}
-[data-platform-mark='macOS'] {
-  width: var(--platform-apple);
-  height: var(--platform-apple);
-  translate: 0 var(--platform-apple-baseline);
 }
 [data-platform-mark='GitHub'] {
   width: var(--platform-github);
@@ -176,58 +189,24 @@
   }
 }
 @media (min-width: 721px) {
-  .entry-row {
-    position: relative;
-    padding-inline-end: calc(var(--reel-width) + var(--space-5));
-  }
-  :where(.entry-row) .brand-reel {
-    position: absolute;
-    inset-inline-end: 0;
-    inset-block-start: 50%;
-    translate: 0 -50%;
+  .brand-reel {
+    align-self: center;
     padding-block-end: 0;
   }
 }
 @media (max-width: 720px) {
-  .entry-row {
-    row-gap: var(--platform-gap);
-  }
   .platforms {
     column-gap: var(--space-4);
     row-gap: var(--space-6);
   }
   .platforms button {
     gap: var(--platform-gap-compact);
-    min-height: var(--target-touch);
-  }
-  .showcase .deck-copy .deck-title[data-follow-caret] {
-    gap: var(--space-md);
-  }
-  .deck-title[data-follow-caret] {
-    container-type: inline-size;
-  }
-  .deck-title [data-title-action] {
-    margin-block: 0;
   }
   .deck-copy[data-platform='Terminal'] .deck-title h1 {
-    font-size: clamp(
-      var(--type-caption),
-      min(4.3vw, calc((100cqi - var(--type-command-reserve)) / 13.5)),
-      var(--type-title-xl)
-    );
-    text-wrap: nowrap;
-  }
-  .deck-copy[data-platform='macOS'] .deck-title h1 {
-    font-size: clamp(var(--type-lead), 5.05vw, var(--type-title-mobile-max));
-    white-space: nowrap;
-  }
-}
-@media (max-width: 520px) {
-  .platforms {
-    flex-basis: 100%;
+    font-size: min(var(--type-title-sm), 6vw);
   }
   .brand-reel {
-    margin-inline-start: 0;
+    min-block-size: var(--target-touch);
     justify-items: start;
     gap: var(--space-compact);
     display: flex;

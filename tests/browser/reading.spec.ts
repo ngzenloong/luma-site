@@ -217,46 +217,43 @@ test.describe('Continuous reading on touchscreens', () => {
   });
 });
 
-test('four monochrome platform marks keep their position as instructions change', async ({
-  page,
-}) => {
+test('the primary action stays below the lead on desktop, tablet and mobile', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   const platforms = page.getByRole('group', { name: 'Choose a platform' });
-  await expect(platforms.locator('button > svg[aria-hidden=true]')).toHaveCount(4);
-  await expect(platforms.getByRole('button').first()).toHaveAccessibleName('Terminal');
-  await expect(platforms.locator('[aria-pressed=true]')).toHaveCount(0);
-  await expect(page.locator('.deck-title h1')).toHaveText('Your AI coding team. One conversation.');
-  await expect(page.locator('header').getByRole('button', { name: 'Try luma' })).toBeVisible();
-  for (const width of [1440, 820, 390, 320]) {
+  const terminal = platforms.getByRole('button', { name: 'Terminal' });
+  const action = page.locator('.platform-option').getByRole('button');
+  for (const width of [1440, 820, 721, 600, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator('.showcase')).toHaveAttribute(
       'data-layout',
       width >= 1080 ? 'tour' : 'page',
     );
-    const top = (await platforms.boundingBox())!.y;
-    for (const name of ['Terminal', 'macOS', 'Web', 'GitHub']) {
-      const button = platforms.getByRole('button', { name, exact: true });
-      await button.click();
-      if (name === 'Web' || name === 'GitHub') {
-        const dialog = page.getByRole('dialog');
-        await expect(dialog).toBeVisible();
-        await dialog.getByRole('button', { name: 'Close demo' }).click();
-        await expect(dialog).toHaveCount(0);
-      }
-      const selected = name === 'Terminal' ? 'Terminal' : 'macOS';
-      await expect(platforms.getByRole('button', { name: selected })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-      await expect(page.locator('.deck-title button')).toBeVisible();
-      expect((await platforms.boundingBox())!.y).toBeCloseTo(top, 0);
-      await expect(page.locator('.deck-title h1')).toHaveText(
-        selected === 'Terminal' ? 'npm install -g @luma/cli' : 'Download for macOS',
-      );
+    const initial = (await platforms.boundingBox())!;
+    for (const name of ['Download for Mac', 'Copy command']) {
+      if (name === 'Copy command') await terminal.click();
+      await expect(action).toHaveText(name);
+      const box = (await action.boundingBox())!;
+      const lead = (await page.locator('.opening-lead').boundingBox())!;
+      const logo = (await page.locator('.brand-reel').boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(lead.y + lead.height);
+      expect(box.x).toBeCloseTo(lead.x, 1);
+      const docs = page.getByRole('link', { name: 'Read docs' });
+      await expect(docs).toHaveAttribute('href', '/storybook/?path=/story/overview--overview');
+      const secondary = (await docs.boundingBox())!;
+      expect(secondary.y).toBeCloseTo(box.y, 1);
+      expect(secondary.width).toBeCloseTo(box.width, 1);
+      expect(secondary.height).toBeCloseTo(box.height, 1);
+      expect(secondary.x).toBeGreaterThan(box.x + box.width);
+      expect(secondary.x + secondary.width).toBeLessThanOrEqual(width - lead.x);
+      expect(logo.y).toBeGreaterThanOrEqual(box.y + box.height);
+      expect(initial.y).toBeGreaterThan(box.y + box.height);
+      const row = (await platforms.boundingBox())!;
+      expect(row.y).toBeCloseTo(initial.y, 0);
+      expect(row.x).toBeCloseTo(initial.x, 0);
     }
     await page.keyboard.press('Escape');
-    await expect(platforms.locator('[aria-pressed=true]')).toHaveCount(0);
+    await expect(terminal).toHaveAttribute('aria-pressed', 'false');
   }
 });
 

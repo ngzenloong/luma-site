@@ -113,7 +113,10 @@
   width: calc(var(--opening-width) - var(--cli-width) + var(--overlap));
   height: calc(var(--entry-height) - var(--console-overhang));
 }
-.showcase[data-layout='tour'] .instance[data-scene='desktop'] .workspace-basis:focus-within {
+/* Keep the chat rail reachable where the terminal overlaps the workspace. */
+.showcase[data-layout='tour']
+  .instance[data-scene='desktop']
+  .workspace-basis:is(:hover, :focus-within) {
   z-index: 3;
 }
 .showcase[data-layout='tour'] .instance[data-scene='desktop'] .workspace-basis .guest-workspace {

@@ -7,7 +7,7 @@ export const timeline = {
   group: { enter: 0.64, step: 0.11, maxSpread: 0.8 },
   copy: { titleMs: 870, morphMs: 760, tickMs: 72, morphTickMs: 62, startMs: 220 },
   reelMs: 1900,
-  noticeMs: 1800,
+  noticeMs: 3200,
   workspaceInspectMs: 3000,
   replyMs: 720,
   openingTimeoutMs: 5000,

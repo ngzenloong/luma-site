@@ -59,7 +59,13 @@ test('the opening aligns to the frame, supports team input and exposes the proje
   if (process.env.CI) await page.screenshot({ path: test.info().outputPath('opening.png') });
   const frame = await page.locator('.stage-stack').boundingBox();
   const ui = await page.locator('[data-layer=active] .guest-workspace').boundingBox();
-  expect(frame!.y).toBeCloseTo(300, 0);
+  const actions = (await page.locator('.platform-actions').boundingBox())!;
+  const platforms = (await page.locator('.platforms').boundingBox())!;
+  // The platform row follows the original two-row hero without moving its CTA.
+  expect(frame!.y).toBeCloseTo(
+    300 + platforms.y + platforms.height - actions.y - actions.height,
+    0,
+  );
   expect(ui!.width).toBeLessThanOrEqual(1200);
   const cli = await page.locator('.preview-terminal').boundingBox();
   expect(ui!.x + cli!.x + cli!.width).toBeCloseTo(1440, 0);
@@ -81,7 +87,11 @@ test('the guide accumulates four aligned chapters next to the same workspace', a
   await open(page);
   const header = page.locator('.site-header');
   await expect(header).toHaveCSS('border-bottom-width', '0px');
-  await expect(header).toHaveCSS('mix-blend-mode', 'difference');
+  await expect(header).toHaveCSS('mix-blend-mode', 'normal');
+  await expect(header.locator('nav a').last()).toHaveCSS(
+    'color',
+    await page.locator('.opening-lead').evaluate((node) => getComputedStyle(node).color),
+  );
   await expect(header).toHaveCSS('position', 'fixed');
   for (const [index, chapter] of chapters.entries()) {
     await page.locator('header a[href="#' + chapter.link + '"]').click();
@@ -142,13 +152,13 @@ test('Try luma opens one shared workspace and restores keyboard focus', async ({
   await expect(dialog.locator('input[type=email]')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
-  await get(page, 'Web').click();
+  await trigger.click();
   await expect(input).toHaveValue('Keep this draft');
   await input.press('Enter');
   await expect(dialog.locator('.visitor')).toContainText('Keep this draft');
   await expect(dialog.getByRole('button', { name: 'Try luma' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Close demo' }).click();
-  await expect(get(page, 'Web')).toBeFocused();
+  await expect(trigger).toBeFocused();
   const reply = page.locator('.visitor').getByRole('button', { name: 'Try luma' });
   await reply.click();
   await expect(dialog.locator('.visitor')).toContainText('Keep this draft');

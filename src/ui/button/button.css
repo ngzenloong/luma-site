@@ -36,7 +36,7 @@ button:where([data-press-layout='inline']) {
   border-radius: var(--radius);
   transition:
     background-color var(--control-time) var(--control-ease),
-    box-shadow var(--surface-time) var(--control-ease),
+    border-color var(--surface-time) var(--control-ease),
     scale var(--control-time) var(--ease);
 }
 [data-ui='btn'][data-align='start'] {
@@ -100,7 +100,7 @@ button:where([data-press-layout='inline']) {
   --fill: var(--soft);
   --fg: var(--ink);
   --hover: var(--secondary-hover);
-  box-shadow: var(--ring);
+  border-color: var(--ring-color);
 }
 [data-ui='btn'][data-variant='ghost'] {
   --fill: transparent;
@@ -192,7 +192,7 @@ button:where([data-press-layout='inline']) {
   cursor: not-allowed;
 }
 [data-ui='btn'][data-variant='secondary'][data-hovered] {
-  box-shadow: var(--ring-hover);
+  border-color: var(--ring-hover-color);
 }
 
 [data-ui='icon-button'] {

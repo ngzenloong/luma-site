@@ -142,7 +142,7 @@ test('the brand story fades the opening lead and lights chapter subtitles withou
   await expect(description).toBeVisible();
 });
 
-test('supporting copy keeps regular weight across desktop and mobile layouts', async ({ page }) => {
+test('landing descriptions share color and weight on desktop and mobile', async ({ page }) => {
   await page.goto('/');
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -153,6 +153,10 @@ test('supporting copy keeps regular weight across desktop and mobile layouts', a
     await expect(page.locator('.deck-title .copy-emphasis')).toHaveCSS('font-weight', '500');
     const lines = page.locator('.deck-copy .lead p, .guide-copy p, .tool-note p');
     await expect(lines).toHaveCount(8);
+    const colors = await lines.evaluateAll((nodes) =>
+      nodes.map((node) => getComputedStyle(node).color),
+    );
+    expect(new Set(colors).size).toBe(1);
     const weights = await lines.evaluateAll((nodes) =>
       nodes.flatMap((node) =>
         [node, ...node.querySelectorAll('*')].map((el) => getComputedStyle(el).fontWeight),

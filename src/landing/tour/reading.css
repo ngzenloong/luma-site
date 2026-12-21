@@ -29,7 +29,7 @@
     min-height: 2lh;
     align-items: end;
   }
-  .showcase .deck-copy .deck-title[data-follow-caret] {
+  .showcase .deck-copy[data-platform] .deck-title {
     align-items: center;
   }
   .showcase .deck-copy h1 {
@@ -44,7 +44,7 @@
     }
   }
   .showcase .deck-copy .lead {
-    min-block-size: 2lh;
+    min-block-size: 0;
     max-inline-size: var(--measure-lead);
   }
   .deck-slide .guide-copy p {
@@ -115,13 +115,18 @@
   .deck-slide .guide-copy h2 {
     font-size: clamp(var(--type-subtitle-sm), 6.2vw, var(--type-reading-title-max));
   }
-  .showcase .deck-copy .lead {
-    min-block-size: 2lh;
-  }
 }
 
-@media (max-width: 420px) {
-  .showcase .deck-copy .lead {
-    min-block-size: 3lh;
-  }
+.opening-lead[data-reserve] {
+  display: grid;
+}
+.opening-lead[data-reserve] p,
+.opening-lead[data-reserve]::before {
+  grid-area: 1 / 1;
+}
+/* Keep the original line count when the shorter CLI hint replaces the lead. */
+.opening-lead[data-reserve]::before {
+  content: attr(data-reserve);
+  visibility: hidden;
+  text-wrap: balance;
 }
