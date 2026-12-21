@@ -69,6 +69,7 @@
   --terminal-prompt-delay: 1040ms;
   --terminal-step: 490ms;
   --terminal-title-delay: 840ms;
+  --entry-fallback: 1200ms;
   --text-fallback-delay: 290ms;
   --thinking-time: 1300ms;
   --voice-cycle: 740ms;

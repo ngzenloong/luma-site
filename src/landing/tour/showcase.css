@@ -303,6 +303,7 @@ html:has(.site-header) {
     :is([data-platform-action], .platforms button, .reel-caption, .reel-window) {
     animation: intro-option var(--copy-entry) var(--ease)
       calc(var(--platform-delay) + var(--order, 0) * var(--entry-step)) backwards;
+    animation-play-state: var(--opening-play, running);
   }
   [data-platform-action][data-platform='docs'] {
     --order: 1;
@@ -401,5 +402,20 @@ html:has(.site-header) {
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .showcase[data-opening='text'] [data-route='demo'] .demo-window {
     content-visibility: hidden;
+  }
+}
+
+/* The static page can release its own copy if the application fails to start. */
+@keyframes release-copy {
+  to {
+    --opening-play: running;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .showcase[data-entry-pending] {
+    --opening-play: paused;
+  }
+  .showcase[data-entry-pending]:not([data-layout]) {
+    animation: release-copy var(--entry-fallback) steps(1, end) forwards;
   }
 }

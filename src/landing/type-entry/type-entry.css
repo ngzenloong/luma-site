@@ -15,6 +15,7 @@
   .miniatures:target .reveal-source:not([data-ready], [data-waiting]),
   .miniatures:target .tool-note > [data-fade]:not([data-reveal]) {
     animation: wait-for-entry var(--copy-entry) var(--ease) var(--text-fallback-delay) both;
+    animation-play-state: var(--opening-play, running);
   }
 }
 @keyframes wait-for-entry {

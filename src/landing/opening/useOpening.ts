@@ -1,14 +1,14 @@
 import { timeline } from '../../demo/rhythm';
 import { useEffect, useState, type RefObject } from 'react';
 
-type Phase = 'text' | 'light' | 'workspace' | 'done';
+export type OpeningPhase = 'pending' | 'text' | 'light' | 'workspace' | 'done';
 
 export function useOpening(
   root: RefObject<HTMLDivElement | null>,
   initial: boolean,
   layout?: 'tour' | 'page',
 ) {
-  const [phase, setPhase] = useState<Phase>('text');
+  const [phase, setPhase] = useState<OpeningPhase>('pending');
   useEffect(() => {
     if (phase === 'done') return;
     const el = root.current!;
@@ -31,6 +31,17 @@ export function useOpening(
       { signal, passive: true },
     );
     reduced.addEventListener('change', skip, { signal });
+    // Hydrate immediately, but let only the first visible layout start motion.
+    if (phase === 'pending') {
+      const begin = () => {
+        if (layout && !document.hidden) {
+          setPhase((current) => (current === 'pending' ? 'text' : current));
+        }
+      };
+      document.addEventListener('visibilitychange', begin, { signal });
+      begin();
+      return () => abort.abort();
+    }
     const fallback = window.setTimeout(skip, timeline.openingTimeoutMs);
     const cleanup = () => {
       abort.abort();
