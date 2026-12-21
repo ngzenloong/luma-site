@@ -326,7 +326,10 @@ test('scrollback holds the conversation until the reader returns to the latest m
   const thumb = await rail.locator('i').boundingBox();
   const railBox = await rail.boundingBox();
   await page.mouse.move(thumb!.x + 2, thumb!.y + 4);
+  await expect(rail).toBeVisible();
+  expect(await rail.evaluate((node) => node.matches(':hover'))).toBe(true);
   await page.mouse.down();
+  await expect(rail).toHaveAttribute('data-dragging', '');
   await page.mouse.move(thumb!.x + 2, railBox!.y + railBox!.height, { steps: 5 });
   await page.mouse.up();
   await expect(demo).toHaveAttribute('data-playback', 'playing');
