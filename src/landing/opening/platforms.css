@@ -226,5 +226,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .lead[data-enter] {
     animation: intro-copy var(--copy-entry) var(--ease) var(--lead-delay) backwards;
+    animation-play-state: var(--opening-play, running);
   }
 }

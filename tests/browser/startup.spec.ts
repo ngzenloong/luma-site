@@ -124,6 +124,64 @@ test.describe('first interaction', () => {
   });
 });
 
+test('a first visit starts the headline and actions together after the application arrives', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const trace: string[] = [];
+    new MutationObserver((records) => {
+      for (const { target } of records) {
+        if (
+          target instanceof HTMLElement &&
+          target.closest('.deck-title') &&
+          target.dataset.moving !== undefined
+        ) {
+          trace.push('headline');
+        }
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-moving'] });
+    document.addEventListener('animationstart', (event) => {
+      if (
+        event.animationName === 'intro-option' &&
+        (event.target as HTMLElement).dataset.platform === 'macOS'
+      ) {
+        trace.push('download');
+        document.documentElement.dataset.introSequence = trace.join(',');
+      }
+    });
+  });
+  await beforeHydration(page, async () => {
+    const lead = page.locator('.opening-lead');
+    await lead.waitFor({ state: 'attached' });
+    // Use the header animation as a clock, past the old static title fallback.
+    await page.locator('.site-header .brand').evaluate(async (node) => {
+      await Promise.all(node.getAnimations().map((animation) => animation.finished));
+    });
+    await expect(lead).toHaveCSS('animation-play-state', 'paused');
+    await expect(page.locator('.deck-title .reveal-source')).toHaveCSS('opacity', '0');
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-intro-sequence', 'headline,download');
+});
+
+test('a page loaded in a background tab waits for its first visible entry', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() =>
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true }),
+  );
+  await page.goto('/');
+  await expect(page.locator('.showcase[data-layout]')).toHaveAttribute(
+    'data-entry-pending',
+    'true',
+  );
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, 'hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.locator('.deck-title .type-caret')).toHaveAttribute('data-moving', '');
+  await expect(page.locator('.showcase')).not.toHaveAttribute('data-entry-pending', 'true');
+});
+
 for (const width of [1440, 390]) {
   test('reload starts at the hero without a gallery frame at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

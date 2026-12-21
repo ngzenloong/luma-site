@@ -12,6 +12,7 @@ import { TypeEntry } from '../type-entry/TypeEntry';
 import { PlatformMark } from './PlatformMark';
 import { BrandReel } from './BrandReel';
 import type { LandingCopy } from '../../content/schema';
+import type { OpeningPhase } from './useOpening';
 import './platforms.css';
 
 export function OpeningLead({
@@ -39,8 +40,12 @@ export const Platforms = memo(function Platforms({
   hero,
   systemHref,
   visible,
-  firstEntry,
-}: Pick<LandingCopy, 'hero'> & { systemHref: string; visible: boolean; firstEntry: boolean }) {
+  phase,
+}: Pick<LandingCopy, 'hero'> & {
+  systemHref: string;
+  visible: boolean;
+  phase: OpeningPhase;
+}) {
   const { openDemo, covered } = useContext(Navigation);
   const { held } = useProject();
   const [{ presented, origin }, setPresentation] = useState<{
@@ -153,7 +158,7 @@ export const Platforms = memo(function Platforms({
       <div className="deck-title">
         <h1 className="opening-headline" ref={heading} aria-label={title}>
           <TypeEntry
-            active
+            active={phase !== 'pending'}
             emphasize={!presented}
             morphFrom={origin}
             delay={presented ? 0 : timeline.copy.startMs}
@@ -165,7 +170,7 @@ export const Platforms = memo(function Platforms({
       <OpeningLead
         reserve={descriptionPlatform ? hero.description : undefined}
         description={description}
-        enter={firstEntry && !presented}
+        enter={phase !== 'done' && !presented}
       />
       <div className="entry-row">
         <div className="platform-actions">

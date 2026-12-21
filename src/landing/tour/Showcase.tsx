@@ -127,7 +127,8 @@ export function Showcase({
   const { covered } = useContext(Navigation);
   const frame = useRef<HTMLDivElement>(null);
   const phase = useOpening(pin, opening && page.from === -1, layout);
-  const preparing = phase === 'text' || phase === 'light';
+  const pending = phase === 'pending';
+  const preparing = pending || phase === 'text' || phase === 'light';
   const linear = layout === 'page';
   const retainedRoute = retainedIndex === undefined ? undefined : chapters[retainedIndex].link;
   const { arrival, entering } = useChapterTransition(pin, page, layout);
@@ -146,19 +147,15 @@ export function Showcase({
       data-layout={layout}
       data-intro={linear || opening}
       data-first-entry={phase !== 'done' || undefined}
-      data-opening={phase}
+      data-opening={pending ? 'text' : phase}
+      data-entry-pending={pending || undefined}
       data-chapter={page.index}
       data-transition={entering ? arrival : undefined}
       data-arrival={opening || linear ? undefined : arrival}
       style={timing}
     >
       <div className="copy-stack deck-grid" inert={!intro}>
-        <Platforms
-          systemHref={systemHref}
-          hero={hero}
-          visible={intro}
-          firstEntry={phase !== 'done'}
-        />
+        <Platforms systemHref={systemHref} hero={hero} visible={intro} phase={phase} />
       </div>
       <div className="workspace-grid">
         {layout === 'tour' && (
@@ -191,7 +188,7 @@ export function Showcase({
               question={hero.question}
               linear={linear}
               active={!linear || i === active}
-              deferContent={phase === 'text'}
+              deferContent={pending || phase === 'text'}
               retained={item.link === retainedRoute}
               covered={covered}
               paused={preparing || (linear ? i !== active : entering || !layout)}
